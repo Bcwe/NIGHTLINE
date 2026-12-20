@@ -35,7 +35,7 @@ private val Gold = Color(0xFFC6A36A)
 private val Muted = Color(0xFF8995A3)
 private val Paper = Color(0xFFE9E5DC)
 private val Teal = Color(0xFF78A9A5)
-private enum class Screen { HOME, CASE, PHONE, EVIDENCE, PEOPLE, SCENE }
+private enum class Screen { HOME, CASE, PHONE, EVIDENCE, PEOPLE, SCENE, CHAPTER }
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -66,7 +66,13 @@ private fun NightlineApp() {
     var nextLead by remember { mutableStateOf(save.getBoolean("nextLead", false)) }
     var sceneStep by remember { mutableIntStateOf(save.getInt("sceneStep", 0)) }
     var sceneClue by remember { mutableStateOf(save.getBoolean("sceneClue", false)) }
-    LaunchedEffect(phoneTab, deletedRecovered, voiceMemoReviewed, photoFound, callFound, connected, suspect, interviewStep, nextLead, sceneStep, sceneClue) {
+    var chapterStage by remember { mutableIntStateOf(save.getInt("chapterStage", 0)) }
+    var chapterBranch by remember { mutableStateOf(save.getString("chapterBranch", "") ?: "") }
+    var archiveEvidence by remember { mutableStateOf(save.getBoolean("archiveEvidence", false)) }
+    var dockEvidence by remember { mutableStateOf(save.getBoolean("dockEvidence", false)) }
+    var witnessEvidence by remember { mutableStateOf(save.getBoolean("witnessEvidence", false)) }
+    var finalDeduction by remember { mutableStateOf(save.getBoolean("finalDeduction", false)) }
+    LaunchedEffect(phoneTab, deletedRecovered, voiceMemoReviewed, photoFound, callFound, connected, suspect, interviewStep, nextLead, sceneStep, sceneClue, chapterStage, chapterBranch, archiveEvidence, dockEvidence, witnessEvidence, finalDeduction) {
         save.edit()
             .putString("phoneTab", phoneTab)
             .putBoolean("deletedRecovered", deletedRecovered)
@@ -79,6 +85,9 @@ private fun NightlineApp() {
             .putBoolean("nextLead", nextLead)
             .putInt("sceneStep", sceneStep)
             .putBoolean("sceneClue", sceneClue)
+            .putInt("chapterStage", chapterStage).putString("chapterBranch", chapterBranch)
+            .putBoolean("archiveEvidence", archiveEvidence).putBoolean("dockEvidence", dockEvidence)
+            .putBoolean("witnessEvidence", witnessEvidence).putBoolean("finalDeduction", finalDeduction)
             .apply()
     }
     val count = 1 + (if (photoFound) 1 else 0) + (if (callFound) 1 else 0)
@@ -86,7 +95,7 @@ private fun NightlineApp() {
         Column(Modifier.fillMaxSize()) {
             Box(Modifier.weight(1f)) {
                 when (screen) {
-                    Screen.HOME -> HomeScreen({ screen = Screen.CASE }, { screen = Screen.PHONE }, { screen = Screen.EVIDENCE })
+                    Screen.HOME -> HomeScreen({ screen = Screen.CHAPTER }, { screen = Screen.PHONE }, { screen = Screen.EVIDENCE })
                     Screen.CASE -> CaseScreen(count, nextLead, { screen = Screen.PHONE }, { screen = Screen.EVIDENCE }, { screen = Screen.PEOPLE })
                     Screen.PHONE -> PhoneScreen(phoneTab, { phoneTab = it }, photoFound, callFound, deletedRecovered, voiceMemoReviewed, { photoFound = true }, { callFound = true }, { deletedRecovered = true }, { voiceMemoReviewed = true })
                     Screen.EVIDENCE -> EvidenceScreen(photoFound, callFound, connected, { connected = true }, { screen = Screen.PEOPLE })
@@ -95,6 +104,7 @@ private fun NightlineApp() {
                         if (it == 3 && connected) nextLead = true
                     })
                     Screen.SCENE -> CrimeSceneScreen(sceneStep, sceneClue, { sceneStep = it }, { sceneClue = true }, { screen = Screen.EVIDENCE })
+                    Screen.CHAPTER -> Chapter001Screen(chapterStage, chapterBranch, archiveEvidence, dockEvidence, witnessEvidence, finalDeduction, { chapterStage = it }, { chapterBranch = it }, { archiveEvidence = true }, { dockEvidence = true }, { witnessEvidence = true }, { finalDeduction = true }, { chapterStage = 0; screen = Screen.HOME })
                 }
             }
             if (screen != Screen.HOME) BottomBar(screen) { screen = it }
@@ -523,4 +533,74 @@ private fun IllustratedPortrait(isAva: Boolean, tint: Color) {
         drawLine(Color(0xFF80564F), Offset(w * .43f, h * .59f), Offset(w * .57f, h * .59f), strokeWidth = 2f)
         drawLine(Gold, Offset(w * .12f, h * .9f), Offset(w * .88f, h * .9f), strokeWidth = 2f)
     }
+}
+
+@Composable
+private fun Chapter001Screen(stage:Int, branch:String, archive:Boolean, dock:Boolean, apartment:Boolean, solved:Boolean,
+ setStage:(Int)->Unit, setBranch:(String)->Unit, getArchive:()->Unit, getDock:()->Unit, getApartment:()->Unit, solve:()->Unit, home:()->Unit) {
+ Page {
+  Label("NIGHTLINE ORIGINAL / CASE 001",Gold); Spacer(Modifier.height(8.dp))
+  Text("The Girl Who Called at 2:13",color=Paper,fontSize=28.sp)
+  Label("BLACKWATER CITY • THREE NIGHTS AFTER THE DISAPPEARANCE",Muted); Spacer(Modifier.height(16.dp))
+  Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(5.dp)){ (0..3).forEach{n->Box(Modifier.weight(1f).height(4.dp).background(if(stage>=n)Gold else Raised,CircleShape))} }
+  Spacer(Modifier.height(18.dp))
+  when(stage){
+   0 -> {
+    Label("FIELD INVESTIGATION / THREE LOCATIONS",Teal)
+    Text("Mara's last movements form a route. Search all three locations before deciding whose story holds.",color=Paper,fontSize=15.sp,lineHeight=22.sp)
+    Spacer(Modifier.height(14.dp))
+    EvidencePanel(if(archive)"E-01 / SECURED" else "LOCATION 01 / EAST QUAY ARCHIVE","The locked records room",if(archive)"A manual override was logged at 23:08 under a supervisor code. The exchange was active." else "Inspect the access ledger and torn shift roster.")
+    if(!archive) PrimaryAction("SEARCH ARCHIVE","Recover the access ledger",getArchive)
+    Spacer(Modifier.height(8.dp))
+    EvidencePanel(if(dock)"E-02 / SECURED" else "LOCATION 02 / OLD FERRY TERMINAL","The rainline platform",if(dock)"A ticket stamped 00:26 contradicts the witness's claimed sighting time." else "Find the ticket stub and tyre grit near the platform gate.")
+    if(!dock) PrimaryAction("SEARCH TERMINAL","Recover the platform trace",getDock)
+    Spacer(Modifier.height(8.dp))
+    EvidencePanel(if(apartment)"E-03 / SECURED" else "LOCATION 03 / MARA'S APARTMENT","The room locked from inside",if(apartment)"A second cup carries sedative residue; a wet footprint proves a visitor entered after Mara supposedly left." else "Re-examine the hall and kitchen for signs of a second visitor.")
+    if(!apartment) PrimaryAction("RE-EXAMINE APARTMENT","Document the second visitor",getApartment)
+    Spacer(Modifier.height(12.dp))
+    PrimaryAction("MOVE TO INTERVIEWS","Choose a suspect and commit to a line of questioning",{setStage(1)})
+   }
+   1 -> {
+    Label("INTERROGATION / BRANCHING STATEMENTS",Gold)
+    Text("Who do you confront first?",color=Paper,fontSize=20.sp)
+    Spacer(Modifier.height(10.dp))
+    EvidencePanel("AVA REED / ROOMMATE","Protective, withholding","Ava says Mara left alone before midnight. The second cup and late message challenge her account.")
+    ChoiceCard("A","Give Ava a chance to correct her timeline","Lower pressure; she may cooperate but conceal the visitor."){setBranch("AVA")}
+    Spacer(Modifier.height(8.dp))
+    EvidencePanel("ELIAS WARD / NIGHT SECURITY","Defensive, procedural","Elias says the archive exchange was dead for months. The access ledger contradicts him.")
+    ChoiceCard("B","Confront Elias with the access record","High pressure; he admits lending an override key but withholds the supervisor's name."){setBranch("ELIAS")}
+    if(branch.isNotBlank()){
+     Spacer(Modifier.height(12.dp))
+     EvidencePanel("BRANCH COMMITTED / "+branch,if(branch=="AVA")"Ava's cooperation":"Elias under pressure",if(branch=="AVA")"Ava admits she let Mara enter through a side door. She insists a third person was already inside." else "Elias admits he lent his override key after an order to falsify the alarm log. He refuses to name the supervisor.")
+     PrimaryAction("FOLLOW THIS LEAD","Your choice changes the official case record",{setStage(2)})
+    }
+   }
+   2 -> {
+    Label("FORENSIC DEDUCTION / THREE-WAY TEST",Gold)
+    Text("Build a defensible timeline.",color=Paper,fontSize=20.sp)
+    Spacer(Modifier.height(8.dp))
+    Text("A valid deduction must explain evidence from every location—not simply identify a suspicious person.",color=Muted,fontSize=13.sp,lineHeight=20.sp)
+    Spacer(Modifier.height(12.dp))
+    EvidencePanel(if(archive)"VERIFIED" else "MISSING","Archive access log","The exchange was active at 23:08 under an override code.")
+    EvidencePanel(if(dock)"VERIFIED" else "MISSING","Terminal ticket","The witness's 00:26 ticket makes their claimed sighting time impossible.")
+    EvidencePanel(if(apartment)"VERIFIED" else "MISSING","Apartment trace","A second visitor entered after Mara was said to have left.")
+    if(archive&&dock&&apartment&&!solved) PrimaryAction("SUBMIT DEDUCTION","The disappearance was a coordinated extraction; the witness timeline was staged.",solve)
+    else if(solved){
+     EvidencePanel("DEDUCTION ACCEPTED","One timeline, three corroborating locations","The active sublevel, falsified witness timing and second visitor establish a planned extraction.")
+     PrimaryAction("CLOSE CASE 001","Read the final outcome",{setStage(3)})
+    } else PrimaryAction("RETURN TO LOCATIONS","All three evidence sets are required",{setStage(0)})
+   }
+   else -> {
+    Label("CASE FILE CLOSED / 001",Gold)
+    Text("The room was never empty.",color=Paper,fontSize=27.sp,lineHeight=33.sp)
+    Spacer(Modifier.height(12.dp))
+    EvidencePanel("OFFICIAL FINDING","Mara was moved through the East Quay sublevel","The access log, terminal ticket and apartment residue establish a coordinated extraction. The 02:13 call was routed locally to make the disappearance look impossible.")
+    EvidencePanel("YOUR CONSEQUENCE",if(branch=="AVA")"Ava becomes a protected witness" else "Elias's key trail remains open",if(branch=="AVA")"Ava's cooperation provides a witness who can identify the third person, but she withheld the side entrance until given a chance to correct her story." else "Elias exposes an override-key chain but refuses to name the supervisor. The person who authorised the falsified log remains free.")
+    EvidencePanel("CHAPTER 002 UNLOCKED / THE BLACKWATER LIST","A list of six names","Mara's name is crossed out. The next line is dated tomorrow—and carries your own case number.")
+    Label("CHAPTER COMPLETE",Teal)
+    Text("Case 001 is closed. The investigation is not.",color=Paper,fontSize=15.sp)
+    PrimaryAction("RETURN TO NIGHTLINE","Your choices and evidence are saved",home)
+   }
+  }
+ }
 }
