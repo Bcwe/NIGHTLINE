@@ -38,6 +38,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.util.Locale
 
+private fun playUiTone(context: android.content.Context, success: Boolean) {
+    try {
+        val tone = ToneGenerator(AudioManager.STREAM_MUSIC, 32)
+        tone.startTone(if(success) ToneGenerator.TONE_PROP_ACK else ToneGenerator.TONE_PROP_NACK, 90)
+        Handler(Looper.getMainLooper()).postDelayed({ tone.release() }, 140)
+    } catch (_: Exception) { }
+}
+
 private val Ink = Color(0xFF090D12)
 private val Panel = Color(0xFF111923)
 private val Raised = Color(0xFF1B2936)
@@ -126,7 +134,7 @@ private fun NightlineApp() {
                     Screen.APP -> PhoneAppScreen(selectedApp, sceneFindings, { screen = Screen.HOME }, { screen = Screen.PHONE }, { screen = Screen.EVIDENCE }, { screen = Screen.CHAPTER }, { screen = Screen.SCENE }, avaMessageChoice, { avaMessageChoice = it }, { selectedApp = it }, lenaMessageChoice, { lenaMessageChoice = it }, eliasMessageChoice, { eliasMessageChoice = it })
                     Screen.CASE -> CaseScreen(count, nextLead, { screen = Screen.PHONE }, { screen = Screen.EVIDENCE }, { screen = Screen.PEOPLE })
                     Screen.PHONE -> PhoneScreen(phoneTab, { phoneTab = it }, photoFound, callFound, deletedRecovered, voiceMemoReviewed, { photoFound = true }, { callFound = true }, { deletedRecovered = true }, { voiceMemoReviewed = true })
-                    Screen.EVIDENCE -> EvidenceScreen(photoFound, callFound, connected, boardSeed, { connected = true }, { screen = Screen.PEOPLE }, { boardSeed = Random.nextInt() })
+                    Screen.EVIDENCE -> EvidenceScreen(photoFound, callFound, connected, sideTicket, sidePatch, boardSeed, { connected = true }, { screen = Screen.PEOPLE }, { boardSeed = Random.nextInt() })
                     Screen.PEOPLE -> PeopleScreen(suspect, { suspect = it; interviewStep = 0 }, interviewStep, connected, {
                         interviewStep = it
                         if (it == 3 && connected) nextLead = true
@@ -785,7 +793,7 @@ private fun PhoneScreen(tab: String, setTab: (String) -> Unit, photoFound: Boole
 }
 
 @Composable
-private fun EvidenceScreen(photoFound: Boolean, callFound: Boolean, connected: Boolean, seed: Int, connect: () -> Unit, interview: () -> Unit, reshuffle: () -> Unit) {
+private fun EvidenceScreen(photoFound: Boolean, callFound: Boolean, connected: Boolean, sideTicket: Boolean, sidePatch: Boolean, seed: Int, connect: () -> Unit, interview: () -> Unit, reshuffle: () -> Unit) {
     val context = LocalContext.current
     val order = remember(seed) { (0..3).shuffled(Random(seed)) }
     val links = remember(seed) { mutableStateListOf<Pair<Int,Int>>() }
@@ -800,7 +808,9 @@ private fun EvidenceScreen(photoFound: Boolean, callFound: Boolean, connected: B
         Spacer(Modifier.height(7.dp))
         Text("Evidence board", color=Paper, fontSize=29.sp, fontWeight=FontWeight.Medium)
         Text("Build the chain yourself. Drag a line from each clue to the detail that corroborates it.", color=Muted, fontSize=12.sp, lineHeight=18.sp)
-        Spacer(Modifier.height(13.dp))
+        Spacer(Modifier.height(10.dp))
+        EvidencePhotoArtwork()
+        Spacer(Modifier.height(12.dp))
         Row(Modifier.fillMaxWidth().background(Color(0xFF131F28), RoundedCornerShape(11.dp)).border(1.dp, Color(0xFF2C3B45), RoundedCornerShape(11.dp)).padding(12.dp), verticalAlignment=Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Label("RECOVERED MATERIAL", Muted)
@@ -881,6 +891,12 @@ private fun EvidenceScreen(photoFound: Boolean, callFound: Boolean, connected: B
             SecondaryAction("SHUFFLE BOARD", reshuffle)
             SecondaryAction("CLEAR LINES") { links.clear() }
         }
+        if(sideTicket || sidePatch) {
+            Spacer(Modifier.height(12.dp))
+            Label("OPTIONAL FIELD REWARDS", Teal)
+            if(sideTicket) EvidencePanel("SIDE LEAD / 00:26 TICKET", "A second passenger used the ramp", "The ticket stock belongs to a maintenance shuttle, not the public ferry. It places an unlogged passenger near the service entrance.")
+            if(sidePatch) EvidencePanel("SIDE LEAD / CLEANED FLOOR", "The solvent was industrial", "The residue contains a trace marker used by East Quay maintenance crews. Someone cleaned the floor with equipment from inside the building.")
+        }
         Spacer(Modifier.height(14.dp))
         if(complete && photoFound && callFound && !connected) {
             EvidencePanel("PATTERN RECOGNISED","Two independent links agree","The E.Q. / S-4 wall marking identifies the service exchange. The stopped clock and private call establish the 02:13 connection.")
@@ -891,6 +907,30 @@ private fun EvidenceScreen(photoFound: Boolean, callFound: Boolean, connected: B
         } else {
             EvidencePanel("BOARD STATUS",if(links.isEmpty()) "No connections made" else "${links.size} of 2 connections correct",if(!photoFound||!callFound) "Recover the photograph and call log on Mara's phone before completing this board." else "Connect E.Q. / S-4 to the service exchange, then connect the 02:13 clock to the private call.")
         }
+    }
+}
+
+@Composable
+private fun EvidencePhotoArtwork() {
+    Box(Modifier.fillMaxWidth().height(116.dp).clip(RoundedCornerShape(13.dp)).background(Color(0xFF101820)).border(1.dp,Color(0xFF35444D),RoundedCornerShape(13.dp))) {
+        Canvas(Modifier.fillMaxSize()) {
+            val w=size.width; val h=size.height
+            drawRect(Brush.linearGradient(listOf(Color(0xFF394A54),Color(0xFF111A22),Color(0xFF080C11))))
+            drawRect(Color(0xFF151D23),Offset(w*.08f,h*.08f),Size(w*.84f,h*.78f))
+            drawRect(Color(0xFF3C4A50),Offset(w*.18f,h*.16f),Size(w*.64f,h*.62f))
+            drawRect(Color(0xFF080D12),Offset(w*.37f,h*.22f),Size(w*.28f,h*.56f))
+            drawLine(Color(0xFF9CA8A4).copy(alpha=.65f),Offset(w*.50f,h*.20f),Offset(w*.50f,h*.80f),2f)
+            drawCircle(Color(0xFFD27B66),w*.018f,Offset(w*.62f,h*.28f))
+            drawLine(Gold.copy(alpha=.8f),Offset(w*.39f,h*.58f),Offset(w*.61f,h*.58f),2f)
+            for(i in 0..6) drawLine(Color(0xFFB8C4C5).copy(alpha=.16f),Offset(w*(.08f+i*.13f),0f),Offset(w*(.02f+i*.13f),h),1f)
+            drawRect(Color.Black.copy(alpha=.20f),Offset(0f,h*.78f),Size(w,h*.22f))
+            drawLine(Color(0xFFB7C7CC).copy(alpha=.3f),Offset(w*.06f,h*.88f),Offset(w*.94f,h*.88f),1f)
+        }
+        Column(Modifier.align(Alignment.BottomStart).padding(11.dp)) {
+            Label("IMAGE_0213.JPG / RECOVERED",Gold)
+            Text("EAST QUAY • SUBLEVEL 4",color=Paper,fontSize=9.sp,letterSpacing=1.sp)
+        }
+        Label("FORENSIC STILL  01",Muted)
     }
 }
 
@@ -1189,6 +1229,18 @@ private fun CrimeSceneScreen(step: Int, clueFound: Boolean, findings: Int, sideT
             "The top coat is still tacky beneath the vent. Under it, the older lettering reads R-09. The room was relabelled after the corridor was sealed.",
             "A solvent trace remains inside the concrete pores. The cleaner missed the narrow line beneath the door, suggesting the room was cleared in a hurry."
         )
+        if(step == 1 && !sideTicket) {
+            EvidencePanel("OPTIONAL SIDE LEAD", "A torn ticket beneath the platform grate", "The ticket is not needed to solve the main case. Its time stamp may reveal who used the maintenance ramp.")
+            SecondaryAction("RECOVER 00:26 TICKET", claimTicket)
+        } else if(step == 1 && sideTicket) {
+            EvidencePanel("BONUS LEAD SECURED", "00:26 maintenance ticket", "Reward unlocked: an unlogged passenger used the service ramp.")
+        }
+        if(step == 3 && !sidePatch) {
+            EvidencePanel("OPTIONAL SIDE LEAD", "A clean rectangle in the dust", "The cleaned patch has a faint industrial marker. Collecting it may identify who had access to the maintenance supplies.")
+            SecondaryAction("SAMPLE THE CLEANED PATCH", claimPatch)
+        } else if(step == 3 && sidePatch) {
+            EvidencePanel("BONUS LEAD SECURED", "Industrial solvent trace", "Reward unlocked: the cleaning agent matches East Quay maintenance stock.")
+        }
         val selectedRecorded = (findings and (1 shl step)) != 0
         if (selectedRecorded) {
             EvidencePanel("FIELD FINDING / LOGGED", findingTitles[step], findingDetails[step])
