@@ -860,10 +860,12 @@ private fun IllustratedPortrait(initials: String, tint: Color) {
         val h = size.height
         val isAva = initials == "AR"
         val isMara = initials == "MV"
-        val skin = if (isAva || isMara) Color(0xFFD3A58C) else Color(0xFFB98568)
-        val hair = if (isAva) Color(0xFF241B20) else if (isMara) Color(0xFF4A3028) else Color(0xFF252C32)
-        val coat = if (isAva) Color(0xFF243C42) else if (isMara) Color(0xFF493C32) else Color(0xFF303943)
-        val faceX = if (isAva) .51f else .50f
+        val isLena = initials == "LO"
+        val isWoman = isAva || isMara || isLena
+        val skin = if (isWoman) Color(0xFFD3A58C) else Color(0xFFB98568)
+        val hair = when(initials) { "AR" -> Color(0xFF241B20); "MV" -> Color(0xFF4A3028); "LO" -> Color(0xFF171B20); else -> Color(0xFF252C32) }
+        val coat = when(initials) { "AR" -> Color(0xFF243C42); "MV" -> Color(0xFF493C32); "LO" -> Color(0xFF343A43); else -> Color(0xFF303943) }
+        val faceX = if (isAva || isLena) .51f else .50f
         drawRoundRect(Brush.linearGradient(listOf(tint.copy(alpha=.58f), Color(0xFF111A22), Color(0xFF080D13))), Offset(1f,1f), Size(w-2f,h-2f), androidx.compose.ui.geometry.CornerRadius(18f,18f))
         drawCircle(tint.copy(alpha=.16f), w*.43f, Offset(w*.51f,h*.38f))
         for (i in 0..5) drawLine(Color.White.copy(alpha=.025f), Offset(w*(.08f+i*.17f),0f), Offset(w*(.02f+i*.17f),h), 1f)
@@ -881,6 +883,17 @@ private fun IllustratedPortrait(initials: String, tint: Color) {
             drawOval(hair, Offset(w*.59f,h*.15f), Size(w*.20f,h*.60f))
             drawOval(hair, Offset(w*.27f,h*.10f), Size(w*.48f,h*.23f))
             drawLine(Color(0xFF574047), Offset(w*.49f,h*.13f), Offset(w*.44f,h*.35f), 3f)
+        } else if (isMara) {
+            drawOval(hair, Offset(w*.18f,h*.18f), Size(w*.20f,h*.62f))
+            drawOval(hair, Offset(w*.62f,h*.17f), Size(w*.20f,h*.64f))
+            drawOval(hair, Offset(w*.25f,h*.08f), Size(w*.52f,h*.24f))
+            drawLine(Color(0xFF80604C), Offset(w*.38f,h*.13f), Offset(w*.44f,h*.32f), 2f)
+        } else if (isLena) {
+            drawOval(hair, Offset(w*.22f,h*.15f), Size(w*.18f,h*.57f))
+            drawOval(hair, Offset(w*.60f,h*.15f), Size(w*.18f,h*.57f))
+            drawOval(hair, Offset(w*.27f,h*.09f), Size(w*.48f,h*.19f))
+            drawRoundRect(hair, Offset(w*.28f,h*.19f), Size(w*.44f,h*.08f), androidx.compose.ui.geometry.CornerRadius(8f,8f))
+            drawLine(Color(0xFF59616A), Offset(w*.32f,h*.16f), Offset(w*.62f,h*.13f), 1.5f)
         } else {
             drawOval(hair, Offset(w*.28f,h*.11f), Size(w*.44f,h*.21f))
             drawRoundRect(hair, Offset(w*.29f,h*.20f), Size(w*.12f,h*.19f), androidx.compose.ui.geometry.CornerRadius(5f,5f))
@@ -906,7 +919,7 @@ private fun IllustratedPortrait(initials: String, tint: Color) {
 @Composable
 private fun StoryIntroductionScreen(begin: () -> Unit, back: () -> Unit) {
     var page by remember { mutableIntStateOf(0) }
-    val total = 10
+    val total = 11
     Page {
         Label("NIGHTLINE ORIGINAL  /  CINEMATIC PROLOGUE", Gold)
         Spacer(Modifier.height(12.dp))
@@ -1033,6 +1046,22 @@ private fun StoryIntroductionScreen(begin: () -> Unit, back: () -> Unit) {
                 Text("A stopped clock reads 02:13. A reflection in the glass shows a second figure behind the camera. The room resembles the old ferry office basement, but the walls in the photograph are newer than the building itself.", color=Color(0xFFC1C7C9), fontSize=13.sp, lineHeight=21.sp)
                 Spacer(Modifier.height(10.dp))
                 EvidencePanel("IMAGE ANALYSIS / UNCONFIRMED", "One detail does not belong", "The reflection shows a small red indicator above the door. East Quay's public floor plans show no powered equipment in that corridor.")
+            }
+            9 -> {
+                Label("RECOVERED AUDIO  /  LENA ORTIZ", Gold)
+                PortraitCard("DETECTIVE LENA ORTIZ", "36  /  MAJOR CRIMES  /  BLACKWATER", "LO", Color(0xFF46545D))
+                Spacer(Modifier.height(12.dp))
+                Text("THE CALL SHE NEVER LOGGED", color=Paper, fontSize=23.sp, lineHeight=28.sp, fontWeight=FontWeight.Light)
+                Text("At 01:06, a private number calls your device. The voice is clear this time. Detective Ortiz.", color=Color(0xFFC1C7C9), fontSize=13.sp, lineHeight=21.sp)
+                Spacer(Modifier.height(10.dp))
+                MessageBubble("ORTIZ: I read the report you were sent. It is missing a page.", "01:06 AM", false)
+                MessageBubble("YOU: You filed it. Why would you remove it?", "01:06 AM", true)
+                MessageBubble("ORTIZ: I didn't. Someone signed into my terminal after I left. The page was a transfer order. Mara wasn't listed as a missing person. She was listed as cargo.", "01:07 AM", false)
+                MessageBubble("YOU: Who authorised it?", "01:07 AM", true)
+                MessageBubble("ORTIZ: The signature is mine. The handwriting isn't.", "01:08 AM", false)
+                Spacer(Modifier.height(10.dp))
+                EvidencePanel("AUDIO METADATA / UNVERIFIED", "Call ends before the name", "A second voice is audible behind Ortiz. Three quiet knocks. Then a door latch—and the recording cuts.")
+                Label("ORTIZ HAS JUST MADE HERSELF A WITNESS.", Teal)
             }
             else -> {
                 Label("THE INVESTIGATION BEGINS  /  YOUR FIRST LEAD", Gold)
