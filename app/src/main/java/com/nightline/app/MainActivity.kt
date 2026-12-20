@@ -3,6 +3,7 @@ package com.nightline.app
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -18,6 +19,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -50,6 +53,8 @@ class MainActivity : ComponentActivity() {
 private fun NightlineApp() {
     var screen by remember { mutableStateOf(Screen.HOME) }
     var phoneTab by remember { mutableStateOf("MESSAGES") }
+    var deletedRecovered by remember { mutableStateOf(false) }
+    var voiceMemoReviewed by remember { mutableStateOf(false) }
     var photoFound by remember { mutableStateOf(false) }
     var callFound by remember { mutableStateOf(false) }
     var connected by remember { mutableStateOf(false) }
@@ -65,7 +70,7 @@ private fun NightlineApp() {
                 when (screen) {
                     Screen.HOME -> HomeScreen({ screen = Screen.CASE }, { screen = Screen.PHONE }, { screen = Screen.EVIDENCE })
                     Screen.CASE -> CaseScreen(count, nextLead, { screen = Screen.PHONE }, { screen = Screen.EVIDENCE }, { screen = Screen.PEOPLE })
-                    Screen.PHONE -> PhoneScreen(phoneTab, { phoneTab = it }, photoFound, callFound, { photoFound = true }, { callFound = true })
+                    Screen.PHONE -> PhoneScreen(phoneTab, { phoneTab = it }, photoFound, callFound, deletedRecovered, voiceMemoReviewed, { photoFound = true }, { callFound = true }, { deletedRecovered = true }, { voiceMemoReviewed = true })
                     Screen.EVIDENCE -> EvidenceScreen(photoFound, callFound, connected, { connected = true }, { screen = Screen.PEOPLE })
                     Screen.PEOPLE -> PeopleScreen(suspect, { suspect = it; interviewStep = 0 }, interviewStep, connected, {
                         interviewStep = it
@@ -158,7 +163,7 @@ private fun CaseScreen(count: Int, unlocked: Boolean, phone: () -> Unit, evidenc
 }
 
 @Composable
-private fun PhoneScreen(tab: String, setTab: (String) -> Unit, photoFound: Boolean, callFound: Boolean, findPhoto: () -> Unit, findCall: () -> Unit) {
+private fun PhoneScreen(tab: String, setTab: (String) -> Unit, photoFound: Boolean, callFound: Boolean, deletedRecovered: Boolean, voiceMemoReviewed: Boolean, findPhoto: () -> Unit, findCall: () -> Unit, recoverDeleted: () -> Unit, reviewMemo: () -> Unit) {
     Page {
         Label("DEVICE EXTRACTION  /  MV-01", Gold)
         Spacer(Modifier.height(8.dp))
@@ -166,7 +171,7 @@ private fun PhoneScreen(tab: String, setTab: (String) -> Unit, photoFound: Boole
         Label("LAST SYNC: 3 DAYS AGO • 23:08", Muted)
         Spacer(Modifier.height(20.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-            listOf("MESSAGES", "CALLS", "PHOTOS").forEach { name ->
+            listOf("MESSAGES", "DELETED", "CALLS", "MEDIA").forEach { name ->
                 Box(Modifier.weight(1f).background(if (tab == name) Gold else Panel, RoundedCornerShape(8.dp)).clickable { setTab(name) }.padding(vertical = 12.dp), Alignment.Center) {
                     Text(name, color = if (tab == name) Ink else Muted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                 }
@@ -183,6 +188,23 @@ private fun PhoneScreen(tab: String, setTab: (String) -> Unit, photoFound: Boole
                 MessageBubble("I can hear them in the hallway.", "22:48", true)
                 Spacer(Modifier.height(12.dp))
                 EvidencePanel("RECOVERED — 02:13", "You were never supposed to find me.", "A message sent after Mara vanished. Sender number masked.")
+            }
+            "DELETED" -> {
+                Label("FRAGMENT RECOVERY / 3 ITEMS FOUND", Teal)
+                Spacer(Modifier.height(12.dp))
+                EvidencePanel("DELETED THREAD / 22:51", "Mara ↔ UNKNOWN", "The thread was erased locally. Three fragments remain in the message database.")
+                Spacer(Modifier.height(10.dp))
+                MessageBubble("If they ask, you never saw the lower level.", "22:51", false)
+                MessageBubble("I don't even know where the entrance is.", "22:53", true)
+                MessageBubble("You do. You showed me the mark.", "22:54", false)
+                Spacer(Modifier.height(12.dp))
+                if (!deletedRecovered) PrimaryAction("RESTORE DELETED THREAD", "Recover the surviving message fragments", recoverDeleted)
+                else EvidencePanel("E-004 / RESTORED", "The lower-level entrance", "Mara knew an entrance below the East Quay archive. The sender says she showed them a mark.")
+                Spacer(Modifier.height(12.dp))
+                Label("AUDIO CACHE / VOICE NOTE 07", Gold)
+                EvidencePanel("00:09 • DAMAGED RECORDING", "“Don't use the front stairs...”", "A nine-second voice note is cached locally. The waveform metadata shows it was recorded in a moving lift.")
+                if (!voiceMemoReviewed) PrimaryAction("ANALYSE VOICE NOTE", "Preserve audio metadata for comparison", reviewMemo)
+                else Label("VOICE NOTE METADATA PRESERVED", Teal)
             }
             "CALLS" -> {
                 Label("RECOVERED CALL LOG", Teal)
@@ -403,13 +425,46 @@ private fun CrimeSceneScreen(step: Int, clueFound: Boolean, setStep: (Int) -> Un
 @Composable
 private fun PortraitCard(name: String, role: String, initials: String, tint: Color) {
     Box(Modifier.fillMaxWidth().height(150.dp).background(Brush.verticalGradient(listOf(tint, Panel, Ink)), RoundedCornerShape(14.dp)), Alignment.Center) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(Modifier.size(62.dp).background(Color(0xFFB7A18B), CircleShape), Alignment.Center) {
-                Text(initials, color = Ink, fontSize = 23.sp, fontWeight = FontWeight.Light)
+        Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            IllustratedPortrait(initials == "AR", tint)
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) {
+                Text(name, color = Paper, fontSize = 16.sp, letterSpacing = 1.5.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(6.dp))
+                Label(role, Gold)
+                Spacer(Modifier.height(8.dp))
+                Text(if (initials == "AR") "A guarded expression. Eyes fixed just past the recorder." else "Tired eyes. A rigid jaw. He watches every movement in the room.", color = Muted, fontSize = 11.sp, lineHeight = 16.sp)
             }
-            Spacer(Modifier.height(8.dp))
-            Text(name, color = Paper, fontSize = 16.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Bold)
-            Label(role, Gold)
         }
+    }
+}
+
+@Composable
+private fun IllustratedPortrait(isAva: Boolean, tint: Color) {
+    Canvas(Modifier.size(width = 112.dp, height = 124.dp)) {
+        val w = size.width
+        val h = size.height
+        val skin = Color(0xFFC99F83)
+        val hair = if (isAva) Color(0xFF342329) else Color(0xFF343B40)
+        val coat = if (isAva) Color(0xFF283D43) else Color(0xFF30343A)
+        drawRoundRect(tint.copy(alpha = 0.32f), topLeft = Offset(w * .05f, h * .05f), size = Size(w * .9f, h * .9f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(18f, 18f))
+        drawCircle(Color(0xFFB98B65).copy(alpha = .22f), radius = w * .46f, center = Offset(w * .5f, h * .45f))
+        drawRoundRect(coat, topLeft = Offset(w * .12f, h * .68f), size = Size(w * .76f, h * .42f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(28f, 28f))
+        drawRoundRect(skin, topLeft = Offset(w * .42f, h * .58f), size = Size(w * .16f, h * .2f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(8f, 8f))
+        drawOval(hair, topLeft = Offset(w * .23f, h * .13f), size = Size(w * .54f, h * .58f))
+        drawOval(skin, topLeft = Offset(w * .29f, h * .22f), size = Size(w * .42f, h * .46f))
+        if (isAva) {
+            drawOval(hair, topLeft = Offset(w * .22f, h * .15f), size = Size(w * .23f, h * .53f))
+            drawOval(hair, topLeft = Offset(w * .55f, h * .14f), size = Size(w * .22f, h * .55f))
+            drawOval(hair, topLeft = Offset(w * .28f, h * .12f), size = Size(w * .46f, h * .2f))
+        } else {
+            drawOval(hair, topLeft = Offset(w * .28f, h * .12f), size = Size(w * .44f, h * .2f))
+            drawRoundRect(hair, topLeft = Offset(w * .28f, h * .2f), size = Size(w * .1f, h * .16f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(7f, 7f))
+        }
+        drawCircle(Color(0xFF292526), radius = w * .018f, center = Offset(w * .41f, h * .43f))
+        drawCircle(Color(0xFF292526), radius = w * .018f, center = Offset(w * .59f, h * .43f))
+        drawLine(Color(0xFF76564B), Offset(w * .5f, h * .45f), Offset(w * .48f, h * .54f), strokeWidth = 2f)
+        drawLine(Color(0xFF80564F), Offset(w * .43f, h * .59f), Offset(w * .57f, h * .59f), strokeWidth = 2f)
+        drawLine(Gold, Offset(w * .12f, h * .9f), Offset(w * .88f, h * .9f), strokeWidth = 2f)
     }
 }
