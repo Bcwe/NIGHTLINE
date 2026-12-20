@@ -53,7 +53,7 @@ private val Gold = Color(0xFFC6A36A)
 private val Muted = Color(0xFF8995A3)
 private val Paper = Color(0xFFE9E5DC)
 private val Teal = Color(0xFF78A9A5)
-private enum class Screen { HOME, APP, INTRO, CASE, PHONE, EVIDENCE, PEOPLE, SCENE, CHAPTER, RECAP, CHAPTER_TWO, CHAPTER_THREE, CHAPTER_FOUR, CHAPTER_FIVE, CHAPTER_SIX, CHAPTER_SEVEN, CHAPTER_EIGHT, CHAPTER_NINE }
+private enum class Screen { HOME, APP, INTRO, CASE, PHONE, EVIDENCE, PEOPLE, SCENE, CHAPTER, RECAP, CHAPTER_TWO, CHAPTER_THREE, CHAPTER_FOUR, CHAPTER_FIVE, CHAPTER_SIX, CHAPTER_SEVEN, CHAPTER_EIGHT, CHAPTER_NINE, CHAPTER_TEN }
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -134,13 +134,17 @@ private fun NightlineApp() {
     var stationEvidence by remember { mutableIntStateOf(save.getInt("stationEvidence", 0)) }
     var engineerChoice by remember { mutableStateOf(save.getString("engineerChoice", "") ?: "") }
     var singerChoice by remember { mutableStateOf(save.getString("singerChoice", "") ?: "") }
+    var chapterTenStage by remember { mutableIntStateOf(save.getInt("chapterTenStage", 0)) }
+    var hospitalEvidence by remember { mutableIntStateOf(save.getInt("hospitalEvidence", 0)) }
+    var nurseChoice by remember { mutableStateOf(save.getString("nurseChoice", "") ?: "") }
+    var patientTwoChoice by remember { mutableStateOf(save.getString("patientTwoChoice", "") ?: "") }
     var chapterTwoStage by remember { mutableIntStateOf(save.getInt("chapterTwoStage", 0)) }
     var dispatchBoard by remember { mutableStateOf(save.getBoolean("dispatchBoard", false)) }
     var lockerLedger by remember { mutableStateOf(save.getBoolean("lockerLedger", false)) }
     var yardCctv by remember { mutableStateOf(save.getBoolean("yardCctv", false)) }
     var nikoBranch by remember { mutableStateOf(save.getString("nikoBranch", "") ?: "") }
     var chapterTwoEnding by remember { mutableStateOf(save.getBoolean("chapterTwoEnding", false)) }
-    LaunchedEffect(chapterNineStage, stationEvidence, engineerChoice, singerChoice, chapterEightStage, clinicEvidence, imaniChoice, patientChoice, chapterSevenStage, riverEvidence, anikaChoice, omarChoice, chapterSixStage, homeEvidence, danielChoice, maraTraceChoice, chapterFiveStage, civicEvidence, naomiChoice, seleneChoice, chapterFourStage, courierChoice, priyaChoice, storageEvidence, chapterFourEnding, juneChoice, tomasChoice, chapterThreeStage, reportPage, terminalAudio, visitorLog, lenaBranch, chapterThreeEnding, chapterTwoStage, dispatchBoard, lockerLedger, yardCctv, nikoBranch, chapterTwoEnding, phoneUnlocked, phoneCodeFound, sideTicket, sidePatch, boardSeed, phoneTab, deletedRecovered, voiceMemoReviewed, photoFound, callFound, connected, suspect, interviewStep, nextLead, sceneStep, sceneClue, sceneFindings, chapterStage, chapterBranch, archiveEvidence, dockEvidence, witnessEvidence, finalDeduction, alternateDeduction, avaMessageChoice, lenaMessageChoice, eliasMessageChoice) {
+    LaunchedEffect(chapterTenStage, hospitalEvidence, nurseChoice, patientTwoChoice, chapterNineStage, stationEvidence, engineerChoice, singerChoice, chapterEightStage, clinicEvidence, imaniChoice, patientChoice, chapterSevenStage, riverEvidence, anikaChoice, omarChoice, chapterSixStage, homeEvidence, danielChoice, maraTraceChoice, chapterFiveStage, civicEvidence, naomiChoice, seleneChoice, chapterFourStage, courierChoice, priyaChoice, storageEvidence, chapterFourEnding, juneChoice, tomasChoice, chapterThreeStage, reportPage, terminalAudio, visitorLog, lenaBranch, chapterThreeEnding, chapterTwoStage, dispatchBoard, lockerLedger, yardCctv, nikoBranch, chapterTwoEnding, phoneUnlocked, phoneCodeFound, sideTicket, sidePatch, boardSeed, phoneTab, deletedRecovered, voiceMemoReviewed, photoFound, callFound, connected, suspect, interviewStep, nextLead, sceneStep, sceneClue, sceneFindings, chapterStage, chapterBranch, archiveEvidence, dockEvidence, witnessEvidence, finalDeduction, alternateDeduction, avaMessageChoice, lenaMessageChoice, eliasMessageChoice) {
         save.edit()
             .putBoolean("phoneUnlocked", phoneUnlocked)
             .putBoolean("phoneCodeFound", phoneCodeFound)
@@ -160,6 +164,7 @@ private fun NightlineApp() {
             .putBoolean("archiveEvidence", archiveEvidence).putBoolean("dockEvidence", dockEvidence)
             .putBoolean("witnessEvidence", witnessEvidence).putBoolean("finalDeduction", finalDeduction).putBoolean("alternateDeduction", alternateDeduction)
             .putInt("chapterSevenStage", chapterSevenStage).putInt("riverEvidence", riverEvidence).putString("anikaChoice", anikaChoice).putString("omarChoice", omarChoice)
+            .putInt("chapterTenStage", chapterTenStage).putInt("hospitalEvidence", hospitalEvidence).putString("nurseChoice", nurseChoice).putString("patientTwoChoice", patientTwoChoice)
             .putInt("chapterNineStage", chapterNineStage).putInt("stationEvidence", stationEvidence).putString("engineerChoice", engineerChoice).putString("singerChoice", singerChoice)
             .putInt("chapterEightStage", chapterEightStage).putInt("clinicEvidence", clinicEvidence).putString("imaniChoice", imaniChoice).putString("patientChoice", patientChoice)
             .putInt("chapterSixStage", chapterSixStage).putInt("homeEvidence", homeEvidence).putString("danielChoice", danielChoice).putString("maraTraceChoice", maraTraceChoice)
@@ -197,7 +202,8 @@ private fun NightlineApp() {
                     Screen.CHAPTER_SIX -> ChapterSixScreen(chapterSixStage, homeEvidence, danielChoice, maraTraceChoice, naomiChoice, seleneChoice, courierChoice, priyaChoice, alternateDeduction, { chapterSixStage = it }, { homeEvidence = homeEvidence or (1 shl it) }, { danielChoice = it }, { maraTraceChoice = it }, { screen = Screen.HOME }, { screen = Screen.CHAPTER_SEVEN })
                     Screen.CHAPTER_SEVEN -> ChapterSevenScreen(chapterSevenStage, riverEvidence, anikaChoice, omarChoice, danielChoice, maraTraceChoice, naomiChoice, seleneChoice, alternateDeduction, { chapterSevenStage = it }, { riverEvidence = riverEvidence or (1 shl it) }, { anikaChoice = it }, { omarChoice = it }, { screen = Screen.HOME }, { screen = Screen.CHAPTER_EIGHT })
                     Screen.CHAPTER_EIGHT -> ChapterEightScreen(chapterEightStage, clinicEvidence, imaniChoice, patientChoice, anikaChoice, omarChoice, { chapterEightStage = it }, { clinicEvidence = clinicEvidence or (1 shl it) }, { imaniChoice = it }, { patientChoice = it }, { screen = Screen.HOME }, { screen = Screen.CHAPTER_NINE })
-                    Screen.CHAPTER_NINE -> ChapterNineScreen(chapterNineStage, stationEvidence, engineerChoice, singerChoice, patientChoice, imaniChoice, { chapterNineStage = it }, { stationEvidence = stationEvidence or (1 shl it) }, { engineerChoice = it }, { singerChoice = it }, { screen = Screen.HOME })
+                    Screen.CHAPTER_NINE -> ChapterNineScreen(chapterNineStage, stationEvidence, engineerChoice, singerChoice, patientChoice, imaniChoice, { chapterNineStage = it }, { stationEvidence = stationEvidence or (1 shl it) }, { engineerChoice = it }, { singerChoice = it }, { screen = Screen.HOME }, { screen = Screen.CHAPTER_TEN })
+                    Screen.CHAPTER_TEN -> ChapterTenScreen(chapterTenStage, hospitalEvidence, nurseChoice, patientTwoChoice, singerChoice, patientChoice, { chapterTenStage = it }, { hospitalEvidence = hospitalEvidence or (1 shl it) }, { nurseChoice = it }, { patientTwoChoice = it }, { screen = Screen.HOME })
                 }
             }
             if (screen != Screen.HOME && screen != Screen.APP && screen != Screen.INTRO) BottomBar(screen) { screen = it }
@@ -2372,7 +2378,7 @@ private fun ChapterEightScreen(
 @Composable
 private fun ChapterNineScreen(
  stage:Int, evidence:Int, engineer:String, singer:String, patient:String, imani:String,
- setStage:(Int)->Unit, collect:(Int)->Unit, setEngineer:(String)->Unit, setSinger:(String)->Unit, home:()->Unit
+ setStage:(Int)->Unit, collect:(Int)->Unit, setEngineer:(String)->Unit, setSinger:(String)->Unit, home:()->Unit, nextChapter:()->Unit
 ) {
  Page {
   Label("NIGHTLINE ORIGINAL / CASE 009",Gold)
@@ -2457,7 +2463,101 @@ private fun ChapterNineScreen(
     EvidencePanel("SERA QUINN / CONSEQUENCE",when(singer){"TRACK"->"Mara's private phrase recognised";"LOG"->"False presenter identity admitted";"PROTECTED"->"Hidden call archive disclosed";else->"Presenter account incomplete"},"The second voice cannot yet be identified. The evidence suggests someone assembled a conversation across six years.")
     EvidencePanel("NEXT LEAD / CHAPTER 010","THE EMPTY FREQUENCY","The call archive contains a final entry: a live response from a number disconnected six years ago. The exchange is registered to Blackwater Central Hospital. The caller left one instruction: ask the night nurse what happened to the other patient.")
     Label("CHAPTER COMPLETE",Teal)
-    PrimaryAction("RETURN TO NIGHTLINE","Chapter 009 progress saved on this device",home)
+    PrimaryAction("CONTINUE TO CHAPTER 010","THE EMPTY FREQUENCY / Central Hospital",nextChapter)
+    Spacer(Modifier.height(8.dp))
+    SecondaryAction("RETURN TO NIGHTLINE",home)
+   }
+  }
+ }
+}
+
+
+@Composable
+private fun ChapterTenScreen(
+ stage:Int, evidence:Int, nurse:String, patientTwo:String, singer:String, patient:String,
+ setStage:(Int)->Unit, collect:(Int)->Unit, setNurse:(String)->Unit, setPatientTwo:(String)->Unit, home:()->Unit
+) {
+ Page {
+  Label("NIGHTLINE ORIGINAL / CASE 010",Gold)
+  Spacer(Modifier.height(7.dp))
+  Text("THE EMPTY FREQUENCY",color=Paper,fontSize=28.sp,letterSpacing=1.1.sp)
+  Text("CHAPTER 010 / BLACKWATER CENTRAL HOSPITAL",color=Teal,fontSize=9.sp,letterSpacing=.8.sp)
+  Spacer(Modifier.height(12.dp))
+  Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(5.dp)) {
+   (0..5).forEach { n -> Box(Modifier.weight(1f).height(3.dp).background(if(stage>=n) Gold else Raised,CircleShape)) }
+  }
+  Spacer(Modifier.height(14.dp))
+  when(stage) {
+   0 -> {
+    Label("03:26 AM / EAST WING",Gold)
+    Text("The number was disconnected six years ago. The hospital still answers it.",color=Paper,fontSize=22.sp,lineHeight=27.sp)
+    Text("Central Hospital's east wing is closed for renovation. A nurse at the night desk recognises the number from the call archive but says it belongs to a room that no longer exists. The lift opens on a dark corridor. Behind a frosted observation window, a monitor is drawing a pulse for an empty bed.",color=Muted,fontSize=13.sp,lineHeight=20.sp)
+    EvidencePanel(if(evidence and 1 != 0)"E-30 / RECOVERED" else "SEARCH / NURSES' DESK","The night register",if(evidence and 1 != 0)"The register lists a second patient admitted under the same alias used at St. Agnes. The discharge signature is dated six years in the future." else "A night register is hidden beneath the desk blotter. One patient entry has been written over, but the pressure marks remain.")
+    if(evidence and 1 == 0) PrimaryAction("RECOVER THE REGISTER","Read the pressure marks beneath the altered entry",{collect(0)})
+    EvidencePanel(if(evidence and 2 != 0)"E-31 / RECOVERED" else "SEARCH / OBSERVATION ROOM","The monitor trace",if(evidence and 2 != 0)"The monitor was replaying a saved trace. The waveform matches the rhythm embedded beneath the radio station's second voice." else "A bedside monitor is connected to no patient. Its pulse trace repeats in a precise loop.")
+    if(evidence and 2 == 0) PrimaryAction("EXPORT THE MONITOR TRACE","Compare the pulse pattern with the broadcast",{collect(1)})
+    EvidencePanel(if(evidence and 4 != 0)"E-32 / RECOVERED" else "SEARCH / MEDICATION CABINET","The sealed medication envelope",if(evidence and 4 != 0)"The envelope contains two patient wristband stubs. One carries Mara Voss's date of birth. The other carries the investigator's." else "A sealed medication envelope has been wedged behind the cabinet. Two wristband stubs are visible through its window.")
+    if(evidence and 4 == 0) PrimaryAction("OPEN THE EVIDENCE ENVELOPE","Photograph both wristband stubs",{collect(2)})
+    EvidencePanel("RADIO ARCHIVE / CALLER","The disconnected number",if(singer=="PROTECTED")"Sera's call archive identifies the extension as Room 17. The hospital directory says Room 17 was demolished." else "The final archive entry lists a hospital extension and a caller who asked about the other patient.")
+    PrimaryAction("SPEAK TO THE NIGHT NURSE","Nurse Evelyn Shaw • East Wing supervisor",{setStage(1)})
+   }
+   1 -> {
+    Label("INTERVIEW / EAST WING NURSES' STATION",Gold)
+    Text("EVELYN SHAW",color=Paper,fontSize=27.sp,letterSpacing=1.3.sp)
+    PortraitCard("EVELYN SHAW","56 / NIGHT SHIFT NURSE","ES",Color(0xFF5A697A))
+    EvidencePanel("OPENING STATEMENT","“There was one patient. Then there were two charts.”","Evelyn says she worked the night the old extension called. She remembers a young woman in Room 17 and another patient kept behind a privacy screen. She says the second chart was removed before the morning handover.")
+    if(evidence and 1 != 0) EvidencePanel("ALTERED REGISTER","Two admissions / one discharge","The pressure marks show a second patient entry was erased, not overwritten. Evelyn says she was ordered to use the same alias for both charts.")
+    if(nurse.isBlank()) {
+     ChoiceCard("A","Show her the recovered register and promise the record will protect her.","Evelyn agrees to explain why the second chart was removed.") { setNurse("PROTECTED") }
+     Spacer(Modifier.height(8.dp))
+     ChoiceCard("B","Accuse her of falsifying the handover record.","Evelyn admits signing the altered register, but says the instruction came from the hospital director.") { setNurse("CONFRONTED") }
+    } else {
+     EvidencePanel("EVELYN'S ACCOUNT / "+nurse,"The two patients",if(nurse=="PROTECTED")"Evelyn says Mara was brought in first. The second patient arrived later, unconscious, wearing a wristband with your date of birth. She was told never to place the two charts together." else "Evelyn admits signing the false handover. She says the director ordered her to separate the charts and remove Room 17 from the live directory.")
+     PrimaryAction("ENTER THE SEALED WARD","The observation room still has power",{setStage(2)})
+    }
+   }
+   2 -> {
+    Label("SEALED WARD / ROOM 17",Gold)
+    Text("Two beds. One set of footprints. No discharge record.",color=Paper,fontSize=21.sp,lineHeight=26.sp)
+    PortraitCard("ROOM 17","PATIENT IDENTITIES WITHHELD","17",Color(0xFF465D68))
+    EvidencePanel("PATIENT A / MARA VOSS","Admission record",if(evidence and 4 != 0)"The wristband stub matches Mara's date of birth. The admission time predates her reported disappearance." else "The sealed envelope may contain a wristband stub with Mara's date of birth.")
+    EvidencePanel("PATIENT B / UNKNOWN","Second wristband",if(evidence and 4 != 0)"The second stub carries your date of birth. Its patient number is one digit away from Mara's." else "A second patient was admitted under a protected identity. The wristband has not been recovered.")
+    EvidencePanel("MONITOR TRACE","A pulse with no patient",if(evidence and 2 != 0)"The repeating trace is a recording, not a live heartbeat. It was looped to make the ward appear occupied." else "The monitor repeats a trace with impossible regularity.")
+    if(patientTwo.isBlank()) {
+     ChoiceCard("A","Compare the two wristbands before opening the sealed chart.","The patient numbers are consecutive. Both charts were created in the same minute.") { setPatientTwo("COMPARED") }
+     Spacer(Modifier.height(8.dp))
+     ChoiceCard("B","Follow the monitor cable into the service duct.","The cable ends at a small recorder containing a spoken instruction.") { setPatientTwo("RECORDER") }
+     Spacer(Modifier.height(8.dp))
+     ChoiceCard("C","Leave the ward untouched and photograph the scene.","A reflection appears in the observation glass: someone is standing behind you.") { setPatientTwo("REFLECTION") }
+    } else {
+     EvidencePanel("ROOM 17 / CONSEQUENCE",when(patientTwo) {
+      "COMPARED" -> "The wristbands are consecutive. The charts were created together, then separated before handover."
+      "RECORDER" -> "The recorder says: “If both patients wake, the line must remain empty.” The voice is Evelyn's—but older."
+      else -> "The glass reflection shows a figure in a hospital coat. When you turn, the corridor is empty. The photograph contains a timestamp from tomorrow."
+     },"The second patient was not an accidental admission. The ward was prepared to keep two identities apart.")
+     PrimaryAction("OPEN THE SEALED CHART","A name has been written beneath the adhesive strip",{setStage(3)})
+    }
+   }
+   3 -> {
+    Label("CASE RECONSTRUCTION / THE OTHER PATIENT",Gold)
+    Text("Mara was not the only person they kept.",color=Paper,fontSize=22.sp,lineHeight=27.sp)
+    EvidencePanel(if(evidence and 1 != 0)"VERIFIED" else "INCOMPLETE","Night register",if(evidence and 1 != 0)"Pressure marks establish two admissions under one alias." else "The second admission remains partially obscured.")
+    EvidencePanel(if(evidence and 2 != 0)"VERIFIED" else "INCOMPLETE","Monitor trace",if(evidence and 2 != 0)"The empty bed was kept alive by a looped recording." else "The monitor trace has not been preserved.")
+    EvidencePanel(if(evidence and 4 != 0)"VERIFIED" else "INCOMPLETE","Two wristband stubs",if(evidence and 4 != 0)"Mara and the investigator were admitted under consecutive patient numbers." else "The second patient's identity remains unverified.")
+    EvidencePanel("EVELYN SHAW / WITNESS",if(nurse=="PROTECTED")"Protected witness" else "Handover challenged",if(nurse=="PROTECTED")"Evelyn confirms the second patient carried the investigator's date of birth." else "Evelyn confirms the director ordered the charts separated.")
+    EvidencePanel("ROOM 17 / RESPONSE",when(patientTwo){"COMPARED"->"Two consecutive admissions";"RECORDER"->"A future recording in Evelyn's voice";else->"A photograph dated tomorrow"},"The hospital's records connect Mara's disappearance to a second patient whose identity is tied to you.")
+    Spacer(Modifier.height(12.dp))
+    PrimaryAction("SEAL CHAPTER 010","Preserve the two-patient admission evidence",{setStage(4)})
+   }
+   else -> {
+    Label("CHAPTER 010 / CASE FILE SEALED",Gold)
+    Text("THE OTHER PATIENT WAS YOU.",color=Paper,fontSize=24.sp,lineHeight=30.sp)
+    EvidencePanel("INVESTIGATION RESULT","Room 17 / dual admission",if(evidence==7)"The register, monitor trace and wristbands establish a concealed two-patient admission. Mara arrived before the reported disappearance. A second patient carried the investigator's date of birth." else "The sealed ward was used to separate two patient records. Missing evidence leaves the second admission chain incomplete.")
+    EvidencePanel("EVELYN SHAW / CONSEQUENCE",if(nurse=="PROTECTED")"Nurse protected" else "False handover admitted",if(nurse=="PROTECTED")"Evelyn confirms the second patient arrived unconscious and carried your date of birth." else "Evelyn admits signing the altered handover under the director's instruction.")
+    EvidencePanel("ROOM 17 / CONSEQUENCE",when(patientTwo){"COMPARED"->"The patient numbers were consecutive";"RECORDER"->"A recording in Evelyn's voice warns about both patients waking";else->"A photograph carries tomorrow's timestamp"},"The hospital file is sealed, but one fact survives: Mara and the investigator were admitted as two separate patients.")
+    EvidencePanel("NEXT LEAD / CHAPTER 011","THE HANDOVER","The director's signature appears on the removed chart. The signature is dated tomorrow—and the receiving clinician is listed as Dr. Imani Vale. Her clinic was closed six years ago. The handover destination is an address that does not exist on any city map.")
+    Label("CHAPTER COMPLETE",Teal)
+    PrimaryAction("RETURN TO NIGHTLINE","Chapter 010 progress saved on this device",home)
    }
   }
  }
