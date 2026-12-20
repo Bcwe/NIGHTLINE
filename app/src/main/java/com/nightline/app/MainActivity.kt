@@ -906,7 +906,7 @@ private fun IllustratedPortrait(initials: String, tint: Color) {
 @Composable
 private fun StoryIntroductionScreen(begin: () -> Unit, back: () -> Unit) {
     var page by remember { mutableIntStateOf(0) }
-    val total = 6
+    val total = 10
     Page {
         Label("NIGHTLINE ORIGINAL  /  CINEMATIC PROLOGUE", Gold)
         Spacer(Modifier.height(12.dp))
@@ -979,7 +979,7 @@ private fun StoryIntroductionScreen(begin: () -> Unit, back: () -> Unit) {
                 EvidencePanel("INCOMING MESSAGE / PRIVATE LINE","Unknown sender","“You were never supposed to find me.”")
                 EvidencePanel("ATTACHMENT / IMAGE_0213.JPG","A room you do not recognise","A stopped clock. A reflection in the glass. A second figure standing behind the camera.")
             }
-            else -> {
+            page == 5 -> {
                 Label("INCOMING CALL  /  UNKNOWN NUMBER",Color(0xFFE18A7D))
                 Box(Modifier.fillMaxWidth().background(Color(0xFF151B22),RoundedCornerShape(16.dp)).padding(18.dp),contentAlignment=Alignment.Center){
                     Column(horizontalAlignment=Alignment.CenterHorizontally){
@@ -995,6 +995,59 @@ private fun StoryIntroductionScreen(begin: () -> Unit, back: () -> Unit) {
                 Text("The line goes dead. Your phone unlocks. One new case file is waiting.",color=Color(0xFFC1C7C9),fontSize=13.sp,lineHeight=21.sp)
             }
         }
+            page == 6 -> {
+                Label("CHARACTER INTRODUCTION  /  POLICE LIAISON", Gold)
+                PortraitCard("DETECTIVE LENA ORTIZ", "36  /  BLACKWATER MAJOR CRIMES", "LO", Color(0xFF46545D))
+                Spacer(Modifier.height(12.dp))
+                Text("THE OFFICIAL VERSION", color=Paper, fontSize=22.sp, fontWeight=FontWeight.Light, letterSpacing=1.2.sp)
+                Text("Detective Lena Ortiz is leading the missing-person investigation. She is sharp, exhausted, and increasingly frustrated by the gaps in the East Quay records. She has not asked for your help—and she does not want you interfering.", color=Color(0xFFC1C7C9), fontSize=13.sp, lineHeight=21.sp)
+                Spacer(Modifier.height(10.dp))
+                EvidencePanel("POLICE INTERVIEW / EXCERPT", "Ortiz to Ava Reed", "“You told us Mara left at 11:50. The building camera records a movement at 12:17. I need you to explain the difference.”")
+                Text("Ortiz is not your enemy. But she is not your ally, either.", color=Muted, fontSize=12.sp)
+            }
+            page == 7 -> {
+                Label("CASE RECONSTRUCTION  /  MARA'S LAST NIGHT", Gold)
+                Text("THE HOURS THAT DISAPPEARED", color=Paper, fontSize=23.sp, lineHeight=28.sp, fontWeight=FontWeight.Light)
+                Spacer(Modifier.height(12.dp))
+                EvidencePanel("20:14 / PHOTO UPLOADED", "East Quay service gate", "Mara sends you a photograph of a rusted door beneath the old ferry offices. The image metadata is intact, but its location tag has been stripped.")
+                EvidencePanel("22:46 / MESSAGE DELETED", "A conversation with no contact name", "A recovered notification preview reads: “You said the lower room was sealed. Someone opened it.” The message itself is gone.")
+                EvidencePanel("23:41 / DRAFT NEVER SENT", "Mara's final note", "“If anything happens, don't trust the people who say I left willingly.”")
+                Text("The timeline has holes. Someone made sure they would stay that way.", color=Muted, fontSize=12.sp)
+            }
+            page == 8 -> {
+                Label("VISUAL EVIDENCE  /  IMAGE_0213.JPG", Gold)
+                Text("A ROOM THAT ISN'T ON THE MAP", color=Paper, fontSize=23.sp, lineHeight=28.sp, fontWeight=FontWeight.Light)
+                Box(Modifier.fillMaxWidth().height(170.dp).clip(RoundedCornerShape(15.dp)).background(Brush.verticalGradient(listOf(Color(0xFF29333A), Color(0xFF101820), Color(0xFF070B10))))) {
+                    Canvas(Modifier.fillMaxSize()) {
+                        val w=size.width; val h=size.height
+                        drawRect(Color(0xFF111A20), Offset(w*.12f,h*.12f), Size(w*.76f,h*.78f))
+                        drawRect(Color(0xFF34414A), Offset(w*.20f,h*.20f), Size(w*.60f,h*.62f))
+                        drawRect(Color(0xFF090E13), Offset(w*.34f,h*.30f), Size(w*.32f,h*.52f))
+                        drawRect(Color(0xFFB18C60).copy(alpha=.6f), Offset(w*.47f,h*.43f), Size(w*.06f,h*.025f))
+                        drawCircle(Color(0xFFD0A66C).copy(alpha=.12f), w*.20f, Offset(w*.50f,h*.48f))
+                        drawLine(Color(0xFF91A3AA).copy(alpha=.35f), Offset(w*.5f,h*.04f), Offset(w*.5f,h*.96f), 1f)
+                        drawLine(Color(0xFF91A3AA).copy(alpha=.25f), Offset(w*.08f,h*.78f), Offset(w*.92f,h*.78f), 1f)
+                    }
+                    Label("RECOVERED IMAGE / LOW LIGHT", Gold)
+                }
+                Spacer(Modifier.height(12.dp))
+                Text("A stopped clock reads 02:13. A reflection in the glass shows a second figure behind the camera. The room resembles the old ferry office basement, but the walls in the photograph are newer than the building itself.", color=Color(0xFFC1C7C9), fontSize=13.sp, lineHeight=21.sp)
+                Spacer(Modifier.height(10.dp))
+                EvidencePanel("IMAGE ANALYSIS / UNCONFIRMED", "One detail does not belong", "The reflection shows a small red indicator above the door. East Quay's public floor plans show no powered equipment in that corridor.")
+            }
+            else -> {
+                Label("THE INVESTIGATION BEGINS  /  YOUR FIRST LEAD", Gold)
+                Text("YOU HAVE ONE NIGHT TO GET AHEAD", color=Paper, fontSize=23.sp, lineHeight=29.sp, fontWeight=FontWeight.Light)
+                Spacer(Modifier.height(10.dp))
+                Text("The call ends. A second notification appears before you can move.", color=Color(0xFFC1C7C9), fontSize=13.sp, lineHeight=21.sp)
+                MessageBubble("Unknown: If you want the truth, start with the archive. Don't trust the shift log.", "02:14 AM", false)
+                MessageBubble("You: Who is this?", "02:14 AM", true)
+                MessageBubble("Unknown: Someone who made the same mistake you are about to make.", "02:15 AM", false)
+                Spacer(Modifier.height(10.dp))
+                EvidencePanel("CASE OBJECTIVE / 001", "Find Mara Voss", "Recover the missing timeline, identify who entered the East Quay sublevel, and establish what happened at 02:13. Every contact has a reason to hide something.")
+                EvidencePanel("YOUR INVESTIGATION RULE", "Evidence before accusation", "Messages can be deleted. Witnesses can lie. Records can be altered. Keep every clue, compare every timestamp, and decide who deserves your trust.")
+                Label("CASE 001: THE GIRL WHO CALLED AT 2:13", Teal)
+            }
         Spacer(Modifier.height(16.dp))
         if(page<total-1) PrimaryAction("CONTINUE","Continue the prologue") { page++ }
         else PrimaryAction("UNLOCK INVESTIGATOR PHONE","Enter NIGHTLINE and begin exploring the case",begin)
