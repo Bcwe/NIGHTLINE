@@ -25,6 +25,13 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectDragGestures
+import android.media.AudioManager
+import android.media.ToneGenerator
+import android.os.Handler
+import android.os.Looper
+import kotlin.random.Random
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -61,6 +68,9 @@ private fun NightlineApp() {
     var selectedApp by remember { mutableStateOf("Messages") }
     var phoneUnlocked by remember { mutableStateOf(save.getBoolean("phoneUnlocked", false)) }
     var phoneCodeFound by remember { mutableStateOf(save.getBoolean("phoneCodeFound", false)) }
+    var sideTicket by remember { mutableStateOf(save.getBoolean("sideTicket", false)) }
+    var sidePatch by remember { mutableStateOf(save.getBoolean("sidePatch", false)) }
+    var boardSeed by remember { mutableIntStateOf(save.getInt("boardSeed", System.currentTimeMillis().toInt())) }
     var avaMessageChoice by remember { mutableIntStateOf(save.getInt("avaMessageChoice", 0)) }
     var lenaMessageChoice by remember { mutableIntStateOf(save.getInt("lenaMessageChoice", 0)) }
     var eliasMessageChoice by remember { mutableIntStateOf(save.getInt("eliasMessageChoice", 0)) }
@@ -82,10 +92,11 @@ private fun NightlineApp() {
     var dockEvidence by remember { mutableStateOf(save.getBoolean("dockEvidence", false)) }
     var witnessEvidence by remember { mutableStateOf(save.getBoolean("witnessEvidence", false)) }
     var finalDeduction by remember { mutableStateOf(save.getBoolean("finalDeduction", false)) }
-    LaunchedEffect(phoneUnlocked, phoneCodeFound, phoneTab, deletedRecovered, voiceMemoReviewed, photoFound, callFound, connected, suspect, interviewStep, nextLead, sceneStep, sceneClue, sceneFindings, chapterStage, chapterBranch, archiveEvidence, dockEvidence, witnessEvidence, finalDeduction, avaMessageChoice, lenaMessageChoice, eliasMessageChoice) {
+    LaunchedEffect(phoneUnlocked, phoneCodeFound, sideTicket, sidePatch, boardSeed, phoneTab, deletedRecovered, voiceMemoReviewed, photoFound, callFound, connected, suspect, interviewStep, nextLead, sceneStep, sceneClue, sceneFindings, chapterStage, chapterBranch, archiveEvidence, dockEvidence, witnessEvidence, finalDeduction, avaMessageChoice, lenaMessageChoice, eliasMessageChoice) {
         save.edit()
             .putBoolean("phoneUnlocked", phoneUnlocked)
             .putBoolean("phoneCodeFound", phoneCodeFound)
+            .putBoolean("sideTicket", sideTicket).putBoolean("sidePatch", sidePatch).putInt("boardSeed", boardSeed)
             .putString("phoneTab", phoneTab)
             .putBoolean("deletedRecovered", deletedRecovered)
             .putBoolean("voiceMemoReviewed", voiceMemoReviewed)
@@ -115,12 +126,12 @@ private fun NightlineApp() {
                     Screen.APP -> PhoneAppScreen(selectedApp, sceneFindings, { screen = Screen.HOME }, { screen = Screen.PHONE }, { screen = Screen.EVIDENCE }, { screen = Screen.CHAPTER }, { screen = Screen.SCENE }, avaMessageChoice, { avaMessageChoice = it }, { selectedApp = it }, lenaMessageChoice, { lenaMessageChoice = it }, eliasMessageChoice, { eliasMessageChoice = it })
                     Screen.CASE -> CaseScreen(count, nextLead, { screen = Screen.PHONE }, { screen = Screen.EVIDENCE }, { screen = Screen.PEOPLE })
                     Screen.PHONE -> PhoneScreen(phoneTab, { phoneTab = it }, photoFound, callFound, deletedRecovered, voiceMemoReviewed, { photoFound = true }, { callFound = true }, { deletedRecovered = true }, { voiceMemoReviewed = true })
-                    Screen.EVIDENCE -> EvidenceScreen(photoFound, callFound, connected, { connected = true }, { screen = Screen.PEOPLE })
+                    Screen.EVIDENCE -> EvidenceScreen(photoFound, callFound, connected, boardSeed, { connected = true }, { screen = Screen.PEOPLE }, { boardSeed = Random.nextInt() })
                     Screen.PEOPLE -> PeopleScreen(suspect, { suspect = it; interviewStep = 0 }, interviewStep, connected, {
                         interviewStep = it
                         if (it == 3 && connected) nextLead = true
                     })
-                    Screen.SCENE -> CrimeSceneScreen(sceneStep, sceneClue, sceneFindings, { sceneStep = it }, { sceneClue = true }, { sceneFindings = sceneFindings or (1 shl sceneStep); if (sceneStep == 0) phoneCodeFound = true }, { screen = Screen.EVIDENCE })
+                    Screen.SCENE -> CrimeSceneScreen(sceneStep, sceneClue, sceneFindings, sideTicket, sidePatch, { sceneStep = it }, { sceneClue = true }, { sceneFindings = sceneFindings or (1 shl sceneStep); if (sceneStep == 0) phoneCodeFound = true }, { sideTicket = true }, { sidePatch = true }, { screen = Screen.EVIDENCE })
                     Screen.CHAPTER -> Chapter001Screen(chapterStage, chapterBranch, archiveEvidence, dockEvidence, witnessEvidence, finalDeduction, { chapterStage = it }, { chapterBranch = it }, { archiveEvidence = true }, { dockEvidence = true }, { witnessEvidence = true }, { finalDeduction = true }, { chapterStage = 0; screen = Screen.HOME })
                 }
             }
@@ -774,48 +785,111 @@ private fun PhoneScreen(tab: String, setTab: (String) -> Unit, photoFound: Boole
 }
 
 @Composable
-private fun EvidenceScreen(photoFound: Boolean, callFound: Boolean, connected: Boolean, connect: () -> Unit, interview: () -> Unit) {
+private fun EvidenceScreen(photoFound: Boolean, callFound: Boolean, connected: Boolean, seed: Int, connect: () -> Unit, interview: () -> Unit, reshuffle: () -> Unit) {
+    val context = LocalContext.current
+    val order = remember(seed) { (0..3).shuffled(Random(seed)) }
+    val links = remember(seed) { mutableStateListOf<Pair<Int,Int>>() }
+    var dragSource by remember(seed) { mutableIntStateOf(-1) }
+    var dragPoint by remember { mutableStateOf<Offset?>(null) }
+    val labels = listOf("IMAGE MARK / E.Q. S-4", "CALL ROUTE / SERVICE EXCHANGE", "CLOCK FACE / 02:13", "PRIVATE LINE / 02:13")
+    val details = listOf("Painted on the wall behind the unknown room.", "A restricted local switchboard, not a public exchange.", "The clock stopped at the moment in Mara's final message.", "The call was routed through a local number at East Quay.")
+    val complete = links.contains(0 to 1) && links.contains(2 to 3)
+    val centres = listOf(Offset(.25f,.21f), Offset(.75f,.21f), Offset(.25f,.72f), Offset(.75f,.72f))
     Page {
-        Label("FORENSIC ARCHIVE  /  CASE 001", Gold)
+        Label("FORENSIC ARCHIVE / CASE 001", Gold)
         Spacer(Modifier.height(7.dp))
         Text("Evidence board", color=Paper, fontSize=29.sp, fontWeight=FontWeight.Medium)
-        Text("Every detail matters. Build a timeline that survives scrutiny.", color=Muted, fontSize=12.sp, lineHeight=18.sp)
-        Spacer(Modifier.height(15.dp))
-        Row(Modifier.fillMaxWidth().background(Color(0xFF131F28), RoundedCornerShape(11.dp)).border(1.dp, Color(0xFF2C3B45), RoundedCornerShape(11.dp)).padding(13.dp), verticalAlignment=Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) { Label("CASE EVIDENCE", Muted); Spacer(Modifier.height(5.dp)); Text("${1+(if(photoFound)1 else 0)+(if(callFound)1 else 0)} / 3 VERIFIED", color=Paper, fontSize=17.sp, fontWeight=FontWeight.SemiBold) }
-            Box(Modifier.size(43.dp).border(2.dp, Teal, CircleShape), Alignment.Center) { Text("${(1+(if(photoFound)1 else 0)+(if(callFound)1 else 0))*33}%", color=Teal, fontSize=10.sp, fontWeight=FontWeight.Bold) }
-        }
-        Spacer(Modifier.height(16.dp))
-        Label("TIMELINE / RECOVERED MATERIAL", Gold)
-        Spacer(Modifier.height(10.dp))
-        Row(verticalAlignment=Alignment.Top) {
-            Column(horizontalAlignment=Alignment.CenterHorizontally) {
-                Box(Modifier.size(10.dp).background(Teal, CircleShape))
-                Box(Modifier.width(1.dp).height(69.dp).background(Color(0xFF53636C)))
-                Box(Modifier.size(10.dp).background(if(photoFound) Teal else Muted, CircleShape))
-                Box(Modifier.width(1.dp).height(69.dp).background(Color(0xFF53636C)))
-                Box(Modifier.size(10.dp).background(if(callFound) Teal else Muted, CircleShape))
-            }
-            Spacer(Modifier.width(12.dp))
+        Text("Build the chain yourself. Drag a line from each clue to the detail that corroborates it.", color=Muted, fontSize=12.sp, lineHeight=18.sp)
+        Spacer(Modifier.height(13.dp))
+        Row(Modifier.fillMaxWidth().background(Color(0xFF131F28), RoundedCornerShape(11.dp)).border(1.dp, Color(0xFF2C3B45), RoundedCornerShape(11.dp)).padding(12.dp), verticalAlignment=Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                EvidencePanel("02:13 / E-001 • VERIFIED", "The message", "Recovered from Mara's device after the reported disappearance.")
-                Spacer(Modifier.height(8.dp))
-                EvidencePanel(if(photoFound) "MEDIA / E-002 • VERIFIED" else "MEDIA / E-002 • LOCKED", "Unknown room photograph", if(photoFound) "Painted marking: E.Q. / S-4. The image contains a location clue." else "Recover the damaged attachment from Mara's phone.")
-                Spacer(Modifier.height(8.dp))
-                EvidencePanel(if(callFound) "23:08 / E-003 • VERIFIED" else "23:08 / E-003 • LOCKED", "Private call route", if(callFound) "The call passed through East Quay Service Exchange." else "Preserve the call log from Mara's device.")
+                Label("RECOVERED MATERIAL", Muted)
+                Text("${1+(if(photoFound)1 else 0)+(if(callFound)1 else 0)} / 3 VERIFIED", color=Paper, fontSize=16.sp, fontWeight=FontWeight.SemiBold)
+            }
+            Label(if(connected) "CASE LINKED" else "2 LINKS REQUIRED", if(connected) Teal else Gold)
+        }
+        Spacer(Modifier.height(12.dp))
+        Label("DRAG BETWEEN MATCHING CLUES", Gold)
+        BoxWithConstraints(Modifier.fillMaxWidth().height(226.dp).clip(RoundedCornerShape(15.dp)).background(Color(0xFF0B131B)).border(1.dp, Color(0xFF35434C), RoundedCornerShape(15.dp))
+            .pointerInput(seed, photoFound, callFound, connected) {
+                detectDragGestures(
+                    onDragStart = { point ->
+                        val hit = centres.indices.firstOrNull { index ->
+                            val c = Offset(size.width * centres[index].x, size.height * centres[index].y)
+                            kotlin.math.abs(point.x-c.x) < size.width*.23f && kotlin.math.abs(point.y-c.y) < size.height*.22f
+                        }
+                        dragSource = hit?.let { order[it] } ?: -1
+                        dragPoint = point
+                        if(dragSource >= 0) playUiTone(context, true)
+                    },
+                    onDrag = { change, _ -> dragPoint = change.position; change.consume() },
+                    onDragEnd = {
+                        val point = dragPoint
+                        if(dragSource >= 0 && point != null) {
+                            val targetSlot = centres.indices.minByOrNull { i ->
+                                val c = Offset(size.width*centres[i].x,size.height*centres[i].y)
+                                (c-point).getDistance()
+                            } ?: -1
+                            val target = if(targetSlot >= 0) order[targetSlot] else -1
+                            if(target >= 0 && target != dragSource && ((dragSource==0&&target==1)||(dragSource==1&&target==0)||(dragSource==2&&target==3)||(dragSource==3&&target==2))) {
+                                val pair = if(dragSource<target) dragSource to target else target to dragSource
+                                if(!links.contains(pair)) links.add(pair)
+                                playUiTone(context, true)
+                            } else playUiTone(context, false)
+                        }
+                        dragSource = -1
+                        dragPoint = null
+                    },
+                    onDragCancel = { dragSource = -1; dragPoint = null }
+                )
+            }) {
+            val cardWidth = (maxWidth - 22.dp) / 2
+            Canvas(Modifier.fillMaxSize()) {
+                links.forEach { pair ->
+                    val firstSlot = order.indexOf(pair.first)
+                    val secondSlot = order.indexOf(pair.second)
+                    val p1 = Offset(size.width*centres[firstSlot].x,size.height*centres[firstSlot].y)
+                    val p2 = Offset(size.width*centres[secondSlot].x,size.height*centres[secondSlot].y)
+                    drawLine(Teal.copy(alpha=.9f),p1,p2,4f)
+                    drawCircle(Teal,5f,p1); drawCircle(Teal,5f,p2)
+                }
+                if(dragSource>=0 && dragPoint!=null) {
+                    val slot=order.indexOf(dragSource)
+                    drawLine(Gold,Offset(size.width*centres[slot].x,size.height*centres[slot].y),dragPoint!!,3f)
+                    drawCircle(Gold,5f,dragPoint!!)
+                }
+            }
+            order.forEachIndexed { slot, clue ->
+                val x = if(slot%2==0) 0.dp else cardWidth+22.dp
+                val y = if(slot<2) 0.dp else 116.dp
+                Box(Modifier.offset(x=x,y=y).width(cardWidth).height(92.dp).clip(RoundedCornerShape(11.dp))
+                    .background(if(links.any { clue==it.first||clue==it.second }) Color(0xFF18302F) else Color(0xFF182430))
+                    .border(1.dp,if(links.any { clue==it.first||clue==it.second }) Teal else Color(0xFF48545C),RoundedCornerShape(11.dp))
+                    .padding(9.dp), Alignment.CenterStart) {
+                    Column {
+                        Label("CLUE 0${clue+1}",if(links.any { clue==it.first||clue==it.second }) Teal else Gold)
+                        Spacer(Modifier.height(5.dp))
+                        Text(labels[clue],color=Paper,fontSize=10.sp,fontWeight=FontWeight.Bold,lineHeight=14.sp)
+                        Text(details[clue],color=Muted,fontSize=8.sp,lineHeight=11.sp,maxLines=2)
+                    }
+                }
             }
         }
-        Spacer(Modifier.height(17.dp))
-        Label("DEDUCTION / CONNECTION TEST", Gold)
-        Spacer(Modifier.height(8.dp))
-        Text("What connects the strange room to the 02:13 call?", color=Paper, fontSize=16.sp, fontWeight=FontWeight.SemiBold)
-        Text("Compare the painted mark in the photograph with the call route. A defensible link must explain both pieces of evidence.", color=Muted, fontSize=12.sp, lineHeight=18.sp)
-        Spacer(Modifier.height(12.dp))
-        if (!connected) PrimaryAction("CONNECT THE CLUES", if(photoFound&&callFound) "E.Q. / S-4 matches the East Quay exchange" else "Recover the photograph and call log first", if(photoFound&&callFound) connect else { {} })
-        else {
-            EvidencePanel("DEDUCTION CONFIRMED", "The room is connected to East Quay", "The 02:13 call was routed through the same restricted service exchange identified in the image.")
-            Spacer(Modifier.height(12.dp))
-            PrimaryAction("QUESTION AVA ABOUT E.Q.", "Present the verified location evidence", interview)
+        Spacer(Modifier.height(9.dp))
+        Text("The card positions are shuffled when the board is reset. Both connections must be correct.", color=Muted, fontSize=10.sp, lineHeight=15.sp)
+        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+            SecondaryAction("SHUFFLE BOARD", reshuffle)
+            SecondaryAction("CLEAR LINES") { links.clear() }
+        }
+        Spacer(Modifier.height(14.dp))
+        if(complete && photoFound && callFound && !connected) {
+            EvidencePanel("PATTERN RECOGNISED","Two independent links agree","The E.Q. / S-4 wall marking identifies the service exchange. The stopped clock and private call establish the 02:13 connection.")
+            PrimaryAction("CONFIRM FORENSIC CHAIN","Record the two verified connections",connect)
+        } else if(connected) {
+            EvidencePanel("DEDUCTION CONFIRMED","The room is connected to East Quay","The location mark and call route point to the same restricted service exchange. The matching time evidence confirms the 02:13 link.")
+            PrimaryAction("QUESTION AVA ABOUT E.Q.","Present the verified location evidence",interview)
+        } else {
+            EvidencePanel("BOARD STATUS",if(links.isEmpty()) "No connections made" else "${links.size} of 2 connections correct",if(!photoFound||!callFound) "Recover the photograph and call log on Mara's phone before completing this board." else "Connect E.Q. / S-4 to the service exchange, then connect the 02:13 clock to the private call.")
         }
     }
 }
@@ -1038,7 +1112,7 @@ private fun Label(value: String, color: Color) {
 
 
 @Composable
-private fun CrimeSceneScreen(step: Int, clueFound: Boolean, findings: Int, setStep: (Int) -> Unit, preserve: () -> Unit, recordFinding: () -> Unit, evidence: () -> Unit) {
+private fun CrimeSceneScreen(step: Int, clueFound: Boolean, findings: Int, sideTicket: Boolean, sidePatch: Boolean, setStep: (Int) -> Unit, preserve: () -> Unit, recordFinding: () -> Unit, claimTicket: () -> Unit, claimPatch: () -> Unit, evidence: () -> Unit) {
     Page {
         Label("FIELD INVESTIGATION / EAST QUAY SUBLEVEL", Gold)
         Spacer(Modifier.height(5.dp))
