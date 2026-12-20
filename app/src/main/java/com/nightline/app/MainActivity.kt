@@ -36,7 +36,7 @@ private val Gold = Color(0xFFC6A36A)
 private val Muted = Color(0xFF8995A3)
 private val Paper = Color(0xFFE9E5DC)
 private val Teal = Color(0xFF78A9A5)
-private enum class Screen { HOME, APP, CASE, PHONE, EVIDENCE, PEOPLE, SCENE, CHAPTER }
+private enum class Screen { HOME, APP, INTRO, CASE, PHONE, EVIDENCE, PEOPLE, SCENE, CHAPTER }
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -99,7 +99,8 @@ private fun NightlineApp() {
         Column(Modifier.fillMaxSize()) {
             Box(Modifier.weight(1f)) {
                 when (screen) {
-                    Screen.HOME -> HomeScreen({ screen = Screen.CHAPTER }, { screen = Screen.PHONE }, { screen = Screen.EVIDENCE }) { selectedApp = it; screen = Screen.APP }
+                    Screen.HOME -> HomeScreen({ screen = Screen.INTRO }, { screen = Screen.PHONE }, { screen = Screen.EVIDENCE }) { selectedApp = it; screen = Screen.APP }
+                    Screen.INTRO -> StoryIntroductionScreen({ screen = Screen.CHAPTER }, { screen = Screen.HOME })
                     Screen.APP -> PhoneAppScreen(selectedApp, { screen = Screen.HOME }, { screen = Screen.PHONE }, { screen = Screen.EVIDENCE }, { screen = Screen.CHAPTER }, { screen = Screen.SCENE }, avaMessageChoice, { avaMessageChoice = it }, { selectedApp = it })
                     Screen.CASE -> CaseScreen(count, nextLead, { screen = Screen.PHONE }, { screen = Screen.EVIDENCE }, { screen = Screen.PEOPLE })
                     Screen.PHONE -> PhoneScreen(phoneTab, { phoneTab = it }, photoFound, callFound, deletedRecovered, voiceMemoReviewed, { photoFound = true }, { callFound = true }, { deletedRecovered = true }, { voiceMemoReviewed = true })
@@ -112,7 +113,7 @@ private fun NightlineApp() {
                     Screen.CHAPTER -> Chapter001Screen(chapterStage, chapterBranch, archiveEvidence, dockEvidence, witnessEvidence, finalDeduction, { chapterStage = it }, { chapterBranch = it }, { archiveEvidence = true }, { dockEvidence = true }, { witnessEvidence = true }, { finalDeduction = true }, { chapterStage = 0; screen = Screen.HOME })
                 }
             }
-            if (screen != Screen.HOME && screen != Screen.APP) BottomBar(screen) { screen = it }
+            if (screen != Screen.HOME && screen != Screen.APP && screen != Screen.INTRO) BottomBar(screen) { screen = it }
         }
     }
 }
@@ -898,6 +899,62 @@ private fun IllustratedPortrait(initials: String, tint: Color) {
         drawLine(Color.White.copy(alpha=.13f), Offset(w*.31f,h*.51f), Offset(w*.36f,h*.55f), 1f)
         drawLine(Gold.copy(alpha=.8f), Offset(w*.12f,h*.91f), Offset(w*.88f,h*.91f), 2f)
         drawCircle(Gold.copy(alpha=.75f), 2.2f, Offset(w*.84f,h*.12f))
+    }
+}
+
+@Composable
+private fun StoryIntroductionScreen(begin: () -> Unit, back: () -> Unit) {
+    var page by remember { mutableIntStateOf(0) }
+    val headings = listOf("BLACKWATER NEVER SLEEPS", "A MESSAGE WITH NO SENDER", "SOMEONE IS WATCHING")
+    val chapters = listOf(
+        "Blackwater City, 02:13 AM. Rain has swallowed the waterfront. For six months, people have vanished from the streets around East Quay. The police call them unrelated cases. The families know better.",
+        "Three nights ago, Mara Voss, twenty-two, disappeared. No ransom. No witnesses. No body. Tonight, a message arrives on your private line. It contains five words: “You were never supposed to find me.” An image is attached—a room you have never seen, with a clock stopped at 02:13.",
+        "You are an independent investigator. The official case has gone cold, but the image carries a detail the police missed: a reflection in the dark window. Someone stood behind Mara when the photograph was taken. Before you can call it in, your phone lights up again. UNKNOWN NUMBER: “Leave this alone.”"
+    )
+    Page {
+        Label("NIGHTLINE ORIGINAL STORY  /  PROLOGUE", Gold)
+        Spacer(Modifier.height(14.dp))
+        Box(Modifier.fillMaxWidth().height(190.dp).clip(RoundedCornerShape(16.dp)).background(Brush.verticalGradient(listOf(Color(0xFF253744), Color(0xFF101923), Color(0xFF070B10))))) {
+            Canvas(Modifier.fillMaxSize()) {
+                val w = size.width
+                val h = size.height
+                drawCircle(Color(0xFFB78E61).copy(alpha = .10f), w * .32f, Offset(w * .76f, h * .18f))
+                for (i in 0..10) {
+                    val x = w * (i / 10f)
+                    val buildingH = h * (.28f + ((i * 37) % 55) / 100f)
+                    drawRect(Color(0xFF0A1119), Offset(x, h - buildingH), Size(w * .075f, buildingH))
+                    for (j in 0..2) drawRect(Gold.copy(alpha = if ((i + j) % 3 == 0) .48f else .10f), Offset(x + w * .018f, h - buildingH + h * (.05f + j * .07f)), Size(w * .012f, h * .025f))
+                }
+                drawLine(Color(0xFF91A4AD).copy(alpha = .35f), Offset(0f, h * .82f), Offset(w, h * .82f), 1f)
+                for (i in 0..22) drawLine(Color(0xFFB7C4CA).copy(alpha = .13f), Offset(w * (i / 22f), h * .08f), Offset(w * (i / 22f - .08f), h * .76f), 1f)
+            }
+            Column(Modifier.align(Alignment.BottomStart).padding(16.dp)) {
+                Label("BLACKWATER CITY  /  02:13 AM", Gold)
+                Text("EVERY DISAPPEARANCE LEAVES A SHADOW.", color = Paper, fontSize = 12.sp, letterSpacing = 1.1.sp, fontWeight = FontWeight.Bold)
+            }
+        }
+        Spacer(Modifier.height(22.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            repeat(3) { index -> Box(Modifier.weight(1f).height(3.dp).background(if (index <= page) Gold else Raised, CircleShape)) }
+        }
+        Spacer(Modifier.height(20.dp))
+        Label("PROLOGUE  /  0" + (page + 1), Teal)
+        Spacer(Modifier.height(8.dp))
+        Text(headings[page], color = Paper, fontSize = 25.sp, lineHeight = 31.sp, fontWeight = FontWeight.Light, letterSpacing = 1.2.sp)
+        Spacer(Modifier.height(14.dp))
+        Text(chapters[page], color = Color(0xFFC1C7C9), fontSize = 15.sp, lineHeight = 25.sp)
+        Spacer(Modifier.height(22.dp))
+        if (page < 2) {
+            PrimaryAction("CONTINUE", "Read the next part of the prologue") { page += 1 }
+        } else {
+            EvidencePanel("INCOMING CASE / 001", "The Girl Who Called at 2:13", "Your private line is still open. The first evidence is waiting on the phone.")
+            Spacer(Modifier.height(10.dp))
+            PrimaryAction("OPEN CASE 001", "Begin the investigation", begin)
+        }
+        Spacer(Modifier.height(8.dp))
+        SecondaryAction(if (page == 0) "BACK TO TITLE" else "PREVIOUS PAGE") { if (page == 0) back() else page -= 1 }
+        Spacer(Modifier.height(8.dp))
+        Text("A FICTIONAL BLACKWATER CITY INVESTIGATION", color = Muted, fontSize = 8.sp, letterSpacing = 1.1.sp)
     }
 }
 
