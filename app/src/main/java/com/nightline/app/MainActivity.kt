@@ -60,6 +60,8 @@ private fun NightlineApp() {
     var screen by remember { mutableStateOf(Screen.HOME) }
     var selectedApp by remember { mutableStateOf("Messages") }
     var avaMessageChoice by remember { mutableIntStateOf(save.getInt("avaMessageChoice", 0)) }
+    var lenaMessageChoice by remember { mutableIntStateOf(save.getInt("lenaMessageChoice", 0)) }
+    var eliasMessageChoice by remember { mutableIntStateOf(save.getInt("eliasMessageChoice", 0)) }
     var phoneTab by remember { mutableStateOf(save.getString("phoneTab", "MESSAGES") ?: "MESSAGES") }
     var deletedRecovered by remember { mutableStateOf(save.getBoolean("deletedRecovered", false)) }
     var voiceMemoReviewed by remember { mutableStateOf(save.getBoolean("voiceMemoReviewed", false)) }
@@ -77,7 +79,7 @@ private fun NightlineApp() {
     var dockEvidence by remember { mutableStateOf(save.getBoolean("dockEvidence", false)) }
     var witnessEvidence by remember { mutableStateOf(save.getBoolean("witnessEvidence", false)) }
     var finalDeduction by remember { mutableStateOf(save.getBoolean("finalDeduction", false)) }
-    LaunchedEffect(phoneTab, deletedRecovered, voiceMemoReviewed, photoFound, callFound, connected, suspect, interviewStep, nextLead, sceneStep, sceneClue, chapterStage, chapterBranch, archiveEvidence, dockEvidence, witnessEvidence, finalDeduction, avaMessageChoice) {
+    LaunchedEffect(phoneTab, deletedRecovered, voiceMemoReviewed, photoFound, callFound, connected, suspect, interviewStep, nextLead, sceneStep, sceneClue, chapterStage, chapterBranch, archiveEvidence, dockEvidence, witnessEvidence, finalDeduction, avaMessageChoice, lenaMessageChoice, eliasMessageChoice) {
         save.edit()
             .putString("phoneTab", phoneTab)
             .putBoolean("deletedRecovered", deletedRecovered)
@@ -94,6 +96,8 @@ private fun NightlineApp() {
             .putBoolean("archiveEvidence", archiveEvidence).putBoolean("dockEvidence", dockEvidence)
             .putBoolean("witnessEvidence", witnessEvidence).putBoolean("finalDeduction", finalDeduction)
             .putInt("avaMessageChoice", avaMessageChoice)
+            .putInt("lenaMessageChoice", lenaMessageChoice)
+            .putInt("eliasMessageChoice", eliasMessageChoice)
             .apply()
     }
     val count = 1 + (if (photoFound) 1 else 0) + (if (callFound) 1 else 0)
@@ -103,7 +107,7 @@ private fun NightlineApp() {
                 when (screen) {
                     Screen.HOME -> HomeScreen({ screen = Screen.INTRO }, { screen = Screen.PHONE }, { screen = Screen.EVIDENCE }) { selectedApp = it; screen = Screen.APP }
                     Screen.INTRO -> StoryIntroductionScreen({ screen = Screen.HOME }, { screen = Screen.HOME })
-                    Screen.APP -> PhoneAppScreen(selectedApp, { screen = Screen.HOME }, { screen = Screen.PHONE }, { screen = Screen.EVIDENCE }, { screen = Screen.CHAPTER }, { screen = Screen.SCENE }, avaMessageChoice, { avaMessageChoice = it }, { selectedApp = it })
+                    Screen.APP -> PhoneAppScreen(selectedApp, { screen = Screen.HOME }, { screen = Screen.PHONE }, { screen = Screen.EVIDENCE }, { screen = Screen.CHAPTER }, { screen = Screen.SCENE }, avaMessageChoice, { avaMessageChoice = it }, { selectedApp = it }, lenaMessageChoice, { lenaMessageChoice = it }, eliasMessageChoice, { eliasMessageChoice = it })
                     Screen.CASE -> CaseScreen(count, nextLead, { screen = Screen.PHONE }, { screen = Screen.EVIDENCE }, { screen = Screen.PEOPLE })
                     Screen.PHONE -> PhoneScreen(phoneTab, { phoneTab = it }, photoFound, callFound, deletedRecovered, voiceMemoReviewed, { photoFound = true }, { callFound = true }, { deletedRecovered = true }, { voiceMemoReviewed = true })
                     Screen.EVIDENCE -> EvidenceScreen(photoFound, callFound, connected, { connected = true }, { screen = Screen.PEOPLE })
@@ -229,7 +233,7 @@ private fun HomeScreen(start: () -> Unit, phone: () -> Unit, evidence: () -> Uni
 
 
 @Composable
-private fun PhoneAppScreen(app: String, back: () -> Unit, phone: () -> Unit, evidence: () -> Unit, chapter: () -> Unit, scene: () -> Unit, avaChoice: Int, setAvaChoice: (Int) -> Unit, openThread: (String) -> Unit) {
+private fun PhoneAppScreen(app: String, back: () -> Unit, phone: () -> Unit, evidence: () -> Unit, chapter: () -> Unit, scene: () -> Unit, avaChoice: Int, setAvaChoice: (Int) -> Unit, openThread: (String) -> Unit, lenaChoice: Int, setLenaChoice: (Int) -> Unit, eliasChoice: Int, setEliasChoice: (Int) -> Unit) {
     Page {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(36.dp).clip(RoundedCornerShape(11.dp)).background(Raised).clickable { back() }, Alignment.Center) {
@@ -282,6 +286,46 @@ private fun PhoneAppScreen(app: String, back: () -> Unit, phone: () -> Unit, evi
                     PrimaryAction("REVIEW THE CASE", "Continue with the evidence already recovered", chapter)
                 }
             }
+            "Lena Ortiz" -> {
+                Label("SECURE POLICE LINE / ENCRYPTED", Gold)
+                PortraitCard("DETECTIVE LENA ORTIZ", "36 / MAJOR CRIMES / POLICE LIAISON", "LO", Color(0xFF46545D))
+                MessageBubble("You said the transfer order carried your signature. Who had access to your terminal?", "01:11 AM", true)
+                MessageBubble("Three people. Me, the duty sergeant, and someone with an administrator token. The token should have been retired.", "01:12 AM", false)
+                if (lenaChoice == 0) {
+                    Label("HOW DO YOU APPROACH ORTIZ?", Gold)
+                    ChoiceCard("A", "Ask her to preserve the terminal logs before they disappear.", "Build trust and secure a verifiable record.") { setLenaChoice(1) }
+                    Spacer(Modifier.height(8.dp))
+                    ChoiceCard("B", "Tell her you suspect she signed the transfer herself.", "Apply pressure; she may end the call.") { setLenaChoice(2) }
+                } else if (lenaChoice == 1) {
+                    MessageBubble("I'll make a forensic copy. There's a second login at 01:03 from a terminal in Records. I'll send you the terminal number—but not over this line.", "01:13 AM", false)
+                    EvidencePanel("NEW LEAD / ORTIZ COOPERATES", "Records terminal R-09", "Ortiz agrees to preserve the audit trail. The next lead is a terminal inside the police Records annex.")
+                    PrimaryAction("ADD TERMINAL R-09 TO CASE", "Preserve Ortiz's lead", evidence)
+                } else {
+                    MessageBubble("Then this conversation is over. If you want to accuse me, do it with something stronger than a forged signature.", "01:13 AM", false)
+                    EvidencePanel("TRUST DAMAGED / ORTIZ WITHDRAWS", "The police line goes quiet", "Ortiz stops sharing information. Her terminal access remains unverified; you will need independent proof.")
+                    PrimaryAction("REVIEW THE CASE", "Continue without Ortiz's help", chapter)
+                }
+            }
+            "Elias Ward" -> {
+                Label("CONTACT / LAST MESSAGE 00:52 AM", Gold)
+                PortraitCard("ELIAS WARD", "41 / FORMER PORT AUTHORITY / NIGHT SECURITY", "EW", Color(0xFF46515B))
+                MessageBubble("The archive exchange was active at 23:08. You said it was dead.", "00:52 AM", true)
+                MessageBubble("I said the public system was down. That isn't the same thing.", "00:53 AM", false)
+                if (eliasChoice == 0) {
+                    Label("CHOOSE WHAT TO SEND", Gold)
+                    ChoiceCard("A", "Who gave you the override key?", "Ask for the chain of command.") { setEliasChoice(1) }
+                    Spacer(Modifier.height(8.dp))
+                    ChoiceCard("B", "I know you falsified the alarm log.", "Confront him with the contradiction.") { setEliasChoice(2) }
+                } else if (eliasChoice == 1) {
+                    MessageBubble("A woman from central dispatch. No name, just a grey access card. I kept the card. It has a serial number.", "00:54 AM", false)
+                    EvidencePanel("NEW LEAD / ELIAS'S COOPERATION", "Grey access card / serial 7C", "Elias offers a physical object that can be traced to the central dispatch inventory.")
+                    PrimaryAction("LOG ACCESS CARD SERIAL", "Add serial 7C to the case", evidence)
+                } else {
+                    MessageBubble("You don't know what they threatened me with. Stop sending messages. This number is monitored.", "00:54 AM", false)
+                    EvidencePanel("THREAD RESTRICTED / ELIAS SHUTS DOWN", "A warning, not an answer", "Elias ends the exchange. The falsified log remains evidence, but the key's origin is still unknown.")
+                    PrimaryAction("OPEN FIELD INVESTIGATION", "Search the service room for a physical trace", scene)
+                }
+            }
             "Messages" -> {
                 EvidencePanel("MESSAGES / 14 THREADS", "Last conversation: Unknown", "A message arrived at 11:42 PM, three nights after Mara disappeared.")
                 Spacer(Modifier.height(10.dp))
@@ -291,7 +335,9 @@ private fun PhoneAppScreen(app: String, back: () -> Unit, phone: () -> Unit, evi
                 Spacer(Modifier.height(8.dp))
                 ChoiceCard("02", "Unknown number  •  1 message", "“You were never supposed to find me.”", phone)
                 Spacer(Modifier.height(8.dp))
-                ChoiceCard("03", "Elias W.  •  3 messages", "A deleted attachment is referenced in the thread.", phone)
+                ChoiceCard("03", "Elias Ward  •  3 messages", "A deleted attachment is referenced in the thread.", { openThread("Elias Ward") })
+                Spacer(Modifier.height(8.dp))
+                ChoiceCard("04", "Detective Lena Ortiz  •  secure line", "A transfer order bears her forged signature.", { openThread("Lena Ortiz") })
             }
             "Phone" -> {
                 EvidencePanel("RECENT CALLS / FORENSIC LOG", "02:13 AM — incoming / blocked", "A 19-second call was routed through a local exchange. The number was masked, but the route was not.")
@@ -807,6 +853,15 @@ private fun CrimeSceneScreen(step: Int, clueFound: Boolean, setStep: (Int) -> Un
                 drawLine(Color(0xFF8AA0A8).copy(alpha = .28f), Offset(w * .92f, h * .68f), Offset(w * .5f, h * .43f), 2f)
                 drawRoundRect(Color(0xFF26343D), topLeft = Offset(w * .39f, h * .12f), size = Size(w * .22f, h * .42f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(4f, 4f))
                 drawRoundRect(Color(0xFF0B1116), topLeft = Offset(w * .43f, h * .17f), size = Size(w * .14f, h * .36f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(2f, 2f))
+                drawLine(Color(0xFF71838A).copy(alpha=.7f), Offset(w*.16f,h*.12f), Offset(w*.16f,h*.62f), 4f)
+                drawLine(Color(0xFF71838A).copy(alpha=.45f), Offset(w*.18f,h*.12f), Offset(w*.18f,h*.62f), 1.5f)
+                drawLine(Color(0xFF71838A).copy(alpha=.55f), Offset(w*.82f,h*.12f), Offset(w*.82f,h*.56f), 3f)
+                drawLine(Color(0xFF71838A).copy(alpha=.4f), Offset(w*.82f,h*.30f), Offset(w*.94f,h*.30f), 3f)
+                drawCircle(Color(0xFF8BB9C1).copy(alpha=.5f), 4f, Offset(w*.82f,h*.56f))
+                drawLine(Color(0xFFD1A36C).copy(alpha=.55f), Offset(w*.39f,h*.55f), Offset(w*.61f,h*.55f), 2f)
+                for(i in 0..5) drawLine(Color(0xFFD1A36C).copy(alpha=.4f), Offset(w*(.40f+i*.035f),h*.55f), Offset(w*(.42f+i*.035f),h*.58f), 1.5f)
+                drawOval(Color(0xFF52717A).copy(alpha=.18f), Offset(w*.20f,h*.82f), Size(w*.25f,h*.055f))
+                drawOval(Color(0xFF52717A).copy(alpha=.15f), Offset(w*.57f,h*.87f), Size(w*.29f,h*.035f))
                 drawLine(Gold.copy(alpha = .65f), Offset(w * .5f, h * .52f), Offset(w * .5f, h * .98f), 1.5f)
                 drawLine(Color(0xFF8CA3AD).copy(alpha = .24f), Offset(w * .2f, h * .98f), Offset(w * .5f, h * .52f), 1f)
                 drawLine(Color(0xFF8CA3AD).copy(alpha = .24f), Offset(w * .8f, h * .98f), Offset(w * .5f, h * .52f), 1f)
