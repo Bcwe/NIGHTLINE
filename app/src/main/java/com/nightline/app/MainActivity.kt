@@ -221,39 +221,61 @@ private fun HomeScreen(start: () -> Unit, phone: () -> Unit, evidence: () -> Uni
 @Composable
 private fun CaseScreen(count: Int, unlocked: Boolean, phone: () -> Unit, evidence: () -> Unit, people: () -> Unit) {
     Page {
-        Label("ACTIVE INVESTIGATION  /  001", Gold)
-        Spacer(Modifier.height(12.dp))
-        Text("The Girl Who\nCalled at 2:13", color = Paper, fontSize = 31.sp, lineHeight = 37.sp)
+        Label("ACTIVE CASE  /  001  /  BLACKWATER CITY", Gold)
         Spacer(Modifier.height(8.dp))
+        Text("The Girl Who\nCalled at 2:13", color = Paper, fontSize = 31.sp, lineHeight = 37.sp, fontWeight = FontWeight.Medium)
+        Spacer(Modifier.height(7.dp))
         Label("MISSING PERSON • MARA VOSS • DAY 03", Muted)
-        Spacer(Modifier.height(22.dp))
-        Box(Modifier.fillMaxWidth().height(145.dp).background(Brush.linearGradient(listOf(Color(0xFF293746), Color(0xFF101720), Color(0xFF26313B))), RoundedCornerShape(16.dp)), Alignment.Center) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("02 : 13", color = Gold, fontSize = 38.sp, letterSpacing = 4.sp)
-                Label("UNKNOWN CALLER  •  INCOMING", Paper)
+        Spacer(Modifier.height(17.dp))
+        Box(Modifier.fillMaxWidth().height(190.dp).clip(RoundedCornerShape(16.dp)).background(Brush.verticalGradient(listOf(Color(0xFF40535E), Color(0xFF17232D), Color(0xFF080D13))))) {
+            Canvas(Modifier.fillMaxSize()) {
+                val w=size.width; val h=size.height
+                drawRect(Brush.verticalGradient(listOf(Color(0xFF6B8088).copy(alpha=.16f), Color(0xFF070B10))))
+                for(i in 0..15) {
+                    val x=w*i/15f
+                    val bh=h*(.25f+((i*19)%8)*.045f)
+                    drawRect(Color(0xFF080E14), Offset(x,h-bh), Size(w/15f+2f,bh))
+                    for(j in 0..2) drawRect(Gold.copy(alpha=.16f), Offset(x+7f+j*13f,h-bh+12f), Size(3f,5f))
+                }
+                drawRect(Color(0xFF080C11).copy(alpha=.85f), Offset(0f,h*.85f), Size(w,h*.15f))
+                for(i in 0..30) drawLine(Color(0xFF9BAFB5).copy(alpha=.12f), Offset(w*i/30f,h*.85f), Offset(w*i/30f-25f,h), 1f)
+                drawCircle(Color(0xFFB8C8C5).copy(alpha=.09f), w*.18f, Offset(w*.79f,h*.27f))
+            }
+            Column(Modifier.align(Alignment.BottomStart).padding(17.dp)) {
+                Label("LAST KNOWN SIGNAL  /  02:13 AM", Gold)
+                Spacer(Modifier.height(6.dp))
+                Text("EAST QUAY", color=Paper, fontSize=23.sp, letterSpacing=2.sp, fontWeight=FontWeight.Light)
+                Text("RAIN • LOW VISIBILITY • NO WITNESSES", color=Color(0xFFCAD2D0), fontSize=8.sp, letterSpacing=.8.sp)
+            }
+            Box(Modifier.align(Alignment.TopEnd).padding(12.dp).background(Color(0xCC080D12), RoundedCornerShape(6.dp)).padding(horizontal=9.dp, vertical=6.dp)) { Label("OPEN CASE", Teal) }
+        }
+        Spacer(Modifier.height(17.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.weight(1f).background(Color(0xFF131F28), RoundedCornerShape(11.dp)).border(1.dp, Color(0xFF2B3B45), RoundedCornerShape(11.dp)).padding(12.dp)) {
+                Label("EVIDENCE", Muted); Spacer(Modifier.height(6.dp)); Text("$count / 3", color=Paper, fontSize=20.sp, fontWeight=FontWeight.Medium); Text("verified items", color=Teal, fontSize=9.sp)
+            }
+            Column(Modifier.weight(1f).background(Color(0xFF131F28), RoundedCornerShape(11.dp)).border(1.dp, Color(0xFF2B3B45), RoundedCornerShape(11.dp)).padding(12.dp)) {
+                Label("LEADS", Muted); Spacer(Modifier.height(6.dp)); Text(if(unlocked) "04" else "03", color=Paper, fontSize=20.sp, fontWeight=FontWeight.Medium); Text(if(unlocked) "new lead found" else "awaiting review", color=Gold, fontSize=9.sp)
+            }
+            Column(Modifier.weight(1f).background(Color(0xFF131F28), RoundedCornerShape(11.dp)).border(1.dp, Color(0xFF2B3B45), RoundedCornerShape(11.dp)).padding(12.dp)) {
+                Label("STATUS", Muted); Spacer(Modifier.height(6.dp)); Text("ACTIVE", color=Teal, fontSize=13.sp, fontWeight=FontWeight.Bold); Text("case file 001", color=Muted, fontSize=9.sp)
             }
         }
-        Spacer(Modifier.height(22.dp))
-        Label("CASE BRIEF", Gold)
+        Spacer(Modifier.height(17.dp))
+        Label("CASE BRIEF  /  CONFIDENTIAL", Gold)
         Spacer(Modifier.height(8.dp))
-        Text("Mara Voss, 22, was last seen leaving the East Quay library. Her apartment was locked from the inside. Her final message arrived three nights after she disappeared.", color = Paper, fontSize = 14.sp, lineHeight = 22.sp)
-        Spacer(Modifier.height(22.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Label("INVESTIGATION PROGRESS", Gold)
-            Spacer(Modifier.weight(1f))
-            Text(count.toString() + " / 3 clues", color = Teal, fontSize = 11.sp)
-        }
-        Spacer(Modifier.height(8.dp))
-        Box(Modifier.fillMaxWidth().height(5.dp).background(Raised, CircleShape)) {
-            Box(Modifier.fillMaxWidth(count / 3f).height(5.dp).background(Teal, CircleShape))
-        }
+        Text("Mara Voss, 22, disappeared after leaving the East Quay library. Three nights later, her phone reconnected and delivered a message: “You were never supposed to find me.” The attached image shows a room missing from every public city plan.", color=Paper, fontSize=13.sp, lineHeight=20.sp)
         Spacer(Modifier.height(18.dp))
-        LeadRow("01", "Mara's phone", "Recover deleted records and inspect attachments", phone)
-        LeadRow("02", "Evidence board", "Connect the message to the unknown location", evidence)
-        LeadRow("03", "Ava Reed — roommate", "Ask what Mara was afraid of", people)
+        Label("INVESTIGATION ROUTE", Gold)
+        Spacer(Modifier.height(9.dp))
+        LeadRow("01", "Mara's phone", "Recover messages, calls and the damaged room photograph", phone)
+        Spacer(Modifier.height(8.dp))
+        LeadRow("02", "Evidence board", "Compare timestamps and connect the East Quay marking", evidence)
+        Spacer(Modifier.height(8.dp))
+        LeadRow("03", "Suspect interviews", "Test the roommate's account against the recovered evidence", people)
         if (unlocked) {
             Spacer(Modifier.height(12.dp))
-            EvidencePanel("NEW LEAD UNLOCKED", "The service corridor", "A new location has appeared in the recovered call data.")
+            EvidencePanel("NEW LEAD / UNLOCKED", "The service corridor", "Recovered call metadata points to a restricted access corridor beneath the East Quay exchange.")
         }
     }
 }
@@ -357,28 +379,45 @@ private fun PhoneScreen(tab: String, setTab: (String) -> Unit, photoFound: Boole
 private fun EvidenceScreen(photoFound: Boolean, callFound: Boolean, connected: Boolean, connect: () -> Unit, interview: () -> Unit) {
     Page {
         Label("FORENSIC ARCHIVE  /  CASE 001", Gold)
-        Spacer(Modifier.height(8.dp))
-        Text("Evidence board", color = Paper, fontSize = 30.sp)
-        Label("CLUES COLLECTED: " + (1 + (if (photoFound) 1 else 0) + (if (callFound) 1 else 0)) + " / 3", Muted)
-        Spacer(Modifier.height(18.dp))
-        EvidencePanel("E-001  •  VERIFIED", "The 02:13 message", "Recovered from Mara's device. Sent after her reported disappearance.")
+        Spacer(Modifier.height(7.dp))
+        Text("Evidence board", color=Paper, fontSize=29.sp, fontWeight=FontWeight.Medium)
+        Text("Every detail matters. Build a timeline that survives scrutiny.", color=Muted, fontSize=12.sp, lineHeight=18.sp)
+        Spacer(Modifier.height(15.dp))
+        Row(Modifier.fillMaxWidth().background(Color(0xFF131F28), RoundedCornerShape(11.dp)).border(1.dp, Color(0xFF2C3B45), RoundedCornerShape(11.dp)).padding(13.dp), verticalAlignment=Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) { Label("CASE EVIDENCE", Muted); Spacer(Modifier.height(5.dp)); Text("${1+(if(photoFound)1 else 0)+(if(callFound)1 else 0)} / 3 VERIFIED", color=Paper, fontSize=17.sp, fontWeight=FontWeight.SemiBold) }
+            Box(Modifier.size(43.dp).border(2.dp, Teal, CircleShape), Alignment.Center) { Text("${(1+(if(photoFound)1 else 0)+(if(callFound)1 else 0))*33}%", color=Teal, fontSize=10.sp, fontWeight=FontWeight.Bold) }
+        }
+        Spacer(Modifier.height(16.dp))
+        Label("TIMELINE / RECOVERED MATERIAL", Gold)
         Spacer(Modifier.height(10.dp))
-        EvidencePanel(if (photoFound) "E-002  •  VERIFIED" else "E-002  •  LOCKED", "Unknown room photograph", if (photoFound) "Painted marking: E.Q. / S-4. The image contains a location clue." else "Open Mara's phone and recover the damaged photograph.")
-        Spacer(Modifier.height(10.dp))
-        EvidencePanel(if (callFound) "E-003  •  VERIFIED" else "E-003  •  LOCKED", "Private call route", if (callFound) "The call passed through East Quay Service Exchange." else "Recover the call log from Mara's phone.")
-        Spacer(Modifier.height(20.dp))
-        Label("DEDUCTION CHALLENGE", Gold)
+        Row(verticalAlignment=Alignment.Top) {
+            Column(horizontalAlignment=Alignment.CenterHorizontally) {
+                Box(Modifier.size(10.dp).background(Teal, CircleShape))
+                Box(Modifier.width(1.dp).height(69.dp).background(Color(0xFF53636C)))
+                Box(Modifier.size(10.dp).background(if(photoFound) Teal else Muted, CircleShape))
+                Box(Modifier.width(1.dp).height(69.dp).background(Color(0xFF53636C)))
+                Box(Modifier.size(10.dp).background(if(callFound) Teal else Muted, CircleShape))
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                EvidencePanel("02:13 / E-001 • VERIFIED", "The message", "Recovered from Mara's device after the reported disappearance.")
+                Spacer(Modifier.height(8.dp))
+                EvidencePanel(if(photoFound) "MEDIA / E-002 • VERIFIED" else "MEDIA / E-002 • LOCKED", "Unknown room photograph", if(photoFound) "Painted marking: E.Q. / S-4. The image contains a location clue." else "Recover the damaged attachment from Mara's phone.")
+                Spacer(Modifier.height(8.dp))
+                EvidencePanel(if(callFound) "23:08 / E-003 • VERIFIED" else "23:08 / E-003 • LOCKED", "Private call route", if(callFound) "The call passed through East Quay Service Exchange." else "Preserve the call log from Mara's device.")
+            }
+        }
+        Spacer(Modifier.height(17.dp))
+        Label("DEDUCTION / CONNECTION TEST", Gold)
         Spacer(Modifier.height(8.dp))
-        Text("What connects the strange room to the 02:13 call?", color = Paper, fontSize = 16.sp)
-        Spacer(Modifier.height(8.dp))
-        Text("Compare the marking in the photograph with the call route. A correct deduction gives you something concrete to put to Mara's roommate.", color = Muted, fontSize = 12.sp, lineHeight = 19.sp)
+        Text("What connects the strange room to the 02:13 call?", color=Paper, fontSize=16.sp, fontWeight=FontWeight.SemiBold)
+        Text("Compare the painted mark in the photograph with the call route. A defensible link must explain both pieces of evidence.", color=Muted, fontSize=12.sp, lineHeight=18.sp)
         Spacer(Modifier.height(12.dp))
-        if (!connected) {
-            PrimaryAction("CONNECT THE CLUES", if (photoFound && callFound) "E.Q. / S-4 matches the East Quay exchange" else "Recover the photograph and call log first", if (photoFound && callFound) connect else { {} })
-        } else {
-            EvidencePanel("DEDUCTION CONFIRMED", "The room is connected to East Quay", "Someone used the East Quay service exchange to route the 02:13 call.")
+        if (!connected) PrimaryAction("CONNECT THE CLUES", if(photoFound&&callFound) "E.Q. / S-4 matches the East Quay exchange" else "Recover the photograph and call log first", if(photoFound&&callFound) connect else { {} })
+        else {
+            EvidencePanel("DEDUCTION CONFIRMED", "The room is connected to East Quay", "The 02:13 call was routed through the same restricted service exchange identified in the image.")
             Spacer(Modifier.height(12.dp))
-            PrimaryAction("QUESTION AVA ABOUT E.Q.", "Present the location evidence", interview)
+            PrimaryAction("QUESTION AVA ABOUT E.Q.", "Present the verified location evidence", interview)
         }
     }
 }
