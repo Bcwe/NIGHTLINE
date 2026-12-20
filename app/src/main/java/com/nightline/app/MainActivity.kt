@@ -883,15 +883,34 @@ private fun DeviceRecordRow(glyph: String, title: String, detail: String, traili
 
 @Composable
 private fun MessageBubble(message: String, time: String, outgoing: Boolean) {
-    Row(Modifier.fillMaxWidth().padding(bottom=9.dp), horizontalArrangement=if(outgoing) Arrangement.End else Arrangement.Start, verticalAlignment=Alignment.Bottom) {
+    Row(Modifier.fillMaxWidth().padding(bottom=10.dp), horizontalArrangement=if(outgoing) Arrangement.End else Arrangement.Start, verticalAlignment=Alignment.Bottom) {
         if(!outgoing) {
-            Box(Modifier.size(23.dp).background(Color(0xFF35454D), CircleShape), Alignment.Center) { Text("?", color=Gold, fontSize=11.sp) }
-            Spacer(Modifier.width(6.dp))
+            Box(Modifier.size(25.dp).clip(CircleShape).background(Brush.verticalGradient(listOf(Color(0xFF53636B), Color(0xFF26343D))))
+                .border(1.dp, Color(0xFF70818A).copy(alpha=.5f), CircleShape), Alignment.Center) {
+                Text("•", color=Gold, fontSize=15.sp, fontWeight=FontWeight.Bold)
+            }
+            Spacer(Modifier.width(7.dp))
         }
-        Column(Modifier.widthIn(max=290.dp).fillMaxWidth(.84f).background(if(outgoing) Color(0xFF284846) else Color(0xFF202B35), RoundedCornerShape(topStart=if(outgoing) 16.dp else 5.dp, topEnd=16.dp, bottomEnd=if(outgoing) 5.dp else 16.dp, bottomStart=16.dp)).border(1.dp, if(outgoing) Color(0xFF3D6660) else Color(0xFF34434E), RoundedCornerShape(16.dp)).padding(horizontal=14.dp, vertical=11.dp)) {
-            Text(message, color=Paper, fontSize=14.sp, lineHeight=20.sp)
-            Spacer(Modifier.height(6.dp))
-            Text(time, color=Color(0xFFA8B4B7), fontSize=9.sp, modifier=Modifier.align(Alignment.End))
+        Column(Modifier.widthIn(max=290.dp).fillMaxWidth(.84f)) {
+            Text(if(outgoing) "YOU" else "CONTACT", color=if(outgoing) Teal else Gold,
+                fontSize=7.sp, letterSpacing=1.15.sp, fontWeight=FontWeight.Bold,
+                modifier=Modifier.padding(horizontal=5.dp, vertical=3.dp).align(if(outgoing) Alignment.End else Alignment.Start))
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(
+                topStart=if(outgoing) 16.dp else 5.dp, topEnd=16.dp,
+                bottomEnd=if(outgoing) 5.dp else 16.dp, bottomStart=16.dp))
+                .background(if(outgoing) Brush.linearGradient(listOf(Color(0xFF315B55), Color(0xFF203E3C))) else Brush.linearGradient(listOf(Color(0xFF26343E), Color(0xFF1A252E))))
+                .border(1.dp, if(outgoing) Color(0xFF47756B) else Color(0xFF3A4B56), RoundedCornerShape(16.dp))
+                .padding(horizontal=14.dp, vertical=11.dp)) {
+                Text(message, color=Paper, fontSize=14.sp, lineHeight=20.sp)
+                Spacer(Modifier.height(7.dp))
+                Row(Modifier.align(Alignment.End), verticalAlignment=Alignment.CenterVertically) {
+                    Text(time, color=Color(0xFFA8B4B7), fontSize=9.sp)
+                    if(outgoing) {
+                        Spacer(Modifier.width(5.dp))
+                        Text("✓✓", color=Teal, fontSize=9.sp)
+                    }
+                }
+            }
         }
     }
 }
