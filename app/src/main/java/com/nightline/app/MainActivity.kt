@@ -206,8 +206,12 @@ private fun NightlineApp() {
                     Screen.PEOPLE -> PeopleScreen(suspect, { suspect = it; interviewStep = 0 }, interviewStep, connected, sideTicket, sidePatch, avaInterviewStyle, eliasInterviewStyle, {
                         if (it == 6) { avaInterviewStyle = "PROTECT"; interviewStep = 6 }
                         else if (it == 7) { eliasInterviewStyle = "PRESS"; interviewStep = 7 }
+                        else if (it == 8) { avaInterviewStyle = "FOLLOWUP"; interviewStep = 8 }
+                        else if (it == 9) { eliasInterviewStyle = "FOLLOWUP"; interviewStep = 9 }
+                        else if (it == 10) { avaInterviewStyle = "PRESERVE"; interviewStep = 10 }
+                        else if (it == 11) { eliasInterviewStyle = "PRESERVE"; interviewStep = 11 }
                         else interviewStep = it
-                        if ((it == 3 && connected) || (it == 6 && suspect == "AVA REED") || (it == 7 && suspect == "ELIAS WARD")) nextLead = true
+                        if ((it == 3 && connected) || (it == 6 && suspect == "AVA REED") || (it == 7 && suspect == "ELIAS WARD") || (it == 8 && suspect == "AVA REED") || (it == 9 && suspect == "ELIAS WARD")) nextLead = true
                     })
                     Screen.SCENE -> CrimeSceneScreen(sceneStep, sceneClue, sceneFindings, sideTicket, sidePatch, { sceneStep = it }, { sceneClue = true }, { sceneFindings = sceneFindings or (1 shl sceneStep); if (sceneStep == 0) phoneCodeFound = true }, { sideTicket = true }, { sidePatch = true }, { screen = Screen.EVIDENCE })
                     Screen.CHAPTER -> Chapter001Screen(chapterStage, chapterBranch, archiveEvidence, dockEvidence, witnessEvidence, finalDeduction, sideTicket, sidePatch, alternateDeduction, { chapterStage = it }, { chapterBranch = it }, { archiveEvidence = true }, { dockEvidence = true }, { witnessEvidence = true }, { finalDeduction = true }, { alternateDeduction = true; finalDeduction = true }, { chapterStage = 0; screen = Screen.RECAP })
@@ -1092,6 +1096,22 @@ private fun PeopleScreen(suspect: String, setSuspect: (String) -> Unit, step: In
             Spacer(Modifier.height(8.dp))
             ChoiceCard("07", "Put Elias's shift record under pressure", "CHANGE APPROACH • Ask him to choose between the official log and his own record.") { choose(7) }
         }
+        if (step in listOf(1, 2, 3, 4, 5, 6) && suspect == "AVA REED" && avaStyle.isBlank()) {
+            Spacer(Modifier.height(10.dp))
+            ChoiceCard("08", "Follow up: who else knew about the archive door?", "A focused question based on Ava's earlier answer. Her response may protect or expose another witness.") { choose(8) }
+        }
+        if (step in listOf(1, 2, 3, 4, 5, 7) && suspect == "ELIAS WARD" && eliasStyle.isBlank()) {
+            Spacer(Modifier.height(10.dp))
+            ChoiceCard("09", "Follow up: who changed the night-shift record?", "Use the timing discrepancy to identify the person who altered the official log.") { choose(9) }
+        }
+        if (step == 8 && avaStyle == "FOLLOWUP") {
+            Spacer(Modifier.height(10.dp))
+            ChoiceCard("10", "Preserve Ava's original statement", "Seal the unedited account while withholding the source's identity.") { choose(10) }
+        }
+        if (step == 9 && eliasStyle == "FOLLOWUP") {
+            Spacer(Modifier.height(10.dp))
+            ChoiceCard("11", "Secure the paper log before confronting the contractor", "Keep the only unaltered shift record admissible and invite Elias back.") { choose(11) }
+        }
         if (step > 0) {
             Spacer(Modifier.height(16.dp))
             EvidencePanel(
@@ -1105,6 +1125,10 @@ private fun PeopleScreen(suspect: String, setSuspect: (String) -> Unit, step: In
                     step == 5 -> "The cleaning record points inside the sublevel"
                     step == 6 -> "Ava agrees to a protected statement"
                     step == 7 -> "Elias's official account begins to fracture"
+                    step == 8 -> "Ava identifies a second archive visitor"
+                    step == 9 -> "Elias identifies the altered-log override"
+                    step == 10 -> "Ava's statement is sealed with her source protected"
+                    step == 11 -> "The original shift log is secured"
                     else -> "A contradiction surfaced"
                 },
                 when {
@@ -1121,14 +1145,18 @@ private fun PeopleScreen(suspect: String, setSuspect: (String) -> Unit, step: In
                     suspect == "ELIAS WARD" && step == 2 -> "He insists the exchange was shut down. His answer is rehearsed. You need a physical link to the room before pressing harder."
                     suspect == "AVA REED" && step == 6 -> "You stop treating Ava as a suspect and offer to keep her name out of the first public report. She studies the recorder. “The person outside Mara's building wore a city contractor badge. I saw the same badge on a man who visited the archive the next morning. I can identify him if you keep my brother out of this.”"
                     suspect == "ELIAS WARD" && step == 7 -> "You place his handwritten shift notes beside the official log. Elias sees the two times do not match. “I copied the real alarm time before they changed the system. The order came from a contractor called Northline. The paper copy is in locker fourteen. Don't put my name on the request.”"
+                    suspect == "AVA REED" && step == 8 -> "You ask who else knew the archive door was still in use. Ava studies the table. “A woman from the Civic Office came twice. She never used the front entrance. Mara called her the person who could make a record disappear. I only saw her reflection in the shuttle glass.”"
+                    suspect == "ELIAS WARD" && step == 9 -> "You ask who changed the record, not who ordered it. Elias finally answers: “A supervisor used a contractor override. The audit initials were N.V. I copied the real entry before the system synced. If that paper disappears, there is nothing left to prove it.”"
+                    suspect == "AVA REED" && step == 10 -> "You stop the recorder and let Ava review the statement. She removes one identifying detail, then signs the rest. The Civic Office visitor remains an unnamed lead; Ava agrees to identify the woman privately in a later interview."
+                    suspect == "ELIAS WARD" && step == 11 -> "You seal the paper log in an evidence sleeve before making another approach. Elias watches you sign the chain-of-custody label. “All right. I'll come back. But the person with the override knew my shift pattern.”"
                     else -> "You lay out the restored message fragments. Elias looks away. “That entrance should have been bricked up years ago. Someone had the plans changed.”"
                 }
             )
-            if (step == 3 || step == 4 || step == 5 || step == 6 || step == 7) {
+            if (step == 3 || step == 4 || step == 5 || step == 6 || step == 7 || step == 8 || step == 9 || step == 10 || step == 11) {
                 Spacer(Modifier.height(10.dp))
                 EvidencePanel("CASE CONSEQUENCE",
-                    if (step == 4) "The service-ramp passenger is now part of the timeline" else if (step == 5) "A contractor supply ledger is implicated" else if (step == 6) "A protected witness has offered an identification" else if (step == 7) "A paper record survives the official system" else if (suspect == "AVA REED") "Ava has given you a name to investigate" else "A key audit has surfaced",
-                    if (step == 4) "The 00:26 ticket and this interview establish an unlogged passenger. A new route to the person who moved Mara is now open." else if (step == 5) "The solvent trace narrows the cleanup operation to a contractor with authorised access to R-09. The sealed supply ledger can identify the order." else if (step == 6) "Ava will identify the contractor only if you honour the protection you offered. Her statement can unlock a witness-led route in a later chapter." else if (step == 7) "The locker fourteen paper log can be requested without using the altered digital system. This creates a separate evidence route into the freight terminal." else if (suspect == "AVA REED") "Ava's cooperation opens a lead toward the archive's after-hours access list. Her statement is now part of the case record." else "Elias's admission points to an unauthorised key checkout. The next step is to identify who signed for S-4.")
+                    if (step == 4) "The service-ramp passenger is now part of the timeline" else if (step == 5) "A contractor supply ledger is implicated" else if (step == 6) "A protected witness has offered an identification" else if (step == 7) "A paper record survives the official system" else if (step == 8) "A second archive visitor is identified" else if (step == 9) "Override initials N.V. are identified" else if (step == 10) "Ava's source identity is protected" else if (step == 11) "The original shift log is secured" else if (suspect == "AVA REED") "Ava has given you a name to investigate" else "A key audit has surfaced",
+                    if (step == 4) "The 00:26 ticket and this interview establish an unlogged passenger. A new route to the person who moved Mara is now open." else if (step == 5) "The solvent trace narrows the cleanup operation to a contractor with authorised access to R-09. The sealed supply ledger can identify the order." else if (step == 6) "Ava will identify the contractor only if you honour the protection you offered. Her statement can unlock a witness-led route in a later chapter." else if (step == 7) "The locker fourteen paper log can be requested without using the altered digital system. This creates a separate evidence route into the freight terminal." else if (step == 8) "The Civic Office visitor becomes a new lead. Ava's account gives you a time window and a protected follow-up route." else if (step == 9) "The N.V. override initials can be checked against Northline contractor records. Elias remains exposed until the paper copy is secured." else if (step == 10) "Ava remains cooperative because her source is protected. Her statement survives, but the identity lead is delayed until a private follow-up." else if (step == 11) "The original log is preserved outside the altered system. Elias agrees to cooperate again, and the Northline override audit becomes a direct lead." else if (suspect == "AVA REED") "Ava's cooperation opens a lead toward the archive's after-hours access list. Her statement is now part of the case record." else "Elias's admission points to an unauthorised key checkout. The next step is to identify who signed for S-4.")
             }
         }
     }
