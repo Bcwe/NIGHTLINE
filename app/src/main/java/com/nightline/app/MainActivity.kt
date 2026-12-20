@@ -102,6 +102,8 @@ private fun NightlineApp() {
     var finalDeduction by remember { mutableStateOf(save.getBoolean("finalDeduction", false)) }
     var alternateDeduction by remember { mutableStateOf(save.getBoolean("alternateDeduction", false)) }
     var chapterThreeStage by remember { mutableIntStateOf(save.getInt("chapterThreeStage", 0)) }
+    var juneChoice by remember { mutableStateOf(save.getString("juneChoice", "") ?: "") }
+    var tomasChoice by remember { mutableStateOf(save.getString("tomasChoice", "") ?: "") }
     var reportPage by remember { mutableStateOf(save.getBoolean("reportPage", false)) }
     var terminalAudio by remember { mutableStateOf(save.getBoolean("terminalAudio", false)) }
     var visitorLog by remember { mutableStateOf(save.getBoolean("visitorLog", false)) }
@@ -113,7 +115,7 @@ private fun NightlineApp() {
     var yardCctv by remember { mutableStateOf(save.getBoolean("yardCctv", false)) }
     var nikoBranch by remember { mutableStateOf(save.getString("nikoBranch", "") ?: "") }
     var chapterTwoEnding by remember { mutableStateOf(save.getBoolean("chapterTwoEnding", false)) }
-    LaunchedEffect(chapterThreeStage, reportPage, terminalAudio, visitorLog, lenaBranch, chapterThreeEnding, chapterTwoStage, dispatchBoard, lockerLedger, yardCctv, nikoBranch, chapterTwoEnding, phoneUnlocked, phoneCodeFound, sideTicket, sidePatch, boardSeed, phoneTab, deletedRecovered, voiceMemoReviewed, photoFound, callFound, connected, suspect, interviewStep, nextLead, sceneStep, sceneClue, sceneFindings, chapterStage, chapterBranch, archiveEvidence, dockEvidence, witnessEvidence, finalDeduction, alternateDeduction, avaMessageChoice, lenaMessageChoice, eliasMessageChoice) {
+    LaunchedEffect(juneChoice, tomasChoice, chapterThreeStage, reportPage, terminalAudio, visitorLog, lenaBranch, chapterThreeEnding, chapterTwoStage, dispatchBoard, lockerLedger, yardCctv, nikoBranch, chapterTwoEnding, phoneUnlocked, phoneCodeFound, sideTicket, sidePatch, boardSeed, phoneTab, deletedRecovered, voiceMemoReviewed, photoFound, callFound, connected, suspect, interviewStep, nextLead, sceneStep, sceneClue, sceneFindings, chapterStage, chapterBranch, archiveEvidence, dockEvidence, witnessEvidence, finalDeduction, alternateDeduction, avaMessageChoice, lenaMessageChoice, eliasMessageChoice) {
         save.edit()
             .putBoolean("phoneUnlocked", phoneUnlocked)
             .putBoolean("phoneCodeFound", phoneCodeFound)
@@ -132,7 +134,7 @@ private fun NightlineApp() {
             .putInt("chapterStage", chapterStage).putString("chapterBranch", chapterBranch)
             .putBoolean("archiveEvidence", archiveEvidence).putBoolean("dockEvidence", dockEvidence)
             .putBoolean("witnessEvidence", witnessEvidence).putBoolean("finalDeduction", finalDeduction).putBoolean("alternateDeduction", alternateDeduction)
-            .putInt("chapterThreeStage", chapterThreeStage).putBoolean("reportPage", reportPage).putBoolean("terminalAudio", terminalAudio).putBoolean("visitorLog", visitorLog).putString("lenaBranch", lenaBranch).putBoolean("chapterThreeEnding", chapterThreeEnding)
+            .putString("juneChoice", juneChoice).putString("tomasChoice", tomasChoice).putInt("chapterThreeStage", chapterThreeStage).putBoolean("reportPage", reportPage).putBoolean("terminalAudio", terminalAudio).putBoolean("visitorLog", visitorLog).putString("lenaBranch", lenaBranch).putBoolean("chapterThreeEnding", chapterThreeEnding)
             .putInt("chapterTwoStage", chapterTwoStage).putBoolean("dispatchBoard", dispatchBoard).putBoolean("lockerLedger", lockerLedger).putBoolean("yardCctv", yardCctv).putString("nikoBranch", nikoBranch).putBoolean("chapterTwoEnding", chapterTwoEnding)
             .putInt("avaMessageChoice", avaMessageChoice)
             .putInt("lenaMessageChoice", lenaMessageChoice)
@@ -158,7 +160,7 @@ private fun NightlineApp() {
                     Screen.CHAPTER -> Chapter001Screen(chapterStage, chapterBranch, archiveEvidence, dockEvidence, witnessEvidence, finalDeduction, sideTicket, sidePatch, alternateDeduction, { chapterStage = it }, { chapterBranch = it }, { archiveEvidence = true }, { dockEvidence = true }, { witnessEvidence = true }, { finalDeduction = true }, { alternateDeduction = true; finalDeduction = true }, { chapterStage = 0; screen = Screen.RECAP })
                     Screen.RECAP -> ChapterOneRecapScreen(chapterBranch, archiveEvidence, dockEvidence, witnessEvidence, sideTicket, sidePatch, alternateDeduction, photoFound, callFound, deletedRecovered, voiceMemoReviewed) { screen = Screen.CHAPTER_TWO }
                     Screen.CHAPTER_TWO -> ChapterTwoScreen(chapterTwoStage, dispatchBoard, lockerLedger, yardCctv, nikoBranch, chapterTwoEnding, alternateDeduction, sideTicket, sidePatch, chapterBranch, { chapterTwoStage = it }, { dispatchBoard = true }, { lockerLedger = true }, { yardCctv = true }, { nikoBranch = it }, { chapterTwoEnding = true; chapterTwoStage = 3 }, { screen = Screen.HOME }, { screen = Screen.CHAPTER_THREE })
-                    Screen.CHAPTER_THREE -> ChapterThreeScreen(chapterThreeStage, reportPage, terminalAudio, visitorLog, lenaBranch, chapterThreeEnding, alternateDeduction, dispatchBoard, lockerLedger, yardCctv, nikoBranch, { chapterThreeStage = it }, { reportPage = true }, { terminalAudio = true }, { visitorLog = true }, { lenaBranch = it }, { chapterThreeEnding = true; chapterThreeStage = 3 }, { screen = Screen.HOME })
+                    Screen.CHAPTER_THREE -> ChapterThreeScreen(chapterThreeStage, reportPage, terminalAudio, visitorLog, lenaBranch, chapterThreeEnding, alternateDeduction, dispatchBoard, lockerLedger, yardCctv, nikoBranch, juneChoice, tomasChoice, { chapterThreeStage = it }, { reportPage = true }, { terminalAudio = true }, { visitorLog = true }, { lenaBranch = it }, { juneChoice = it }, { tomasChoice = it }, { chapterThreeEnding = true; chapterThreeStage = 5 }, { screen = Screen.HOME })
                 }
             }
             if (screen != Screen.HOME && screen != Screen.APP && screen != Screen.INTRO) BottomBar(screen) { screen = it }
@@ -1659,65 +1661,94 @@ private fun ChapterOneRecapScreen(branch:String, archive:Boolean, dock:Boolean, 
 }
 
 @Composable
-private fun ChapterThreeScreen(stage:Int, report:Boolean, audio:Boolean, visitor:Boolean, branch:String, ending:Boolean, alternate:Boolean, board:Boolean, ledger:Boolean, cctv:Boolean, nikoBranch:String,
- setStage:(Int)->Unit, getReport:()->Unit, getAudio:()->Unit, getVisitor:()->Unit, setBranch:(String)->Unit, closeCase:()->Unit, home:()->Unit) {
+private fun ChapterThreeScreen(stage:Int, report:Boolean, audio:Boolean, visitor:Boolean, branch:String, ending:Boolean, alternate:Boolean, board:Boolean, ledger:Boolean, cctv:Boolean, nikoBranch:String, june:String, tomas:String,
+ setStage:(Int)->Unit, getReport:()->Unit, getAudio:()->Unit, getVisitor:()->Unit, setBranch:(String)->Unit, setJune:(String)->Unit, setTomas:(String)->Unit, closeCase:()->Unit, home:()->Unit) {
  Page {
   Label("NIGHTLINE ORIGINAL / CASE 003", Gold); Spacer(Modifier.height(7.dp))
   Text("THE OBSERVER", color=Paper, fontSize=29.sp, letterSpacing=1.4.sp)
   Text("CHAPTER 003 / BLACKWATER MAJOR CRIMES", color=Teal, fontSize=9.sp, letterSpacing=1.1.sp)
   Spacer(Modifier.height(12.dp))
-  Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.spacedBy(5.dp)) { (0..3).forEach { n -> Box(Modifier.weight(1f).height(3.dp).background(if(stage>=n) Gold else Raised, CircleShape)) } }
+  Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.spacedBy(5.dp)) { (0..5).forEach { n -> Box(Modifier.weight(1f).height(3.dp).background(if(stage>=n) Gold else Raised, CircleShape)) } }
   Spacer(Modifier.height(14.dp))
   when(stage) {
    0 -> {
     Label("06:12 AM / POLICE ADMINISTRATION ANNEX", Gold)
     Text("A report with your name on it.", color=Paper, fontSize=22.sp)
-    Text("The annex is almost empty. A cleaner leaves a trolley outside the records room. Your access badge opens a terminal that should have been disconnected years ago.", color=Muted, fontSize=13.sp, lineHeight=20.sp)
+    Text("The annex is almost empty. A cleaner leaves a trolley outside the records room. Your access badge opens a terminal that should have been disconnected years ago. A paper cup beside the keyboard is still warm.", color=Muted, fontSize=13.sp, lineHeight=20.sp)
     EvidencePanel("LOCATION / SEALED RECORDS", "The missing transfer page", if(report) "The recovered page lists Mara Voss as cargo transfer R-09. The authorisation bears Lena Ortiz's credentials—but the timestamp is from after she signed out." else "A physical copy of the East Quay transfer order was withheld from the case file. Recover the missing page.")
     if(!report) PrimaryAction("RECOVER THE REPORT PAGE","Inspect the sealed records drawer",getReport)
     EvidencePanel(if(audio) "AUDIO / RESTORED" else "TERMINAL CACHE / CORRUPTED","The midnight access recording",if(audio) "A voice says: 'Keep the investigator moving. They are following the route we left.' The speaker is not identified." else "The terminal retained a short audio fragment from the night the report was altered.")
     if(!audio) PrimaryAction("RESTORE AUDIO FRAGMENT","Recover the cached terminal recording",getAudio)
     EvidencePanel(if(visitor) "ENTRY LOG / RECOVERED" else "SECURITY / VISITOR REGISTER","The unlisted visitor",if(visitor) "A visitor entered using a temporary badge issued to an account that was closed six years ago." else "The physical visitor book has one page cut out. The digital log records a badge that no longer exists.")
     if(!visitor) PrimaryAction("RECONSTRUCT VISITOR LOG","Compare the paper register with the badge cache",getVisitor)
-    Spacer(Modifier.height(10.dp))
-    PrimaryAction("REQUEST ORTIZ INTERVIEW","Detective Lena Ortiz • proceed to interview",{setStage(1)})
+    Spacer(Modifier.height(10.dp)); PrimaryAction("REQUEST ORTIZ INTERVIEW","Detective Lena Ortiz • proceed to interview",{setStage(1)})
     Text("EVIDENCE RECOVERED: ${listOf(report,audio,visitor).count{it}} / 3",color=Teal,fontSize=9.sp)
    }
    1 -> {
     Label("PERSON OF INTEREST / INTERNAL AFFAIRS ROOM",Gold)
     Text("DETECTIVE LENA ORTIZ",color=Paper,fontSize=25.sp,letterSpacing=1.1.sp)
     PortraitCard("LENA ORTIZ","36 / MAJOR CRIMES / BLACKWATER","LO",Color(0xFF46545D))
-    EvidencePanel("OPENING STATEMENT","“I told you the report was altered.”","Ortiz says she never authorised Mara's transfer. She admits the credentials are hers, but says someone copied her sign-out token.")
+    EvidencePanel("OPENING STATEMENT","“I told you the report was altered.”","Ortiz says she never authorised Mara's transfer. She admits the credentials are hers, but says someone copied her sign-out token. She keeps glancing at the observation window.")
     if(branch.isBlank()) {
      ChoiceCard("A","Show her the missing report page first.","Give her a chance to explain the signature before you reveal the audio.") { setBranch("REPORT_FIRST") }
-     Spacer(Modifier.height(8.dp))
-     ChoiceCard("B","Play the recording and watch her reaction.","The audio may expose what she knows—but could make her shut down.") { setBranch("AUDIO_FIRST") }
+     Spacer(Modifier.height(8.dp)); ChoiceCard("B","Play the recording and watch her reaction.","The audio may expose what she knows—but could make her shut down.") { setBranch("AUDIO_FIRST") }
     } else {
-     EvidencePanel("INTERVIEW PATH / "+branch,if(branch=="REPORT_FIRST")"The document-led approach" else "The audio-led approach",if(branch=="REPORT_FIRST")"Ortiz recognises the transfer code and says it was used by a closed unit called NIGHT WINDOW. She asks whether the visitor log survived." else "Ortiz reacts to the phrase 'keep the investigator moving'. She says it was an internal instruction, not a threat—and refuses to identify who issued it.")
-     PrimaryAction("COMPARE HER ACCOUNT","Move to the evidence contradiction board",{setStage(2)})
+     EvidencePanel("INTERVIEW PATH / "+branch,if(branch=="REPORT_FIRST")"The document-led approach" else "The audio-led approach",if(branch=="REPORT_FIRST")"Ortiz recognises the transfer code and names a closed unit: NIGHT WINDOW." else "Ortiz reacts to the phrase 'keep the investigator moving'. She says it was an internal instruction and refuses to identify who issued it.")
+     PrimaryAction("CONTINUE THE INVESTIGATION","Two annex staff members may know who entered the records room",{setStage(2)})
     }
     Text("NIKO VALE / "+if(nikoBranch=="COOPERATIVE")"COOPERATIVE STATEMENT" else if(nikoBranch=="CONFRONTATIONAL")"REMOTE CREDENTIAL CLAIM" else "UNRESOLVED",color=Muted,fontSize=8.sp)
    }
    2 -> {
-    Label("CONTRADICTION ANALYSIS / ORTIZ",Gold)
-    Text("Someone used the badge after it was dead.",color=Paper,fontSize=21.sp)
+    Label("WITNESS INTERVIEW / RECORDS ARCHIVIST",Gold)
+    Text("JUNE PARK",color=Paper,fontSize=27.sp,letterSpacing=1.5.sp)
+    PortraitCard("JUNE PARK","29 / ARCHIVE SPECIALIST / CITY RECORDS","JP",Color(0xFF46534D))
+    EvidencePanel("JUNE'S ACCOUNT","“That drawer was empty when I arrived.”","June opened the records room at 05:40. The drawer was unlocked, the paper cup was warm, and a maintenance badge was beneath the desk. She insists she never touched it.")
+    if(report) EvidencePanel("DOCUMENT PRESSURE","The missing transfer page","June recognises the form number. The same template moved sealed files between departments—not people.")
+    if(visitor) EvidencePanel("VISITOR LOG PRESSURE","The expired badge","June remembers a grey-coated visitor who knew the archive layout without asking directions.")
+    if(june.isBlank()) {
+     ChoiceCard("A","Protect June. Ask her to reconstruct the morning.","She offers to check the paper register and becomes a cooperative witness.") { setJune("PROTECTED") }
+     Spacer(Modifier.height(8.dp)); ChoiceCard("B","Tell her the badge makes her timeline impossible.","She admits moving the cup, but says it was left by someone already inside.") { setJune("CONFRONTED") }
+    } else {
+     EvidencePanel("JUNE'S FOLLOW-UP / "+june,if(june=="PROTECTED")"A witness willing to help" else "A witness under pressure",if(june=="PROTECTED")"June identifies the grey-coated visitor as a regular courier to the deputy commissioner's office." else "June says the visitor had a key and called the investigator by a name she had never heard.")
+     PrimaryAction("INTERVIEW SECURITY TECHNICIAN","Find who maintained the expired badge system",{setStage(3)})
+    }
+   }
+   3 -> {
+    Label("WITNESS INTERVIEW / SECURITY SYSTEMS",Gold)
+    Text("TOMAS BELL",color=Paper,fontSize=27.sp,letterSpacing=1.5.sp)
+    PortraitCard("TOMAS BELL","42 / SECURITY SYSTEMS TECHNICIAN","TB",Color(0xFF3E4A58))
+    EvidencePanel("TOMAS'S ACCOUNT","“That badge should not exist.”","Tomas maintains the annex access system. A hidden maintenance channel can still issue temporary credentials. He looks at the ceiling camera before answering.")
+    EvidencePanel("SYSTEM TRACE","A second terminal session","The records terminal was accessed remotely while the investigator was inside. The session used a local network bridge, not the public internet.")
+    if(tomas.isBlank()) {
+     ChoiceCard("A","Offer Tomas protection if he gives you the maintenance route.","He agrees to export the bridge logs, but asks that June's name stay out of the report.") { setTomas("PROTECTED") }
+     Spacer(Modifier.height(8.dp)); ChoiceCard("B","Warn him that withholding logs makes him part of the cover-up.","He gives you the bridge location, but deletes his personal access history.") { setTomas("THREATENED") }
+    } else {
+     EvidencePanel("TOMAS'S FOLLOW-UP / "+tomas,if(tomas=="PROTECTED")"Technical cooperation" else "Damaged trust",if(tomas=="PROTECTED")"Tomas exports the bridge logs. The remote session came from STORAGE 6B—although the building has no room with that number." else "Tomas reveals the bridge was behind the observation window, but his access history is gone.")
+     PrimaryAction("RECONSTRUCT THE TIMELINE","Compare all witness accounts against the recovered records",{setStage(4)})
+    }
+   }
+   4 -> {
+    Label("FULL CASE RECONSTRUCTION / NIGHT WINDOW",Gold)
+    Text("Three witnesses. One impossible timeline.",color=Paper,fontSize=21.sp)
     EvidencePanel(if(report)"VERIFIED / TRANSFER ORDER" else "MISSING / TRANSFER ORDER","Ortiz credentials",if(report)"The signature is genuine but the timestamp falls after Ortiz signed out." else "Without the withheld page, the credential claim cannot be independently tested.")
     EvidencePanel(if(audio)"VERIFIED / TERMINAL AUDIO" else "MISSING / AUDIO","NIGHT WINDOW instruction",if(audio)"The recording confirms an internal observer was directing the investigation." else "The speaker and instruction remain unknown.")
-    EvidencePanel(if(visitor)"VERIFIED / VISITOR REGISTER" else "MISSING / VISITOR","Expired temporary badge",if(visitor)"The badge belongs to a closed account. Someone retained access long after the account was terminated." else "The missing page prevents identification of the unlisted visitor.")
-    EvidencePanel("CARRY-FORWARD / NORTHLINE", "Niko's dispatch chain",if(board && ledger && cctv)"Northline's route, contractor ledger and second vehicle support Ortiz's claim that the transfer was organised outside the official case system." else "The incomplete Northline record leaves the transfer route partly obscured.")
-    if(alternate) EvidencePanel("CASE 001 / HIDDEN ROUTE","The extraction was authorised","Your original contractor deduction links the transfer order to the same restricted R-09 supply chain.")
+    EvidencePanel(if(visitor)"VERIFIED / VISITOR REGISTER" else "MISSING / VISITOR","Expired temporary badge",if(visitor)"The badge belongs to a closed account. Someone retained access long after termination." else "The missing page prevents identification of the unlisted visitor.")
+    EvidencePanel("JUNE PARK / "+if(june=="PROTECTED")"COOPERATIVE WITNESS" else "PARTIAL ADMISSION","The grey-coated visitor",if(june=="PROTECTED")"June identifies a courier linked to the deputy commissioner's office." else "June admits moving the cup and says the visitor knew the investigator's name.")
+    EvidencePanel("TOMAS BELL / "+if(tomas=="PROTECTED")"LOGS PRESERVED" else "ACCESS HISTORY DELETED","Storage 6B",if(tomas=="PROTECTED")"The remote session originated from a room missing from the annex floor plan." else "The bridge was behind the observation window, but the access chain has been damaged.")
+    EvidencePanel("CARRY-FORWARD / NORTHLINE","Niko's dispatch chain",if(board && ledger && cctv)"Northline's route, contractor ledger and second vehicle support an organised transfer." else "The incomplete Northline record leaves the transfer route partly obscured.")
+    if(alternate) EvidencePanel("CASE 001 / HIDDEN ROUTE","The extraction was authorised","Your original contractor deduction links the transfer order to the restricted R-09 supply chain.")
     EvidencePanel("ORTIZ'S RESPONSE",if(branch=="REPORT_FIRST")"She gives you a name, not a confession." else "She asks you to stop the recording.","“NIGHT WINDOW was never a department. It was a watchlist. People who could see a case before it existed.”")
-    Spacer(Modifier.height(12.dp))
-    PrimaryAction("SEAL CHAPTER 003","Record the evidence and preserve Ortiz's statement",closeCase)
+    Spacer(Modifier.height(12.dp)); PrimaryAction("SEAL CHAPTER 003","Record the evidence and preserve all three witness statements",closeCase)
    }
    else -> {
     Label("CHAPTER 003 / CASE FILE SEALED",Gold)
     Text("YOU WERE ON THE LIST BEFORE MARA DISAPPEARED.",color=Paper,fontSize=24.sp,lineHeight=30.sp)
-    EvidencePanel("INVESTIGATION RESULT","NIGHT WINDOW identified",if(report && audio && visitor)"The missing report, cached instruction and expired badge establish a covert internal watchlist. Ortiz's credentials were copied after sign-out, and someone inside the annex retained access." else "The annex exposed a covert watchlist, but missing records leave the identity of the observer unresolved.")
-    EvidencePanel("LENA ORTIZ / FINAL STATEMENT","“I didn't put you on that list.”","Ortiz gives you a sealed envelope. Inside is a photograph of your desk, taken from across the street. The date is three days before Mara vanished.")
-    EvidencePanel("NEXT LEAD / CHAPTER 004","THE WATCHLIST","The envelope contains six names. Five are crossed out. The last is marked ACTIVE.")
-    Label("CHAPTER COMPLETE",Teal)
-    PrimaryAction("RETURN TO NIGHTLINE","Chapter 003 progress saved on this device",home)
+    EvidencePanel("INVESTIGATION RESULT","NIGHT WINDOW identified",if(report && audio && visitor)"The report, cached instruction and expired badge establish a covert watchlist. Ortiz's credentials were copied after sign-out. June's courier account and Tomas's bridge logs point to a hidden room." else "The annex exposed a covert watchlist, but missing records leave the observer unresolved.")
+    EvidencePanel("JUNE PARK / WITNESS CONSEQUENCE",if(june=="PROTECTED")"A new route to the deputy commissioner" else "A damaged witness account",if(june=="PROTECTED")"June agrees to testify about the grey-coated courier." else "June's partial admission may be used against her. The courier remains unidentified.")
+    EvidencePanel("TOMAS BELL / SECURITY CONSEQUENCE",if(tomas=="PROTECTED")"Technical witness secured" else "The access trail is damaged",if(tomas=="PROTECTED")"Tomas preserves logs identifying the hidden Storage 6B bridge." else "Tomas reveals the bridge but deletes his access history.")
+    EvidencePanel("LENA ORTIZ / FINAL STATEMENT","“I didn't put you on that list.”","Ortiz gives you a sealed envelope. Inside is a photograph of your desk, taken three days before Mara vanished.")
+    EvidencePanel("NEXT LEAD / CHAPTER 004","THE WATCHLIST","The envelope contains six names. Five are crossed out. The last is marked ACTIVE. A note reads: 'Ask the courier what happened to Storage 6B.'")
+    Label("CHAPTER COMPLETE",Teal); PrimaryAction("RETURN TO NIGHTLINE","Chapter 003 progress saved on this device",home)
    }
   }
  }
