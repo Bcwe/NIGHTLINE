@@ -4,8 +4,6 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-val narratorBaseUrl = providers.gradleProperty("nightlineVoiceUrl").orNull ?: System.getenv("NIGHTLINE_VOICE_URL").orEmpty()
-
 android {
     namespace = "com.nightline.app"
     compileSdk = 35
@@ -16,12 +14,10 @@ android {
         targetSdk = 35
         versionCode = 1
         versionName = "0.1.0"
-        buildConfigField("String", "VOICE_API_URL", "\"${narratorBaseUrl.replace("\"", "\\\"")}\"")
     }
 
     buildFeatures {
         compose = true
-        buildConfig = true
     }
 
     compileOptions {
