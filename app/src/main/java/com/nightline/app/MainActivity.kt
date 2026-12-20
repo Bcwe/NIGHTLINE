@@ -71,6 +71,7 @@ private fun NightlineApp() {
                         interviewStep = it
                         if (it == 3 && connected) nextLead = true
                     })
+                    Screen.SCENE -> CrimeSceneScreen(sceneStep, sceneClue, { sceneStep = it }, { sceneClue = true }, { screen = Screen.EVIDENCE })
                 }
             }
             if (screen != Screen.HOME) BottomBar(screen) { screen = it }
