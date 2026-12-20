@@ -148,14 +148,31 @@ private fun HomeScreen(start: () -> Unit, phone: () -> Unit, evidence: () -> Uni
             val w = size.width
             val h = size.height
             drawCircle(Color(0xFF27465B).copy(alpha = .18f), w * .42f, Offset(w * .52f, h * .73f))
-            for (i in 0..12) {
-                val x = w * i / 12f
-                val bh = h * (.12f + ((i * 29) % 8) * .026f)
-                drawRect(Color(0xFF030912), Offset(x, h - bh), Size(w / 12f + 2f, bh))
-                for (j in 0..3) drawRect(Color(0xFFB7A17B).copy(alpha = .12f), Offset(x + 7f + j * 12f, h - bh + 10f), Size(3f, 4f))
+            drawCircle(Color(0xFF4B778A).copy(alpha=.10f), w*.34f, Offset(w*.72f,h*.43f))
+            // layered waterfront skyline
+            for (i in 0..18) {
+                val x = w * i / 18f
+                val bh = h * (.10f + ((i * 29) % 9) * .024f)
+                val bw = w/18f + 3f
+                drawRect(Color(0xFF050B13), Offset(x,h-bh), Size(bw,bh))
+                drawRect(Color(0xFF1A2A36).copy(alpha=.45f), Offset(x+2f,h-bh+2f), Size(bw*.18f,bh*.82f))
+                for (j in 0..4) for (k in 0..2) {
+                    val wx=x+5f+j*9f
+                    val wy=h-bh+10f+k*13f
+                    drawRect(if((i+j+k)%4==0) Gold.copy(alpha=.22f) else Color(0xFF9BC0C8).copy(alpha=.10f), Offset(wx,wy), Size(2.5f,4f))
+                }
             }
-            drawRect(Color(0xFF02070D).copy(alpha = .86f), Offset(0f, h * .86f), Size(w, h * .14f))
-            for (i in 0..18) drawLine(Color(0xFF597184).copy(alpha = .12f), Offset(w * i / 18f, h * .86f), Offset(w * i / 18f - 26f, h), 1f)
+            // distant bridge lights and wet road reflections
+            drawLine(Color(0xFF91AEB6).copy(alpha=.28f), Offset(w*.04f,h*.77f), Offset(w*.96f,h*.77f), 1.2f)
+            for(i in 0..11) {
+                val x=w*(.08f+i*.075f)
+                drawLine(Gold.copy(alpha=.10f), Offset(x,h*.79f), Offset(x+(i-5)*4f,h), 2f)
+            }
+            drawRect(Color(0xFF02070D).copy(alpha=.78f), Offset(0f,h*.86f), Size(w,h*.14f))
+            for (i in 0..26) {
+                val x=w*i/26f
+                drawLine(Color(0xFF9CB6C0).copy(alpha=.09f), Offset(x,h*.08f), Offset(x-18f,h*.62f), .7f)
+            }
         }
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 22.dp, vertical = 12.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -782,7 +799,7 @@ private fun CrimeSceneScreen(step: Int, clueFound: Boolean, setStep: (Int) -> Un
 private fun PortraitCard(name: String, role: String, initials: String, tint: Color) {
     Box(Modifier.fillMaxWidth().height(150.dp).background(Brush.verticalGradient(listOf(tint, Panel, Ink)), RoundedCornerShape(14.dp)), Alignment.Center) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-            IllustratedPortrait(initials == "AR", tint)
+            IllustratedPortrait(initials, tint)
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Text(name, color = Paper, fontSize = 16.sp, letterSpacing = 1.5.sp, fontWeight = FontWeight.Bold)
@@ -796,32 +813,51 @@ private fun PortraitCard(name: String, role: String, initials: String, tint: Col
 }
 
 @Composable
-private fun IllustratedPortrait(isAva: Boolean, tint: Color) {
-    Canvas(Modifier.size(width = 112.dp, height = 124.dp)) {
+private fun IllustratedPortrait(initials: String, tint: Color) {
+    Canvas(Modifier.size(width = 124.dp, height = 142.dp)) {
         val w = size.width
         val h = size.height
-        val skin = Color(0xFFC99F83)
-        val hair = if (isAva) Color(0xFF342329) else Color(0xFF343B40)
-        val coat = if (isAva) Color(0xFF283D43) else Color(0xFF30343A)
-        drawRoundRect(tint.copy(alpha = 0.32f), topLeft = Offset(w * .05f, h * .05f), size = Size(w * .9f, h * .9f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(18f, 18f))
-        drawCircle(Color(0xFFB98B65).copy(alpha = .22f), radius = w * .46f, center = Offset(w * .5f, h * .45f))
-        drawRoundRect(coat, topLeft = Offset(w * .12f, h * .68f), size = Size(w * .76f, h * .42f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(28f, 28f))
-        drawRoundRect(skin, topLeft = Offset(w * .42f, h * .58f), size = Size(w * .16f, h * .2f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(8f, 8f))
-        drawOval(hair, topLeft = Offset(w * .23f, h * .13f), size = Size(w * .54f, h * .58f))
-        drawOval(skin, topLeft = Offset(w * .29f, h * .22f), size = Size(w * .42f, h * .46f))
+        val isAva = initials == "AR"
+        val skin = if (isAva) Color(0xFFD3A58C) else Color(0xFFB98568)
+        val hair = if (isAva) Color(0xFF241B20) else Color(0xFF252C32)
+        val coat = if (isAva) Color(0xFF243C42) else Color(0xFF303943)
+        val faceX = if (isAva) .51f else .50f
+        drawRoundRect(Brush.linearGradient(listOf(tint.copy(alpha=.58f), Color(0xFF111A22), Color(0xFF080D13))), Offset(1f,1f), Size(w-2f,h-2f), androidx.compose.ui.geometry.CornerRadius(18f,18f))
+        drawCircle(tint.copy(alpha=.16f), w*.43f, Offset(w*.51f,h*.38f))
+        for (i in 0..5) drawLine(Color.White.copy(alpha=.025f), Offset(w*(.08f+i*.17f),0f), Offset(w*(.02f+i*.17f),h), 1f)
+        // shoulders, collar and neck
+        drawOval(Color.Black.copy(alpha=.32f), Offset(w*.08f,h*.67f), Size(w*.84f,h*.48f))
+        drawOval(coat, Offset(w*.10f,h*.68f), Size(w*.80f,h*.46f))
+        drawLine(tint.copy(alpha=.7f), Offset(w*.27f,h*.82f), Offset(w*.43f,h*.69f), 2f)
+        drawLine(tint.copy(alpha=.7f), Offset(w*.73f,h*.82f), Offset(w*.57f,h*.69f), 2f)
+        drawRoundRect(skin, Offset(w*.43f,h*.56f), Size(w*.14f,h*.19f), androidx.compose.ui.geometry.CornerRadius(7f,7f))
+        // hair silhouette and face
+        drawOval(hair, Offset(w*.22f,h*.12f), Size(w*.56f,h*.57f))
+        drawOval(Brush.linearGradient(listOf(Color(0xFFE4B99C),skin,Color(0xFF966B5B))), Offset(w*.29f,h*.22f), Size(w*.42f,h*.47f))
         if (isAva) {
-            drawOval(hair, topLeft = Offset(w * .22f, h * .15f), size = Size(w * .23f, h * .53f))
-            drawOval(hair, topLeft = Offset(w * .55f, h * .14f), size = Size(w * .22f, h * .55f))
-            drawOval(hair, topLeft = Offset(w * .28f, h * .12f), size = Size(w * .46f, h * .2f))
+            drawOval(hair, Offset(w*.20f,h*.17f), Size(w*.22f,h*.57f))
+            drawOval(hair, Offset(w*.59f,h*.15f), Size(w*.20f,h*.60f))
+            drawOval(hair, Offset(w*.27f,h*.10f), Size(w*.48f,h*.23f))
+            drawLine(Color(0xFF574047), Offset(w*.49f,h*.13f), Offset(w*.44f,h*.35f), 3f)
         } else {
-            drawOval(hair, topLeft = Offset(w * .28f, h * .12f), size = Size(w * .44f, h * .2f))
-            drawRoundRect(hair, topLeft = Offset(w * .28f, h * .2f), size = Size(w * .1f, h * .16f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(7f, 7f))
+            drawOval(hair, Offset(w*.28f,h*.11f), Size(w*.44f,h*.21f))
+            drawRoundRect(hair, Offset(w*.29f,h*.20f), Size(w*.12f,h*.19f), androidx.compose.ui.geometry.CornerRadius(5f,5f))
+            drawLine(Color(0xFF687078), Offset(w*.37f,h*.18f), Offset(w*.62f,h*.16f), 1.5f)
         }
-        drawCircle(Color(0xFF292526), radius = w * .018f, center = Offset(w * .41f, h * .43f))
-        drawCircle(Color(0xFF292526), radius = w * .018f, center = Offset(w * .59f, h * .43f))
-        drawLine(Color(0xFF76564B), Offset(w * .5f, h * .45f), Offset(w * .48f, h * .54f), strokeWidth = 2f)
-        drawLine(Color(0xFF80564F), Offset(w * .43f, h * .59f), Offset(w * .57f, h * .59f), strokeWidth = 2f)
-        drawLine(Gold, Offset(w * .12f, h * .9f), Offset(w * .88f, h * .9f), strokeWidth = 2f)
+        // facial structure, eyes, nose and mouth
+        drawLine(Color(0xFF74564D), Offset(w*.35f,h*.405f), Offset(w*.45f,h*.395f), 1.7f)
+        drawLine(Color(0xFF74564D), Offset(w*.55f,h*.395f), Offset(w*.65f,h*.405f), 1.7f)
+        drawOval(Color(0xFFF0D6C1).copy(alpha=.65f), Offset(w*.365f,h*.416f), Size(w*.105f,h*.047f))
+        drawOval(Color(0xFFF0D6C1).copy(alpha=.65f), Offset(w*.53f,h*.416f), Size(w*.105f,h*.047f))
+        drawCircle(Color(0xFF292426), w*.018f, Offset(w*.415f,h*.438f))
+        drawCircle(Color(0xFF292426), w*.018f, Offset(w*.585f,h*.438f))
+        drawCircle(Color.White.copy(alpha=.8f), w*.006f, Offset(w*.421f,h*.431f))
+        drawCircle(Color.White.copy(alpha=.8f), w*.006f, Offset(w*.591f,h*.431f))
+        drawLine(Color(0xFF8D6254), Offset(w*faceX,h*.45f), Offset(w*.48f,h*.54f), 1.8f)
+        drawLine(Color(0xFF80564F), Offset(w*.43f,h*.59f), Offset(w*.57f,h*.59f), 1.8f)
+        drawLine(Color.White.copy(alpha=.13f), Offset(w*.31f,h*.51f), Offset(w*.36f,h*.55f), 1f)
+        drawLine(Gold.copy(alpha=.8f), Offset(w*.12f,h*.91f), Offset(w*.88f,h*.91f), 2f)
+        drawCircle(Gold.copy(alpha=.75f), 2.2f, Offset(w*.84f,h*.12f))
     }
 }
 
