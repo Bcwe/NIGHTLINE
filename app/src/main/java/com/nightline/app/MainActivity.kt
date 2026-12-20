@@ -2083,3 +2083,84 @@ private fun ChapterFiveScreen(stage:Int, evidence:Int, naomi:String, selene:Stri
   }
  }
 }
+
+
+@Composable
+private fun ChapterSixScreen(stage:Int, evidence:Int, daniel:String, maraTrace:String, naomi:String, selene:String, courier:String, priya:String, alternate:Boolean,
+ setStage:(Int)->Unit, collect:(Int)->Unit, setDaniel:(String)->Unit, setMaraTrace:(String)->Unit, home:()->Unit) {
+ Page {
+  Label("NIGHTLINE ORIGINAL / CASE 006",Gold)
+  Spacer(Modifier.height(7.dp))
+  Text("THE HOUSE THAT REMEMBERED",color=Paper,fontSize=27.sp,letterSpacing=1.1.sp)
+  Text("CHAPTER 006 / THE INVESTIGATOR'S HOME",color=Teal,fontSize=9.sp,letterSpacing=1.sp)
+  Spacer(Modifier.height(12.dp))
+  Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(5.dp)){(0..4).forEach{n->Box(Modifier.weight(1f).height(3.dp).background(if(stage>=n)Gold else Raised,CircleShape))}}
+  Spacer(Modifier.height(14.dp))
+  when(stage) {
+   0 -> {
+    Label("11:46 PM / BLACKWATER • RESIDENTIAL DISTRICT",Gold)
+    Text("Someone had been inside.",color=Paper,fontSize=23.sp)
+    Text("You return alone. The apartment door is locked, the chain is still fastened from the inside, and the hallway camera has been turned toward the wall. Nothing appears missing. But the calendar entry is real: Mara Voss came here three days before she disappeared. You never invited her. You are certain of that.",color=Muted,fontSize=13.sp,lineHeight=20.sp)
+    EvidencePanel(if(evidence and 1 != 0)"E-18 / RECOVERED" else "SEARCH / ENTRYWAY","The second set of footprints",if(evidence and 1 != 0)"A partial print sits beneath the inside door handle. It was made after the floor was cleaned, and the tread matches neither your shoes nor the building staff's issue boots." else "Fine grey grit has been pressed into the runner beneath the inside handle. The door was opened from within, then wiped down.")
+    if(evidence and 1 == 0) PrimaryAction("LIFT THE DOORWAY TRACE","Photograph the partial print",{collect(0)})
+    EvidencePanel(if(evidence and 2 != 0)"E-19 / RECOVERED" else "SEARCH / KITCHEN","The untouched second cup",if(evidence and 2 != 0)"Two cups were set out. One carries your prints; the other has a faint crescent of dark lipstick and a trace of the same industrial solvent found at East Quay." else "A clean cup sits behind the coffee tin. Its rim has been wiped, but a crescent mark remains beneath the handle.")
+    if(evidence and 2 == 0) PrimaryAction("TEST THE SECOND CUP","Recover the residue and print",{collect(1)})
+    EvidencePanel(if(evidence and 4 != 0)"E-20 / RECOVERED" else "SEARCH / STUDY","The recorder under the desk",if(evidence and 4 != 0)"The device contains a clipped recording: Mara says your name, then asks whether you remember the night the river gates failed." else "A magnetic voice recorder is taped beneath the desk. Its battery is dead, but the memory card is intact.")
+    if(evidence and 4 == 0) PrimaryAction("RECOVER THE VOICE NOTE","Copy the damaged recording",{collect(2)})
+    EvidencePanel("CARRY-FORWARD / CHAPTER 005","The office knew this address",if(naomi=="PROTECTED" && selene=="DOCUMENTS")"Naomi's protected statement and Varga's documented admission establish that the appointment was authorised through Lena Ortiz's private calendar." else "The appointment trail points to Lena Ortiz, but one or more witnesses withheld details. The address itself is now evidence.")
+    PrimaryAction("QUESTION THE BUILDING SUPERINTENDENT","Daniel Rusk • keyholder and neighbour",{setStage(1)})
+   }
+   1 -> {
+    Label("WITNESS INTERVIEW / RESIDENTIAL BLOCK",Gold)
+    Text("DANIEL RUSK",color=Paper,fontSize=27.sp,letterSpacing=1.5.sp)
+    PortraitCard("DANIEL RUSK","51 / BUILDING SUPERINTENDENT / NIGHT SHIFT","DR",Color(0xFF52605C))
+    EvidencePanel("OPENING STATEMENT","“You said you were out that night.”","Daniel claims the corridor camera failed during a routine power test. He says he did not see Mara, but remembers a visitor who asked which apartment belonged to the investigator. He keeps glancing at the key cabinet.")
+    if(evidence and 1 != 0) EvidencePanel("PHYSICAL CONTRADICTION","The cleaned door trace","The grit under the handle contains a fragment of the building's old brass key coating. Daniel says those keys were all replaced.")
+    if(daniel.isBlank()) {
+     ChoiceCard("A","Offer to keep his name out of the report if he opens the key log.","Daniel agrees to show you the paper register, but asks you not to contact the police."){setDaniel("PROTECTED")}
+     Spacer(Modifier.height(8.dp))
+     ChoiceCard("B","Confront him with the camera and demand the master key.","Daniel admits he lent a duplicate key to a woman, but refuses to name her."){setDaniel("CONFRONTED")}
+    } else {
+     EvidencePanel("DANIEL'S FOLLOW-UP / "+daniel,if(daniel=="PROTECTED")"A cooperating building witness" else "A pressured admission",if(daniel=="PROTECTED")"The register shows a duplicate key checked out under the maintenance account. Daniel says the borrower signed with the initials L.O." else "Daniel admits a duplicate key left the cabinet, but claims the signature was already on the page when he arrived for shift. He will not identify the borrower.")
+     PrimaryAction("EXAMINE MARA'S RECORDING","Reconstruct the visit from the recovered audio",{setStage(2)})
+    }
+   }
+   2 -> {
+    Label("AUDIO RECOVERY / 00:17:42",Gold)
+    Text("“You don't remember the river.”",color=Paper,fontSize=22.sp,lineHeight=28.sp)
+    EvidencePanel(if(evidence and 4 != 0)"AUDIO / RESTORED" else "AUDIO / DAMAGED","Mara's voice note",if(evidence and 4 != 0)"Mara: “If Lena sent me, she already knows what happened at the gates. Ask him about the blue light. Ask him why the report says nobody crossed.” A second voice is cut off before its first word." else "The recording is incomplete. A repeated waveform spike suggests a second speaker was present, but the card needs forensic recovery.")
+    if(maraTrace.isBlank()) {
+     ChoiceCard("A","Preserve the original and request a forensic reconstruction.","The damaged fragment is retained. The second voice may be recoverable later."){setMaraTrace("PRESERVED")}
+     Spacer(Modifier.height(8.dp))
+     ChoiceCard("B","Enhance the fragment now, even if the source is altered.","A short phrase becomes audible: “the gates were never closed.” The original waveform is partly overwritten."){setMaraTrace("ENHANCED")}
+    } else {
+     EvidencePanel("AUDIO DECISION / "+maraTrace,if(maraTrace=="PRESERVED")"Original source protected" else "Phrase recovered, source altered",if(maraTrace=="PRESERVED")"The original is intact. You can prove the clip was not edited, but the second speaker remains unidentified." else "The phrase points to a falsified river-gate report. The audio is less reliable as courtroom evidence.")
+     if(evidence and 2 != 0) EvidencePanel("CUP RESIDUE / EAST QUAY MATCH","Industrial solvent trace","The residue on the second cup matches the solvent used to clean the East Quay sublevel. The visitor may have been present at both locations.")
+     if(evidence and 1 != 0 && daniel=="PROTECTED") EvidencePanel("KEY LOG / L. ORTIZ","Duplicate key issued","Daniel's protected account and the partial print place an old building key in the visitor's hands.")
+     PrimaryAction("RECONSTRUCT THE NIGHT","Compare the apartment evidence with the witness trail",{setStage(3)})
+    }
+   }
+   3 -> {
+    Label("CASE RECONSTRUCTION / THE RIVER GATES",Gold)
+    Text("Mara came here to reopen a closed night.",color=Paper,fontSize=22.sp,lineHeight=28.sp)
+    EvidencePanel(if(evidence and 1 != 0)"VERIFIED" else "INCOMPLETE","Entry trace","The doorway was cleaned after an unlogged visitor entered. "+if(daniel=="PROTECTED")"Daniel's key register ties a duplicate key to L.O." else "The missing key signature remains disputed.")
+    EvidencePanel(if(evidence and 2 != 0)"VERIFIED" else "INCOMPLETE","Second cup","A visitor stayed long enough to share a drink. "+if(evidence and 2 != 0)"The residue links the apartment to the East Quay cleanup." else "The residue has not been recovered.")
+    EvidencePanel(if(evidence and 4 != 0)"VERIFIED" else "INCOMPLETE","Mara's voice note","The recording names the river gates and a report that claims nobody crossed. "+if(maraTrace=="PRESERVED")"The original waveform remains intact." else if(maraTrace=="ENHANCED")"A phrase was recovered, but the source was altered." else "The audio decision is unresolved.")
+    EvidencePanel("PREVIOUS WITNESS CONSEQUENCES","Ivo • Priya • Naomi • Varga",if(courier=="PROTECTED" && priya=="PROTECTED" && naomi=="PROTECTED" && selene=="DOCUMENTS")"Four cooperating sources establish the contractor, office and authorisation chain. Daniel's account now connects that chain to your front door." else "The earlier chain has gaps. The apartment evidence stands independently, but the person who arranged the visit may challenge your reconstruction.")
+    EvidencePanel("OPTIONAL DEDUCTION / EAST QUAY","The contractor route",if(alternate && evidence and 2 != 0)"The old solvent trace connects the apartment visit to the East Quay cleanup crew." else "The optional East Quay route is not fully corroborated. The matching residue could establish that the same contractor visited both scenes.")
+    Spacer(Modifier.height(12.dp))
+    PrimaryAction("SEAL CHAPTER 006","Preserve the apartment evidence and the river-gate lead",{setStage(4)})
+   }
+   else -> {
+    Label("CHAPTER 006 / CASE FILE SEALED",Gold)
+    Text("THE NIGHT THE RIVER DISAPPEARED.",color=Paper,fontSize=24.sp,lineHeight=30.sp)
+    EvidencePanel("INVESTIGATION RESULT","Mara's appointment",if(evidence==7)"Three physical traces confirm an unlogged visitor entered the apartment, stayed, and left behind a recording. The visit was not a coincidence." else "The apartment was entered by an unlogged visitor. Missing evidence leaves the exact sequence unresolved.")
+    EvidencePanel("DANIEL RUSK / CONSEQUENCE",if(daniel=="PROTECTED")"Key log preserved" else "Duplicate key admitted",if(daniel=="PROTECTED")"Daniel's register links a duplicate key to L.O. His statement is preserved as a protected account." else "Daniel admits a duplicate key was used but refuses to identify the borrower.")
+    EvidencePanel("MARA'S RECORDING / CONSEQUENCE",if(maraTrace=="PRESERVED")"Original waveform preserved" else if(maraTrace=="ENHANCED")"Phrase recovered / source altered" else "Damaged audio",if(maraTrace=="PRESERVED")"The original recording can be authenticated. The second speaker remains unidentified." else "The phrase “the gates were never closed” points to a suppressed river-gate incident, but the altered source may be challenged.")
+    EvidencePanel("NEXT LEAD / CHAPTER 007","THE BLUE LIGHT","The recovered audio references a river-gate incident that does not exist in the official archive. The last line is clearer now: “Ask why the flood siren was silent.”")
+    Label("CHAPTER COMPLETE",Teal)
+    PrimaryAction("RETURN TO NIGHTLINE","Chapter 006 progress saved on this device",home)
+   }
+  }
+ }
+}
