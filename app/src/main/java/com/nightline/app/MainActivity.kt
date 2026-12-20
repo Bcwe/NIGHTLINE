@@ -994,8 +994,7 @@ private fun StoryIntroductionScreen(begin: () -> Unit, back: () -> Unit) {
                 EvidencePanel("CALL DISCONNECTED","A final warning","“And don't let Elias know you're coming.”")
                 Text("The line goes dead. Your phone unlocks. One new case file is waiting.",color=Color(0xFFC1C7C9),fontSize=13.sp,lineHeight=21.sp)
             }
-        }
-            page == 6 -> {
+            6 -> {
                 Label("CHARACTER INTRODUCTION  /  POLICE LIAISON", Gold)
                 PortraitCard("DETECTIVE LENA ORTIZ", "36  /  BLACKWATER MAJOR CRIMES", "LO", Color(0xFF46545D))
                 Spacer(Modifier.height(12.dp))
@@ -1005,7 +1004,7 @@ private fun StoryIntroductionScreen(begin: () -> Unit, back: () -> Unit) {
                 EvidencePanel("POLICE INTERVIEW / EXCERPT", "Ortiz to Ava Reed", "“You told us Mara left at 11:50. The building camera records a movement at 12:17. I need you to explain the difference.”")
                 Text("Ortiz is not your enemy. But she is not your ally, either.", color=Muted, fontSize=12.sp)
             }
-            page == 7 -> {
+            7 -> {
                 Label("CASE RECONSTRUCTION  /  MARA'S LAST NIGHT", Gold)
                 Text("THE HOURS THAT DISAPPEARED", color=Paper, fontSize=23.sp, lineHeight=28.sp, fontWeight=FontWeight.Light)
                 Spacer(Modifier.height(12.dp))
@@ -1014,7 +1013,7 @@ private fun StoryIntroductionScreen(begin: () -> Unit, back: () -> Unit) {
                 EvidencePanel("23:41 / DRAFT NEVER SENT", "Mara's final note", "“If anything happens, don't trust the people who say I left willingly.”")
                 Text("The timeline has holes. Someone made sure they would stay that way.", color=Muted, fontSize=12.sp)
             }
-            page == 8 -> {
+            8 -> {
                 Label("VISUAL EVIDENCE  /  IMAGE_0213.JPG", Gold)
                 Text("A ROOM THAT ISN'T ON THE MAP", color=Paper, fontSize=23.sp, lineHeight=28.sp, fontWeight=FontWeight.Light)
                 Box(Modifier.fillMaxWidth().height(170.dp).clip(RoundedCornerShape(15.dp)).background(Brush.verticalGradient(listOf(Color(0xFF29333A), Color(0xFF101820), Color(0xFF070B10))))) {
