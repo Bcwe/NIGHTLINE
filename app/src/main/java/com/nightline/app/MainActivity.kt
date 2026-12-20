@@ -60,6 +60,7 @@ private fun NightlineApp() {
     var screen by remember { mutableStateOf(Screen.HOME) }
     var selectedApp by remember { mutableStateOf("Messages") }
     var phoneUnlocked by remember { mutableStateOf(save.getBoolean("phoneUnlocked", false)) }
+    var phoneCodeFound by remember { mutableStateOf(save.getBoolean("phoneCodeFound", false)) }
     var avaMessageChoice by remember { mutableIntStateOf(save.getInt("avaMessageChoice", 0)) }
     var lenaMessageChoice by remember { mutableIntStateOf(save.getInt("lenaMessageChoice", 0)) }
     var eliasMessageChoice by remember { mutableIntStateOf(save.getInt("eliasMessageChoice", 0)) }
@@ -81,9 +82,10 @@ private fun NightlineApp() {
     var dockEvidence by remember { mutableStateOf(save.getBoolean("dockEvidence", false)) }
     var witnessEvidence by remember { mutableStateOf(save.getBoolean("witnessEvidence", false)) }
     var finalDeduction by remember { mutableStateOf(save.getBoolean("finalDeduction", false)) }
-    LaunchedEffect(phoneUnlocked, phoneTab, deletedRecovered, voiceMemoReviewed, photoFound, callFound, connected, suspect, interviewStep, nextLead, sceneStep, sceneClue, sceneFindings, chapterStage, chapterBranch, archiveEvidence, dockEvidence, witnessEvidence, finalDeduction, avaMessageChoice, lenaMessageChoice, eliasMessageChoice) {
+    LaunchedEffect(phoneUnlocked, phoneCodeFound, phoneTab, deletedRecovered, voiceMemoReviewed, photoFound, callFound, connected, suspect, interviewStep, nextLead, sceneStep, sceneClue, sceneFindings, chapterStage, chapterBranch, archiveEvidence, dockEvidence, witnessEvidence, finalDeduction, avaMessageChoice, lenaMessageChoice, eliasMessageChoice) {
         save.edit()
             .putBoolean("phoneUnlocked", phoneUnlocked)
+            .putBoolean("phoneCodeFound", phoneCodeFound)
             .putString("phoneTab", phoneTab)
             .putBoolean("deletedRecovered", deletedRecovered)
             .putBoolean("voiceMemoReviewed", voiceMemoReviewed)
@@ -108,7 +110,7 @@ private fun NightlineApp() {
         Column(Modifier.fillMaxSize()) {
             Box(Modifier.weight(1f)) {
                 when (screen) {
-                    Screen.HOME -> if (phoneUnlocked) HomeScreen({ screen = Screen.INTRO }, { screen = Screen.PHONE }, { screen = Screen.EVIDENCE }) { selectedApp = it; screen = Screen.APP } else PhoneLockScreen({ screen = Screen.SCENE })
+                    Screen.HOME -> if (phoneUnlocked) HomeScreen({ screen = Screen.INTRO }, { screen = Screen.PHONE }, { screen = Screen.EVIDENCE }) { selectedApp = it; screen = Screen.APP } else PhoneLockScreen(phoneCodeFound) { phoneUnlocked = true; screen = Screen.HOME }
                     Screen.INTRO -> StoryIntroductionScreen({ screen = Screen.HOME }, { screen = Screen.SCENE })
                     Screen.APP -> PhoneAppScreen(selectedApp, sceneFindings, { screen = Screen.HOME }, { screen = Screen.PHONE }, { screen = Screen.EVIDENCE }, { screen = Screen.CHAPTER }, { screen = Screen.SCENE }, avaMessageChoice, { avaMessageChoice = it }, { selectedApp = it }, lenaMessageChoice, { lenaMessageChoice = it }, eliasMessageChoice, { eliasMessageChoice = it })
                     Screen.CASE -> CaseScreen(count, nextLead, { screen = Screen.PHONE }, { screen = Screen.EVIDENCE }, { screen = Screen.PEOPLE })
@@ -118,7 +120,7 @@ private fun NightlineApp() {
                         interviewStep = it
                         if (it == 3 && connected) nextLead = true
                     })
-                    Screen.SCENE -> CrimeSceneScreen(sceneStep, sceneClue, sceneFindings, { sceneStep = it }, { sceneClue = true }, { sceneFindings = sceneFindings or (1 shl sceneStep); if (sceneStep == 0) phoneUnlocked = true }, { screen = Screen.EVIDENCE })
+                    Screen.SCENE -> CrimeSceneScreen(sceneStep, sceneClue, sceneFindings, { sceneStep = it }, { sceneClue = true }, { sceneFindings = sceneFindings or (1 shl sceneStep); if (sceneStep == 0) phoneCodeFound = true }, { screen = Screen.EVIDENCE })
                     Screen.CHAPTER -> Chapter001Screen(chapterStage, chapterBranch, archiveEvidence, dockEvidence, witnessEvidence, finalDeduction, { chapterStage = it }, { chapterBranch = it }, { archiveEvidence = true }, { dockEvidence = true }, { witnessEvidence = true }, { finalDeduction = true }, { chapterStage = 0; screen = Screen.HOME })
                 }
             }
@@ -154,34 +156,69 @@ private fun Page(content: @Composable ColumnScope.() -> Unit) {
 }
 
 @Composable
-private fun PhoneLockScreen(openScene: () -> Unit) {
+private fun PhoneLockScreen(codeFound: Boolean, unlock: () -> Unit) {
+    var digits by remember { mutableStateOf("") }
+    var rejected by remember { mutableStateOf(false) }
     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF101C29), Color(0xFF05090F))))) {
-        Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal=25.dp, vertical=28.dp), horizontalAlignment=Alignment.CenterHorizontally) {
-            Spacer(Modifier.height(38.dp))
+        Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal=25.dp, vertical=24.dp), horizontalAlignment=Alignment.CenterHorizontally) {
+            Spacer(Modifier.height(18.dp))
             Label("DEVICE RECOVERY / MV-01", Gold)
-            Spacer(Modifier.height(22.dp))
-            Box(Modifier.size(86.dp).clip(RoundedCornerShape(26.dp)).background(Color(0xFF1B2B37)).border(1.dp, Color(0xFF536A76), RoundedCornerShape(26.dp)), Alignment.Center) {
-                Text("▣", color=Gold, fontSize=38.sp)
+            Spacer(Modifier.height(18.dp))
+            Box(Modifier.size(72.dp).clip(RoundedCornerShape(22.dp)).background(Color(0xFF1B2B37)).border(1.dp, Color(0xFF536A76), RoundedCornerShape(22.dp)), Alignment.Center) {
+                Text("▣", color=Gold, fontSize=32.sp)
             }
-            Spacer(Modifier.height(22.dp))
-            Text("MARA'S PHONE", color=Paper, fontSize=25.sp, letterSpacing=2.sp, fontWeight=FontWeight.Light)
+            Spacer(Modifier.height(14.dp))
+            Text("MARA'S PHONE", color=Paper, fontSize=23.sp, letterSpacing=2.sp, fontWeight=FontWeight.Light)
             Text("DEVICE ENCRYPTED  •  ACCESS DENIED", color=Color(0xFFE18A7D), fontSize=9.sp, letterSpacing=1.1.sp)
-            Spacer(Modifier.height(30.dp))
-            Text("The phone is locked. The recovery prompt references a four-digit service code written somewhere at the East Quay scene.", color=Color(0xFFC1C7C9), fontSize=14.sp, lineHeight=22.sp)
             Spacer(Modifier.height(20.dp))
-            Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Panel).border(1.dp, Color(0xFF34434E), RoundedCornerShape(14.dp)).padding(16.dp)) {
-                Column {
-                    Label("RECOVERY HINT", Teal)
-                    Spacer(Modifier.height(7.dp))
-                    Text("“The door remembers the time the call was made.”", color=Paper, fontSize=15.sp, lineHeight=22.sp)
+            Text(if(codeFound) "The door-frame transfer has been documented. Enter the four digits scratched beneath the latch." else "The phone is locked. A four-digit service code is referenced in the recovery prompt. Search the East Quay scene to find it.", color=Color(0xFFC1C7C9), fontSize=13.sp, lineHeight=20.sp)
+            Spacer(Modifier.height(14.dp))
+            Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Panel).border(1.dp, Color(0xFF34434E), RoundedCornerShape(14.dp)).padding(13.dp)) {
+                Column(horizontalAlignment=Alignment.CenterHorizontally) {
+                    Label("ENTER DEVICE KEY", Teal)
                     Spacer(Modifier.height(8.dp))
-                    Text("Find the marked transfer on the service-room door frame. Its four digits are the device key.", color=Muted, fontSize=11.sp, lineHeight=17.sp)
+                    Text(if(codeFound) "“The door remembers the time the call was made.”" else "RECOVERY HINT LOCKED", color=Paper, fontSize=13.sp)
+                    Spacer(Modifier.height(9.dp))
+                    Text(if(digits.isEmpty()) "—  —  —  —" else digits.map { "●" }.joinToString("  "), color=Gold, fontSize=22.sp, letterSpacing=2.sp)
+                    if(rejected) Text("ACCESS DENIED  /  TRY AGAIN", color=Color(0xFFE18A7D), fontSize=9.sp)
                 }
             }
-            Spacer(Modifier.weight(1f))
-            PrimaryAction("SEARCH EAST QUAY SCENE", "Inspect the door frame to recover Mara's device code", openScene)
             Spacer(Modifier.height(14.dp))
-            Text("NO NETWORK  /  ENCRYPTED LOCAL STORAGE", color=Muted, fontSize=8.sp, letterSpacing=.8.sp)
+            if(codeFound) {
+                (0..2).forEach { row ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+                        (1..3).forEach { col ->
+                            val number = row * 3 + col
+                            Box(Modifier.weight(1f).height(43.dp).clip(RoundedCornerShape(10.dp)).background(Raised).border(1.dp, Color(0xFF354653), RoundedCornerShape(10.dp)).clickable {
+                                if(digits.length < 4) {
+                                    val next = digits + number.toString()
+                                    digits = next
+                                    rejected = false
+                                    if(next.length == 4) {
+                                        if(next == "0213") unlock() else { rejected = true; digits = "" }
+                                    }
+                                }
+                            }, Alignment.Center) { Text(number.toString(), color=Paper, fontSize=17.sp) }
+                        }
+                    }
+                    Spacer(Modifier.height(7.dp))
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+                    Box(Modifier.weight(1f).height(43.dp).clip(RoundedCornerShape(10.dp)).background(Raised).clickable { digits = ""; rejected = false }, Alignment.Center) { Text("CLEAR", color=Muted, fontSize=10.sp) }
+                    Box(Modifier.weight(1f).height(43.dp).clip(RoundedCornerShape(10.dp)).background(Raised).clickable {
+                        if(digits.isNotEmpty()) digits = digits.dropLast(1)
+                    }, Alignment.Center) { Text("⌫", color=Paper, fontSize=18.sp) }
+                    Box(Modifier.weight(1f).height(43.dp).clip(RoundedCornerShape(10.dp)).background(Raised).clickable {
+                        if(digits.length == 3) { digits += "0"; if(digits == "0213") unlock() else { rejected = true; digits = "" } }
+                    }, Alignment.Center) { Text("0", color=Paper, fontSize=17.sp) }
+                }
+            } else {
+                Spacer(Modifier.height(6.dp))
+                PrimaryAction("SEARCH EAST QUAY SCENE", "Inspect the service-room door frame for the code", { digits = "" })
+                Text("The clue is on the door frame at investigation point 01.", color=Muted, fontSize=10.sp, lineHeight=15.sp)
+            }
+            Spacer(Modifier.weight(1f))
+            Text("LOCAL ENCRYPTION  /  NETWORK DISABLED", color=Muted, fontSize=8.sp, letterSpacing=.8.sp)
         }
     }
 }
