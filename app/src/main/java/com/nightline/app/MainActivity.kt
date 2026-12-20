@@ -53,7 +53,7 @@ private val Gold = Color(0xFFC6A36A)
 private val Muted = Color(0xFF8995A3)
 private val Paper = Color(0xFFE9E5DC)
 private val Teal = Color(0xFF78A9A5)
-private enum class Screen { HOME, APP, INTRO, CASE, PHONE, EVIDENCE, PEOPLE, SCENE, CHAPTER, RECAP, CHAPTER_TWO, CHAPTER_THREE, CHAPTER_FOUR, CHAPTER_FIVE, CHAPTER_SIX, CHAPTER_SEVEN, CHAPTER_EIGHT, CHAPTER_NINE, CHAPTER_TEN }
+private enum class Screen { HOME, APP, INTRO, CASE, PHONE, EVIDENCE, PEOPLE, SCENE, CHAPTER, RECAP, CHAPTER_TWO, CHAPTER_THREE, CHAPTER_FOUR, CHAPTER_FIVE, CHAPTER_SIX, CHAPTER_SEVEN, CHAPTER_EIGHT, CHAPTER_NINE, CHAPTER_TEN, CHAPTER_ELEVEN }
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -138,13 +138,18 @@ private fun NightlineApp() {
     var hospitalEvidence by remember { mutableIntStateOf(save.getInt("hospitalEvidence", 0)) }
     var nurseChoice by remember { mutableStateOf(save.getString("nurseChoice", "") ?: "") }
     var patientTwoChoice by remember { mutableStateOf(save.getString("patientTwoChoice", "") ?: "") }
+    var chapterElevenStage by remember { mutableIntStateOf(save.getInt("chapterElevenStage", 0)) }
+    var handoverEvidence by remember { mutableIntStateOf(save.getInt("handoverEvidence", 0)) }
+    var imaniHandoverChoice by remember { mutableStateOf(save.getString("imaniHandoverChoice", "") ?: "") }
+    var guardChoice by remember { mutableStateOf(save.getString("guardChoice", "") ?: "") }
+    var lowerLevelChoice by remember { mutableStateOf(save.getString("lowerLevelChoice", "") ?: "") }
     var chapterTwoStage by remember { mutableIntStateOf(save.getInt("chapterTwoStage", 0)) }
     var dispatchBoard by remember { mutableStateOf(save.getBoolean("dispatchBoard", false)) }
     var lockerLedger by remember { mutableStateOf(save.getBoolean("lockerLedger", false)) }
     var yardCctv by remember { mutableStateOf(save.getBoolean("yardCctv", false)) }
     var nikoBranch by remember { mutableStateOf(save.getString("nikoBranch", "") ?: "") }
     var chapterTwoEnding by remember { mutableStateOf(save.getBoolean("chapterTwoEnding", false)) }
-    LaunchedEffect(chapterTenStage, hospitalEvidence, nurseChoice, patientTwoChoice, chapterNineStage, stationEvidence, engineerChoice, singerChoice, chapterEightStage, clinicEvidence, imaniChoice, patientChoice, chapterSevenStage, riverEvidence, anikaChoice, omarChoice, chapterSixStage, homeEvidence, danielChoice, maraTraceChoice, chapterFiveStage, civicEvidence, naomiChoice, seleneChoice, chapterFourStage, courierChoice, priyaChoice, storageEvidence, chapterFourEnding, juneChoice, tomasChoice, chapterThreeStage, reportPage, terminalAudio, visitorLog, lenaBranch, chapterThreeEnding, chapterTwoStage, dispatchBoard, lockerLedger, yardCctv, nikoBranch, chapterTwoEnding, phoneUnlocked, phoneCodeFound, sideTicket, sidePatch, boardSeed, phoneTab, deletedRecovered, voiceMemoReviewed, photoFound, callFound, connected, suspect, interviewStep, nextLead, sceneStep, sceneClue, sceneFindings, chapterStage, chapterBranch, archiveEvidence, dockEvidence, witnessEvidence, finalDeduction, alternateDeduction, avaMessageChoice, lenaMessageChoice, eliasMessageChoice) {
+    LaunchedEffect(chapterElevenStage, handoverEvidence, imaniHandoverChoice, guardChoice, lowerLevelChoice, chapterTenStage, hospitalEvidence, nurseChoice, patientTwoChoice, chapterNineStage, stationEvidence, engineerChoice, singerChoice, chapterEightStage, clinicEvidence, imaniChoice, patientChoice, chapterSevenStage, riverEvidence, anikaChoice, omarChoice, chapterSixStage, homeEvidence, danielChoice, maraTraceChoice, chapterFiveStage, civicEvidence, naomiChoice, seleneChoice, chapterFourStage, courierChoice, priyaChoice, storageEvidence, chapterFourEnding, juneChoice, tomasChoice, chapterThreeStage, reportPage, terminalAudio, visitorLog, lenaBranch, chapterThreeEnding, chapterTwoStage, dispatchBoard, lockerLedger, yardCctv, nikoBranch, chapterTwoEnding, phoneUnlocked, phoneCodeFound, sideTicket, sidePatch, boardSeed, phoneTab, deletedRecovered, voiceMemoReviewed, photoFound, callFound, connected, suspect, interviewStep, nextLead, sceneStep, sceneClue, sceneFindings, chapterStage, chapterBranch, archiveEvidence, dockEvidence, witnessEvidence, finalDeduction, alternateDeduction, avaMessageChoice, lenaMessageChoice, eliasMessageChoice) {
         save.edit()
             .putBoolean("phoneUnlocked", phoneUnlocked)
             .putBoolean("phoneCodeFound", phoneCodeFound)
@@ -165,6 +170,7 @@ private fun NightlineApp() {
             .putBoolean("witnessEvidence", witnessEvidence).putBoolean("finalDeduction", finalDeduction).putBoolean("alternateDeduction", alternateDeduction)
             .putInt("chapterSevenStage", chapterSevenStage).putInt("riverEvidence", riverEvidence).putString("anikaChoice", anikaChoice).putString("omarChoice", omarChoice)
             .putInt("chapterTenStage", chapterTenStage).putInt("hospitalEvidence", hospitalEvidence).putString("nurseChoice", nurseChoice).putString("patientTwoChoice", patientTwoChoice)
+            .putInt("chapterElevenStage", chapterElevenStage).putInt("handoverEvidence", handoverEvidence).putString("imaniHandoverChoice", imaniHandoverChoice).putString("guardChoice", guardChoice).putString("lowerLevelChoice", lowerLevelChoice)
             .putInt("chapterNineStage", chapterNineStage).putInt("stationEvidence", stationEvidence).putString("engineerChoice", engineerChoice).putString("singerChoice", singerChoice)
             .putInt("chapterEightStage", chapterEightStage).putInt("clinicEvidence", clinicEvidence).putString("imaniChoice", imaniChoice).putString("patientChoice", patientChoice)
             .putInt("chapterSixStage", chapterSixStage).putInt("homeEvidence", homeEvidence).putString("danielChoice", danielChoice).putString("maraTraceChoice", maraTraceChoice)
@@ -203,7 +209,8 @@ private fun NightlineApp() {
                     Screen.CHAPTER_SEVEN -> ChapterSevenScreen(chapterSevenStage, riverEvidence, anikaChoice, omarChoice, danielChoice, maraTraceChoice, naomiChoice, seleneChoice, alternateDeduction, { chapterSevenStage = it }, { riverEvidence = riverEvidence or (1 shl it) }, { anikaChoice = it }, { omarChoice = it }, { screen = Screen.HOME }, { screen = Screen.CHAPTER_EIGHT })
                     Screen.CHAPTER_EIGHT -> ChapterEightScreen(chapterEightStage, clinicEvidence, imaniChoice, patientChoice, anikaChoice, omarChoice, { chapterEightStage = it }, { clinicEvidence = clinicEvidence or (1 shl it) }, { imaniChoice = it }, { patientChoice = it }, { screen = Screen.HOME }, { screen = Screen.CHAPTER_NINE })
                     Screen.CHAPTER_NINE -> ChapterNineScreen(chapterNineStage, stationEvidence, engineerChoice, singerChoice, patientChoice, imaniChoice, { chapterNineStage = it }, { stationEvidence = stationEvidence or (1 shl it) }, { engineerChoice = it }, { singerChoice = it }, { screen = Screen.HOME }, { screen = Screen.CHAPTER_TEN })
-                    Screen.CHAPTER_TEN -> ChapterTenScreen(chapterTenStage, hospitalEvidence, nurseChoice, patientTwoChoice, singerChoice, patientChoice, { chapterTenStage = it }, { hospitalEvidence = hospitalEvidence or (1 shl it) }, { nurseChoice = it }, { patientTwoChoice = it }, { screen = Screen.HOME })
+                    Screen.CHAPTER_TEN -> ChapterTenScreen(chapterTenStage, hospitalEvidence, nurseChoice, patientTwoChoice, singerChoice, patientChoice, { chapterTenStage = it }, { hospitalEvidence = hospitalEvidence or (1 shl it) }, { nurseChoice = it }, { patientTwoChoice = it }, { screen = Screen.HOME }, { screen = Screen.CHAPTER_ELEVEN })
+                    Screen.CHAPTER_ELEVEN -> ChapterElevenScreen(chapterElevenStage, handoverEvidence, imaniHandoverChoice, guardChoice, lowerLevelChoice, nurseChoice, patientTwoChoice, { chapterElevenStage = it }, { handoverEvidence = handoverEvidence or (1 shl it) }, { imaniHandoverChoice = it }, { guardChoice = it }, { lowerLevelChoice = it }, { screen = Screen.HOME })
                 }
             }
             if (screen != Screen.HOME && screen != Screen.APP && screen != Screen.INTRO) BottomBar(screen) { screen = it }
@@ -2475,7 +2482,7 @@ private fun ChapterNineScreen(
 @Composable
 private fun ChapterTenScreen(
  stage:Int, evidence:Int, nurse:String, patientTwo:String, singer:String, patient:String,
- setStage:(Int)->Unit, collect:(Int)->Unit, setNurse:(String)->Unit, setPatientTwo:(String)->Unit, home:()->Unit
+ setStage:(Int)->Unit, collect:(Int)->Unit, setNurse:(String)->Unit, setPatientTwo:(String)->Unit, home:()->Unit, nextChapter:()->Unit
 ) {
  Page {
   Label("NIGHTLINE ORIGINAL / CASE 010",Gold)
@@ -2557,7 +2564,131 @@ private fun ChapterTenScreen(
     EvidencePanel("ROOM 17 / CONSEQUENCE",when(patientTwo){"COMPARED"->"The patient numbers were consecutive";"RECORDER"->"A recording in Evelyn's voice warns about both patients waking";else->"A photograph carries tomorrow's timestamp"},"The hospital file is sealed, but one fact survives: Mara and the investigator were admitted as two separate patients.")
     EvidencePanel("NEXT LEAD / CHAPTER 011","THE HANDOVER","The director's signature appears on the removed chart. The signature is dated tomorrow—and the receiving clinician is listed as Dr. Imani Vale. Her clinic was closed six years ago. The handover destination is an address that does not exist on any city map.")
     Label("CHAPTER COMPLETE",Teal)
-    PrimaryAction("RETURN TO NIGHTLINE","Chapter 010 progress saved on this device",home)
+    PrimaryAction("CONTINUE TO CHAPTER 011","THE HANDOVER / Unmapped address",nextChapter)
+   }
+  }
+ }
+}
+
+
+@Composable
+private fun ChapterElevenScreen(
+ stage:Int, evidence:Int, imani:String, guard:String, lower:String,
+ nurse:String, patient:String, setStage:(Int)->Unit, collect:(Int)->Unit,
+ setImani:(String)->Unit, setGuard:(String)->Unit, setLower:(String)->Unit, home:()->Unit
+) {
+ Page {
+  Label("NIGHTLINE ORIGINAL / CASE 011",Gold)
+  Spacer(Modifier.height(7.dp))
+  Text("THE HANDOVER",color=Paper,fontSize=29.sp,letterSpacing=1.2.sp)
+  Text("CHAPTER 011 / THE UNMAPPED ADDRESS",color=Teal,fontSize=9.sp,letterSpacing=.8.sp)
+  Spacer(Modifier.height(12.dp))
+  Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(5.dp)) {
+   (0..6).forEach { n -> Box(Modifier.weight(1f).height(3.dp).background(if(stage>=n) Gold else Raised,CircleShape)) }
+  }
+  Spacer(Modifier.height(14.dp))
+  when(stage) {
+   0 -> {
+    Label("04:08 AM / NORTH SERVICE ROAD",Gold)
+    Text("The address is missing from every map. The road is not.",color=Paper,fontSize=23.sp,lineHeight=28.sp)
+    Text("The hospital handover sheet gives a destination beyond the old tram depot. Navigation refuses the address, but the investigator's phone recognises the route as a saved location. A row of shuttered workshops ends at a building with no number, no sign and a new security camera.",color=Muted,fontSize=13.sp,lineHeight=20.sp)
+    EvidencePanel(if(evidence and 1 != 0)"E-33 / RECOVERED" else "SCENE / ROAD MARKER","The painted delivery code",if(evidence and 1 != 0)"A faded loading code reads N-17. The same code appears on the back of the hospital handover sheet." else "A delivery code has been painted over on the curb. Fresh tyre marks stop exactly where the number should be.")
+    if(evidence and 1 == 0) PrimaryAction("SCRAPE THE CURB MARKING","Reveal the old delivery code",{collect(0)})
+    EvidencePanel(if(evidence and 2 != 0)"E-34 / RECOVERED" else "SCENE / SECURITY CAMERA","The camera's blind angle",if(evidence and 2 != 0)"The camera records the entrance but not the side door. Someone installed it to create the appearance of complete coverage." else "A new camera points at the front entrance. Its lens cannot see the narrow side passage.")
+    if(evidence and 2 == 0) PrimaryAction("MAP THE CAMERA'S FIELD","Find the unobserved entrance",{collect(1)})
+    EvidencePanel(if(evidence and 4 != 0)"E-35 / RECOVERED" else "SCENE / DRAIN CHANNEL","The torn transfer seal",if(evidence and 4 != 0)"The seal fragment carries Dr. Imani Vale's clinic stamp and a second signature written over hers." else "A strip of medical transfer tape is caught in the drain. The adhesive is still tacky.")
+    if(evidence and 4 == 0) PrimaryAction("LIFT THE TRANSFER SEAL","Preserve the stamp and overwritten signature",{collect(2)})
+    PrimaryAction("ENTER THROUGH THE SIDE PASSAGE","Someone left the light on inside",{setStage(1)})
+   }
+   1 -> {
+    Label("INTERIOR / RECEPTION WITHOUT A NAME",Gold)
+    Text("A waiting room arranged for people who were never meant to arrive.",color=Paper,fontSize=22.sp,lineHeight=27.sp)
+    EvidencePanel("ROOM DETAIL / WAITING AREA","Twelve chairs. Thirteen appointment cards.","Every card is blank except one. It carries the investigator's initials and a time that has not happened yet. The wall clock runs backwards whenever the corridor lights flicker.")
+    EvidencePanel("RECEPTION TERMINAL","A patient list with no patient names.","The terminal has been wiped, but its recent-access cache shows three files opened: TRANSFER, CONSENT and RETURN. The last file is still active.")
+    EvidencePanel("CARRY-FORWARD / ROOM 17","The two-patient admission",if(patient=="COMPARED")"The consecutive wristband numbers make the blank appointment card look less like a threat and more like a continuation of the same procedure." else if(patient=="RECORDER")"The warning about both patients waking is printed on a label beneath the reception desk." else "The photograph dated tomorrow matches the timestamp on the appointment card. Someone is maintaining the chronology.")
+    PrimaryAction("OPEN THE RECORDS ARCHIVE","A printer starts in the room behind reception",{setStage(2)})
+   }
+   2 -> {
+    Label("ARCHIVE / DOCUMENT RECOVERY",Gold)
+    Text("The printer has produced a handover form with your name already filled in.",color=Paper,fontSize=22.sp,lineHeight=27.sp)
+    EvidencePanel(if(evidence and 8 != 0)"E-36 / RECOVERED" else "ARCHIVE / FORM 1","The original handover sheet",if(evidence and 8 != 0)"The original names Imani as receiving clinician, but the patient field is not Mara. It reads: SUBJECT ZERO." else "The carbon copy beneath the printed form may preserve the original patient name.")
+    if(evidence and 8 == 0) PrimaryAction("LIFT THE CARBON COPY","Recover the erased patient field",{collect(3)})
+    EvidencePanel(if(evidence and 16 != 0)"E-37 / RECOVERED" else "ARCHIVE / AUDIO LOG","The recorded handover",if(evidence and 16 != 0)"The audio log captures a second person asking whether the investigator remembers the procedure. The reply is Imani's voice: “Not yet.”" else "A small recorder is still connected to the archive terminal. Its file index is dated six years ago.")
+    if(evidence and 16 == 0) PrimaryAction("EXPORT THE AUDIO LOG","Preserve the original file metadata",{collect(4)})
+    EvidencePanel("ARCHIVE / ACCESS HISTORY","A familiar operator account","The last user logged in as L. ORTIZ. The account was used from this building less than an hour ago.")
+    PrimaryAction("QUESTION THE RECEIVING CLINICIAN","Dr. Imani Vale is waiting downstairs",{setStage(3)})
+   }
+   3 -> {
+    Label("INTERVIEW / LOWER RECEPTION",Gold)
+    Text("DR. IMANI VALE",color=Paper,fontSize=27.sp,letterSpacing=1.3.sp)
+    PortraitCard("DR. IMANI VALE","39 / FORMER EMERGENCY REGISTRAR","IV",Color(0xFF637A79))
+    EvidencePanel("OPENING STATEMENT","“I signed a transfer. I did not choose the destination.”","Imani says the clinic was closed after a patient-transfer review. She claims the handover form was prepared by someone above her and that she was told the receiving site was temporary. She refuses to say who was waiting.")
+    if(evidence and 8 != 0) EvidencePanel("DOCUMENT CONTRADICTION","SUBJECT ZERO / RECEIVING CLINICIAN","The original carbon copy identifies the patient as Subject Zero, not Mara Voss. Imani says the name was added after the transfer.")
+    if(imani.isBlank()) {
+     ChoiceCard("A","Show her the carbon copy and offer to protect her medical licence.","Imani admits she saw the investigator at the clinic before Mara disappeared. She says the investigator asked her to keep a second file hidden.") { setImani("PROTECTED") }
+     Spacer(Modifier.height(8.dp))
+     ChoiceCard("B","Confront her with the overwritten transfer seal.","Imani admits she signed the transfer, but says Lena Ortiz brought the patient and ordered the destination concealed.") { setImani("CONFRONTED") }
+     Spacer(Modifier.height(8.dp))
+     ChoiceCard("C","Play the recovered audio and ask why she said “not yet”.","Imani recognises the recording and says the voice asking the question belongs to the investigator.") { setImani("AUDIO") }
+    } else {
+     EvidencePanel("IMANI'S ACCOUNT / "+imani,"The missing consent",when(imani) {
+      "PROTECTED" -> "Imani says you arrived at the clinic six years ago and asked her to hide a second file. She kept it because the file contained your signed consent."
+      "CONFRONTED" -> "Imani says Lena Ortiz controlled the transfer. She signed the form after being told the patient would be moved to a secure observation site."
+      else -> "Imani confirms the question on the recording was yours. You asked whether the procedure had worked. She answered: “Not yet.”"
+     })
+     PrimaryAction("CHECK THE PERIMETER OFFICE","A night guard has been listening",{setStage(4)})
+    }
+   }
+   4 -> {
+    Label("INTERVIEW / PERIMETER OFFICE",Gold)
+    Text("MALIK DANE",color=Paper,fontSize=27.sp,letterSpacing=1.3.sp)
+    PortraitCard("MALIK DANE","46 / NIGHT SECURITY CONTRACTOR","MD",Color(0xFF6A625B))
+    EvidencePanel("OPENING STATEMENT","“I watch the door. I don't ask what comes through it.”","Malik says he was hired to keep the building empty. He has a visitor ledger, but the last page has been torn out. He recognises Lena Ortiz and says she never used the front entrance.")
+    if(guard.isBlank()) {
+     ChoiceCard("A","Offer to keep Malik's name out of the report.","He reveals a maintenance lift used by authorised visitors and gives you the access sequence.") { setGuard("PROTECTED") }
+     Spacer(Modifier.height(8.dp))
+     ChoiceCard("B","Tell him the missing ledger page makes him an accomplice.","He admits deleting the visitor entry for a woman who arrived carrying a hospital chart.") { setGuard("CONFRONTED") }
+    } else {
+     EvidencePanel("MALIK'S ACCOUNT / "+guard,"The route below the building",if(guard=="PROTECTED")"Malik gives you the lift access sequence and says the lift stops at a level not shown on the panel." else "Malik admits deleting a visitor entry. He says the visitor used Lena's credentials and carried a patient chart.")
+     PrimaryAction("TAKE THE MAINTENANCE LIFT","The indicator shows a floor below the basement",{setStage(5)})
+    }
+   }
+   5 -> {
+    Label("SUBLEVEL / CONSENT ROOM",Gold)
+    Text("The room is prepared for a patient who has already left.",color=Paper,fontSize=22.sp,lineHeight=27.sp)
+    EvidencePanel(if(evidence and 32 != 0)"E-38 / RECOVERED" else "SUBLEVEL / GLASS CABINET","The sealed consent file",if(evidence and 32 != 0)"The file contains a signed consent form bearing your handwriting. The signature predates Mara's disappearance by six years." else "A sealed file is stored behind wired glass. The label reads SUBJECT ZERO / CONSENT.")
+    if(evidence and 32 == 0) PrimaryAction("RECOVER THE CONSENT FILE","Photograph the signature and date",{collect(5)})
+    EvidencePanel(if(evidence and 64 != 0)"E-39 / RECOVERED" else "SUBLEVEL / OBSERVATION WINDOW","The empty observation chair",if(evidence and 64 != 0)"The chair is fitted with a biometric sensor. Its last reading matches the pulse trace from Room 17." else "A chair faces a one-way window. A biometric sensor is still warm.")
+    if(evidence and 64 == 0) PrimaryAction("EXPORT THE SENSOR HISTORY","Compare the last reading with Room 17",{collect(6)})
+    EvidencePanel("CARRY-FORWARD / WITNESS CONSEQUENCE","Evelyn Shaw's statement",if(nurse=="PROTECTED")"Evelyn's protected statement confirms the second patient was unconscious when admitted." else "Evelyn's admission confirms the charts were separated under the director's instruction.")
+    if(lower.isBlank()) {
+     ChoiceCard("A","Preserve the room exactly as found.","The sensor history and consent form remain admissible, but the terminal locks before you can copy its directory.")
+     { setLower("PRESERVED") }
+     Spacer(Modifier.height(8.dp))
+     ChoiceCard("B","Pull the terminal drive before the security system resets.","You recover a hidden directory, but the biometric record is corrupted.")
+     { setLower("DRIVE") }
+    } else {
+     EvidencePanel("SUBLEVEL DECISION / "+lower,"What survived",if(lower=="PRESERVED")"The physical consent file and biometric history are intact. The hidden directory remains inaccessible." else "The hidden directory reveals a file called RETURN_TO_ORIGIN, but the biometric history is damaged.")
+     PrimaryAction("RECONSTRUCT THE HANDOVER","Compare the address, consent and witness accounts",{setStage(6)})
+    }
+   }
+   else -> {
+    Label("CASE RECONSTRUCTION / SUBJECT ZERO",Gold)
+    Text("You were not transferred to this place. You were brought back.",color=Paper,fontSize=24.sp,lineHeight=29.sp)
+    EvidencePanel(if(evidence and 1 != 0)"VERIFIED" else "UNVERIFIED","Unmapped delivery address",if(evidence and 1 != 0)"The curb code links the building to the hospital transfer route." else "The address is absent from the city map; the delivery code remains unverified.")
+    EvidencePanel(if(evidence and 8 != 0)"VERIFIED" else "UNVERIFIED","Original handover",if(evidence and 8 != 0)"The carbon copy identifies the receiving file as Subject Zero." else "The patient name on the original form is still unknown.")
+    EvidencePanel(if(evidence and 32 != 0)"VERIFIED" else "UNVERIFIED","Consent file",if(evidence and 32 != 0)"Your handwriting appears on a consent form dated six years ago." else "The sealed file has not been recovered.")
+    EvidencePanel("IMANI VALE / CONSEQUENCE",if(imani=="PROTECTED")"Clinician protected" else "Clinician challenged",when(imani) {
+     "PROTECTED" -> "Imani says you asked her to hide a second file and that it contained your own signed consent."
+     "CONFRONTED" -> "Imani names Lena Ortiz as the person who controlled the transfer."
+     "AUDIO" -> "Imani confirms you asked whether the procedure had worked. She said: not yet."
+     else -> "Imani's account remains incomplete."
+    })
+    EvidencePanel("MALIK DANE / CONSEQUENCE",if(guard=="PROTECTED")"Security witness protected" else "Visitor deletion admitted",if(guard=="PROTECTED")"Malik disclosed the hidden maintenance lift." else "Malik admits deleting a visitor entry made under Lena Ortiz's credentials.")
+    EvidencePanel("LOWER LEVEL / CONSEQUENCE",if(lower=="PRESERVED")"Physical evidence preserved" else "Hidden directory recovered",if(lower=="PRESERVED")"The consent file and biometric history remain intact." else "RETURN_TO_ORIGIN was recovered, but the sensor history was corrupted.")
+    EvidencePanel("NEXT LEAD / CHAPTER 012","THE RETURN PROTOCOL","The hidden directory contains a single instruction: “If Subject Zero remembers, return them to the first address.” Beneath it is a photograph of the investigator standing outside the East Quay building—taken tomorrow.")
+    Label("CHAPTER COMPLETE",Teal)
+    PrimaryAction("RETURN TO NIGHTLINE","Chapter 011 progress saved on this device",home)
    }
   }
  }
