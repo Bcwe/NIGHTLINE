@@ -979,7 +979,7 @@ private fun StoryIntroductionScreen(begin: () -> Unit, back: () -> Unit) {
                 EvidencePanel("INCOMING MESSAGE / PRIVATE LINE","Unknown sender","“You were never supposed to find me.”")
                 EvidencePanel("ATTACHMENT / IMAGE_0213.JPG","A room you do not recognise","A stopped clock. A reflection in the glass. A second figure standing behind the camera.")
             }
-            page == 5 -> {
+            5 -> {
                 Label("INCOMING CALL  /  UNKNOWN NUMBER",Color(0xFFE18A7D))
                 Box(Modifier.fillMaxWidth().background(Color(0xFF151B22),RoundedCornerShape(16.dp)).padding(18.dp),contentAlignment=Alignment.Center){
                     Column(horizontalAlignment=Alignment.CenterHorizontally){
@@ -1047,6 +1047,7 @@ private fun StoryIntroductionScreen(begin: () -> Unit, back: () -> Unit) {
                 EvidencePanel("YOUR INVESTIGATION RULE", "Evidence before accusation", "Messages can be deleted. Witnesses can lie. Records can be altered. Keep every clue, compare every timestamp, and decide who deserves your trust.")
                 Label("CASE 001: THE GIRL WHO CALLED AT 2:13", Teal)
             }
+        }
         Spacer(Modifier.height(16.dp))
         if(page<total-1) PrimaryAction("CONTINUE","Continue the prologue") { page++ }
         else PrimaryAction("UNLOCK INVESTIGATOR PHONE","Enter NIGHTLINE and begin exploring the case",begin)
