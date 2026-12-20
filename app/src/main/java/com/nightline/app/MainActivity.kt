@@ -110,7 +110,7 @@ private fun NightlineApp() {
         Column(Modifier.fillMaxSize()) {
             Box(Modifier.weight(1f)) {
                 when (screen) {
-                    Screen.HOME -> if (phoneUnlocked) HomeScreen({ screen = Screen.INTRO }, { screen = Screen.PHONE }, { screen = Screen.EVIDENCE }) { selectedApp = it; screen = Screen.APP } else PhoneLockScreen(phoneCodeFound) { phoneUnlocked = true; screen = Screen.HOME }
+                    Screen.HOME -> if (phoneUnlocked) HomeScreen({ screen = Screen.INTRO }, { screen = Screen.PHONE }, { screen = Screen.EVIDENCE }) { selectedApp = it; screen = Screen.APP } else PhoneLockScreen(phoneCodeFound, { screen = Screen.SCENE }) { phoneUnlocked = true; screen = Screen.HOME }
                     Screen.INTRO -> StoryIntroductionScreen({ screen = Screen.HOME }, { screen = Screen.SCENE })
                     Screen.APP -> PhoneAppScreen(selectedApp, sceneFindings, { screen = Screen.HOME }, { screen = Screen.PHONE }, { screen = Screen.EVIDENCE }, { screen = Screen.CHAPTER }, { screen = Screen.SCENE }, avaMessageChoice, { avaMessageChoice = it }, { selectedApp = it }, lenaMessageChoice, { lenaMessageChoice = it }, eliasMessageChoice, { eliasMessageChoice = it })
                     Screen.CASE -> CaseScreen(count, nextLead, { screen = Screen.PHONE }, { screen = Screen.EVIDENCE }, { screen = Screen.PEOPLE })
@@ -156,7 +156,7 @@ private fun Page(content: @Composable ColumnScope.() -> Unit) {
 }
 
 @Composable
-private fun PhoneLockScreen(codeFound: Boolean, unlock: () -> Unit) {
+private fun PhoneLockScreen(codeFound: Boolean, openScene: () -> Unit, unlock: () -> Unit) {
     var digits by remember { mutableStateOf("") }
     var rejected by remember { mutableStateOf(false) }
     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF101C29), Color(0xFF05090F))))) {
@@ -214,7 +214,7 @@ private fun PhoneLockScreen(codeFound: Boolean, unlock: () -> Unit) {
                 }
             } else {
                 Spacer(Modifier.height(6.dp))
-                PrimaryAction("SEARCH EAST QUAY SCENE", "Inspect the service-room door frame for the code", { digits = "" })
+                PrimaryAction("SEARCH EAST QUAY SCENE", "Inspect the service-room door frame for the code", openScene)
                 Text("The clue is on the door frame at investigation point 01.", color=Muted, fontSize=10.sp, lineHeight=15.sp)
             }
             Spacer(Modifier.weight(1f))
