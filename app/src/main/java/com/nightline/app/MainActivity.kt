@@ -1920,7 +1920,7 @@ private fun Chapter001Screen(stage:Int, branch:String, archive:Boolean, dock:Boo
 
 @Composable
 private fun ChapterFourScreen(stage:Int, evidence:Int, courier:String, priya:String, alternate:Boolean, june:String, tomas:String,
- setStage:(Int)->Unit, collect:(Int)->Unit, setCourier:(String)->Unit, setPriya:(String)->Unit, close:()->Unit, home:()->Unit) {
+ setStage:(Int)->Unit, collect:(Int)->Unit, setCourier:(String)->Unit, setPriya:(String)->Unit, close:()->Unit, home:()->Unit, nextChapter:()->Unit) {
  Page {
   Label("NIGHTLINE ORIGINAL / CASE 004",Gold); Spacer(Modifier.height(7.dp))
   Text("THE WATCHLIST",color=Paper,fontSize=29.sp,letterSpacing=1.3.sp)
