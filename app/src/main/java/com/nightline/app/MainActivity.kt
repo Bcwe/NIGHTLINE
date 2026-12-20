@@ -343,24 +343,46 @@ private fun PhoneAppScreen(app: String, back: () -> Unit, phone: () -> Unit, evi
                 }
             }
             "Messages" -> {
-                EvidencePanel("MESSAGES / 14 THREADS", "Last conversation: Unknown", "A message arrived at 11:42 PM, three nights after Mara disappeared.")
-                Spacer(Modifier.height(10.dp))
-                PrimaryAction("OPEN MESSAGE THREAD", "Read the conversation and inspect its timestamps", phone)
-                Spacer(Modifier.height(10.dp))
-                ChoiceCard("01", "Ava Reed  •  8 messages", "“You said you were alone. I know that isn't true.”") { openThread("Ava Reed") }
-                Spacer(Modifier.height(8.dp))
-                ChoiceCard("02", "Unknown number  •  1 message", "“You were never supposed to find me.”", phone)
-                Spacer(Modifier.height(8.dp))
-                ChoiceCard("03", "Elias Ward  •  3 messages", "A deleted attachment is referenced in the thread.", { openThread("Elias Ward") })
-                Spacer(Modifier.height(8.dp))
-                ChoiceCard("04", "Detective Lena Ortiz  •  secure line", "A transfer order bears her forged signature.", { openThread("Lena Ortiz") })
+                Label("INBOX  /  14 CONVERSATIONS", Gold)
+                Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(13.dp)).background(Color(0xFF1A2731)).border(1.dp, Color(0xFF33434E), RoundedCornerShape(13.dp)).padding(12.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("⌕", color = Muted, fontSize = 19.sp)
+                        Spacer(Modifier.width(9.dp))
+                        Text("Search messages and attachments", color = Muted, fontSize = 11.sp)
+                    }
+                }
+                Spacer(Modifier.height(13.dp))
+                DeviceRecordRow("?", "UNKNOWN NUMBER", "You were never supposed to find me.", "11:42", true, Gold) { phone() }
+                DeviceRecordRow("AR", "AVA REED", "Please. Don't make me say it here.", "11:36", true, Teal) { openThread("Ava Reed") }
+                DeviceRecordRow("EW", "ELIAS WARD", "A deleted attachment is referenced.", "00:54", false, Color(0xFF8C9BA6)) { openThread("Elias Ward") }
+                DeviceRecordRow("LO", "DET. LENA ORTIZ", "The signature is mine. The handwriting isn't.", "01:08", false, Color(0xFF9A8C7D)) { openThread("Lena Ortiz") }
+                Spacer(Modifier.height(12.dp))
+                Label("END-TO-END ENCRYPTION  /  DEVICE ONLY", Muted)
             }
             "Phone" -> {
-                EvidencePanel("RECENT CALLS / FORENSIC LOG", "02:13 AM — incoming / blocked", "A 19-second call was routed through a local exchange. The number was masked, but the route was not.")
-                Spacer(Modifier.height(10.dp))
-                PrimaryAction("INSPECT CALL HISTORY", "Compare the call with the recovered device log", phone)
-                Spacer(Modifier.height(10.dp))
-                EvidencePanel("VOICEMAIL / CORRUPTED", "No caller ID", "A faint mechanical pulse repeats behind the static. It resembles the East Quay sublevel ventilation.")
+                Label("RECENTS  /  ALL CALLS", Gold)
+                DeviceRecordRow("↙", "UNKNOWN / BLOCKED", "Incoming • local exchange • 19 sec", "02:13", true, Color(0xFFE18A7D)) { phone() }
+                DeviceRecordRow("↗", "AVA REED", "Outgoing • unanswered", "23:52", false, Teal) { openThread("Ava Reed") }
+                DeviceRecordRow("↙", "PRIVATE NUMBER", "Incoming • duration unavailable", "01:06", false, Gold) { openThread("Lena Ortiz") }
+                Spacer(Modifier.height(12.dp))
+                Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color(0xFF14242A)).border(1.dp, Color(0xFF35504F), RoundedCornerShape(14.dp)).padding(14.dp)) {
+                    Column {
+                        Label("VOICEMAIL  /  CORRUPTED FILE", Teal)
+                        Text("Unknown caller", color=Paper, fontSize=17.sp, fontWeight=FontWeight.SemiBold)
+                        Spacer(Modifier.height(8.dp))
+                        Row(verticalAlignment=Alignment.CenterVertically) {
+                            Text("▶", color=Gold, fontSize=17.sp)
+                            Spacer(Modifier.width(10.dp))
+                            Box(Modifier.weight(1f).height(24.dp), contentAlignment=Alignment.Center) {
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.spacedBy(3.dp), verticalAlignment=Alignment.CenterVertically) {
+                                    repeat(28) { i -> Box(Modifier.weight(1f).height((5+(i*13%17)).dp).clip(CircleShape).background(if(i%4==0) Gold else Teal.copy(alpha=.65f))) }
+                                }
+                            }
+                            Text("00:19", color=Muted, fontSize=9.sp)
+                        }
+                        Text("A mechanical pulse repeats beneath the static. It resembles the East Quay sublevel ventilation.", color=Muted, fontSize=11.sp, lineHeight=16.sp)
+                    }
+                }
             }
             "Gallery" -> {
                 EvidencePanel("RECENTLY DELETED / 1 ITEM", "IMG_2048 — unknown room", "The image shows a concrete wall, a numbered service door and a reflection that does not match the room.")
@@ -809,6 +831,30 @@ private fun LeadRow(number: String, title: String, detail: String, onClick: () -
 }
 
 @Composable
+private fun DeviceRecordRow(glyph: String, title: String, detail: String, trailing: String, unread: Boolean, accent: Color, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { onClick() }
+        .background(Color(0xFF141F28)).border(1.dp, Color(0xFF293944), RoundedCornerShape(12.dp))
+        .padding(horizontal=11.dp, vertical=12.dp), verticalAlignment=Alignment.CenterVertically) {
+        Box(Modifier.size(37.dp).clip(RoundedCornerShape(11.dp)).background(accent.copy(alpha=.16f))
+            .border(1.dp, accent.copy(alpha=.28f), RoundedCornerShape(11.dp)), Alignment.Center) {
+            Text(glyph, color=accent, fontSize=15.sp, fontWeight=FontWeight.SemiBold)
+        }
+        Spacer(Modifier.width(10.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, color=Paper, fontSize=10.sp, letterSpacing=.5.sp, fontWeight=FontWeight.Bold)
+            Spacer(Modifier.height(3.dp))
+            Text(detail, color=Muted, fontSize=10.sp, lineHeight=14.sp, maxLines=2)
+        }
+        Spacer(Modifier.width(8.dp))
+        Column(horizontalAlignment=Alignment.End) {
+            Text(trailing, color=if(unread) Gold else Muted, fontSize=8.sp, fontWeight=FontWeight.Bold)
+            if(unread) { Spacer(Modifier.height(5.dp)); Box(Modifier.size(6.dp).background(Teal, CircleShape)) }
+        }
+    }
+    Spacer(Modifier.height(7.dp))
+}
+
+@Composable
 private fun MessageBubble(message: String, time: String, outgoing: Boolean) {
     Row(Modifier.fillMaxWidth().padding(bottom=9.dp), horizontalArrangement=if(outgoing) Arrangement.End else Arrangement.Start, verticalAlignment=Alignment.Bottom) {
         if(!outgoing) {
@@ -865,11 +911,16 @@ private fun Label(value: String, color: Color) {
 @Composable
 private fun CrimeSceneScreen(step: Int, clueFound: Boolean, setStep: (Int) -> Unit, preserve: () -> Unit, evidence: () -> Unit) {
     Page {
-        Label("FIELD INVESTIGATION / EAST QUAY", Gold)
-        Spacer(Modifier.height(8.dp))
-        Text("The service room", color = Paper, fontSize = 29.sp)
-        Label("SCENE 04 • 01:47 AM • RAIN / POWER FLUCTUATING", Muted)
-        Spacer(Modifier.height(16.dp))
+        Label("FIELD INVESTIGATION / EAST QUAY SUBLEVEL", Gold)
+        Spacer(Modifier.height(5.dp))
+        Text("The service room", color = Paper, fontSize = 29.sp, fontWeight=FontWeight.Light, letterSpacing=.3.sp)
+        Label("SCENE 04  /  BODY-CAM  /  01:47 AM", Muted)
+        Spacer(Modifier.height(10.dp))
+        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(9.dp)).background(Color(0xFF141F28)).padding(10.dp), horizontalArrangement=Arrangement.SpaceBetween, verticalAlignment=Alignment.CenterVertically) {
+            Column { Label("ENVIRONMENT", Teal); Text("RAIN OUTSIDE  •  POWER UNSTABLE", color=Paper, fontSize=8.sp, letterSpacing=.5.sp) }
+            Column(horizontalAlignment=Alignment.End) { Label("REC", Color(0xFFE07C70)); Text("00:19:42", color=Gold, fontSize=10.sp, letterSpacing=1.sp) }
+        }
+        Spacer(Modifier.height(10.dp))
         Box(Modifier.fillMaxWidth().height(180.dp).background(Ink, RoundedCornerShape(14.dp))) {
             Canvas(Modifier.fillMaxSize()) {
                 val w = size.width
@@ -912,9 +963,23 @@ private fun CrimeSceneScreen(step: Int, clueFound: Boolean, setStep: (Int) -> Un
             "Fresh paint covers older lettering. The air smells faintly of ozone. Your recorder picks up a soft mechanical pulse.",
             "The room is empty. Someone cleaned around one rectangle of floor and missed the dust line beneath the door."
         )
+        Label("INVESTIGATION PATH  /  SELECT A POINT OF INTEREST", Gold)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+            listOf("01 DOOR","02 CHAIR","03 WALL","04 FLOOR").forEachIndexed { index, name ->
+                Box(Modifier.weight(1f).clip(RoundedCornerShape(8.dp))
+                    .background(if(step==index) Color(0xFF3B3428) else Color(0xFF17232D))
+                    .border(1.dp, if(step==index) Gold.copy(alpha=.8f) else Color(0xFF33424B), RoundedCornerShape(8.dp))
+                    .clickable { setStep(index) }.padding(vertical=10.dp), Alignment.Center) {
+                    Text(name, color=if(step==index) Gold else Muted, fontSize=8.sp, fontWeight=FontWeight.Bold)
+                }
+            }
+        }
+        Spacer(Modifier.height(11.dp))
         EvidencePanel("BODY-CAM / FRAME " + (step + 1), listOf("The open stairwell","The chair","The painted wall","The clean patch")[step.coerceIn(0,3)], descriptions[step.coerceIn(0,3)])
-        Spacer(Modifier.height(14.dp))
-        if (step < 3) PrimaryAction("CONTINUE SEARCH", "Advance the scene reconstruction") { setStep(step + 1) }
+        Spacer(Modifier.height(10.dp))
+        Text("FIELD NOTE  /  TAP THE LOCATION MARKERS TO REVISIT DETAILS", color=Muted, fontSize=8.sp, letterSpacing=.6.sp)
+        Spacer(Modifier.height(5.dp))
+        if (step < 3) PrimaryAction("INSPECT NEXT AREA", "Move deeper into the service room", { setStep(step + 1) })
         else if (!clueFound) PrimaryAction("COLLECT FLOOR RESIDUE", "Bag the trace and log its position", preserve)
         else EvidencePanel("E-005 / PRESERVED", "Industrial floor residue", "A solvent trace suggests the room was cleaned in a hurry.")
         Spacer(Modifier.height(12.dp))
