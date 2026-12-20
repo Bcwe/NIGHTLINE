@@ -101,7 +101,13 @@ private fun NightlineApp() {
     var witnessEvidence by remember { mutableStateOf(save.getBoolean("witnessEvidence", false)) }
     var finalDeduction by remember { mutableStateOf(save.getBoolean("finalDeduction", false)) }
     var alternateDeduction by remember { mutableStateOf(save.getBoolean("alternateDeduction", false)) }
-    LaunchedEffect(phoneUnlocked, phoneCodeFound, sideTicket, sidePatch, boardSeed, phoneTab, deletedRecovered, voiceMemoReviewed, photoFound, callFound, connected, suspect, interviewStep, nextLead, sceneStep, sceneClue, sceneFindings, chapterStage, chapterBranch, archiveEvidence, dockEvidence, witnessEvidence, finalDeduction, alternateDeduction, avaMessageChoice, lenaMessageChoice, eliasMessageChoice) {
+    var chapterTwoStage by remember { mutableIntStateOf(save.getInt("chapterTwoStage", 0)) }
+    var dispatchBoard by remember { mutableStateOf(save.getBoolean("dispatchBoard", false)) }
+    var lockerLedger by remember { mutableStateOf(save.getBoolean("lockerLedger", false)) }
+    var yardCctv by remember { mutableStateOf(save.getBoolean("yardCctv", false)) }
+    var nikoBranch by remember { mutableStateOf(save.getString("nikoBranch", "") ?: "") }
+    var chapterTwoEnding by remember { mutableStateOf(save.getBoolean("chapterTwoEnding", false)) }
+    LaunchedEffect(chapterTwoStage, dispatchBoard, lockerLedger, yardCctv, nikoBranch, chapterTwoEnding, phoneUnlocked, phoneCodeFound, sideTicket, sidePatch, boardSeed, phoneTab, deletedRecovered, voiceMemoReviewed, photoFound, callFound, connected, suspect, interviewStep, nextLead, sceneStep, sceneClue, sceneFindings, chapterStage, chapterBranch, archiveEvidence, dockEvidence, witnessEvidence, finalDeduction, alternateDeduction, avaMessageChoice, lenaMessageChoice, eliasMessageChoice) {
         save.edit()
             .putBoolean("phoneUnlocked", phoneUnlocked)
             .putBoolean("phoneCodeFound", phoneCodeFound)
@@ -120,6 +126,7 @@ private fun NightlineApp() {
             .putInt("chapterStage", chapterStage).putString("chapterBranch", chapterBranch)
             .putBoolean("archiveEvidence", archiveEvidence).putBoolean("dockEvidence", dockEvidence)
             .putBoolean("witnessEvidence", witnessEvidence).putBoolean("finalDeduction", finalDeduction).putBoolean("alternateDeduction", alternateDeduction)
+            .putInt("chapterTwoStage", chapterTwoStage).putBoolean("dispatchBoard", dispatchBoard).putBoolean("lockerLedger", lockerLedger).putBoolean("yardCctv", yardCctv).putString("nikoBranch", nikoBranch).putBoolean("chapterTwoEnding", chapterTwoEnding)
             .putInt("avaMessageChoice", avaMessageChoice)
             .putInt("lenaMessageChoice", lenaMessageChoice)
             .putInt("eliasMessageChoice", eliasMessageChoice)
@@ -143,7 +150,7 @@ private fun NightlineApp() {
                     Screen.SCENE -> CrimeSceneScreen(sceneStep, sceneClue, sceneFindings, sideTicket, sidePatch, { sceneStep = it }, { sceneClue = true }, { sceneFindings = sceneFindings or (1 shl sceneStep); if (sceneStep == 0) phoneCodeFound = true }, { sideTicket = true }, { sidePatch = true }, { screen = Screen.EVIDENCE })
                     Screen.CHAPTER -> Chapter001Screen(chapterStage, chapterBranch, archiveEvidence, dockEvidence, witnessEvidence, finalDeduction, sideTicket, sidePatch, alternateDeduction, { chapterStage = it }, { chapterBranch = it }, { archiveEvidence = true }, { dockEvidence = true }, { witnessEvidence = true }, { finalDeduction = true }, { alternateDeduction = true; finalDeduction = true }, { chapterStage = 0; screen = Screen.RECAP })
                     Screen.RECAP -> ChapterOneRecapScreen(chapterBranch, archiveEvidence, dockEvidence, witnessEvidence, sideTicket, sidePatch, alternateDeduction, photoFound, callFound, deletedRecovered, voiceMemoReviewed) { screen = Screen.CHAPTER_TWO }
-                    Screen.CHAPTER_TWO -> ChapterTwoOpeningScreen(alternateDeduction, sideTicket, sidePatch, chapterBranch) { screen = Screen.HOME }
+                    Screen.CHAPTER_TWO -> ChapterTwoScreen(chapterTwoStage, dispatchBoard, lockerLedger, yardCctv, nikoBranch, chapterTwoEnding, alternateDeduction, sideTicket, sidePatch, chapterBranch, { chapterTwoStage = it }, { dispatchBoard = true }, { lockerLedger = true }, { yardCctv = true }, { nikoBranch = it }, { chapterTwoEnding = true; chapterTwoStage = 3 }, { screen = Screen.HOME })
                 }
             }
             if (screen != Screen.HOME && screen != Screen.APP && screen != Screen.INTRO) BottomBar(screen) { screen = it }
@@ -1644,20 +1651,77 @@ private fun ChapterOneRecapScreen(branch:String, archive:Boolean, dock:Boolean, 
 }
 
 @Composable
-private fun ChapterTwoOpeningScreen(alternate:Boolean, ticket:Boolean, solvent:Boolean, branch:String, back:()->Unit) {
+private fun ChapterTwoScreen(stage:Int, board:Boolean, ledger:Boolean, cctv:Boolean, branch:String, ending:Boolean, alternate:Boolean, ticket:Boolean, solvent:Boolean, previousBranch:String,
+ setStage:(Int)->Unit, getBoard:()->Unit, getLedger:()->Unit, getCctv:()->Unit, setBranch:(String)->Unit, closeCase:()->Unit, home:()->Unit) {
  Page {
-  Label("NIGHTLINE ORIGINAL / CASE 002", Gold); Spacer(Modifier.height(8.dp))
-  Text("THE BLACKWATER LIST", color=Paper, fontSize=29.sp, lineHeight=34.sp)
-  Text("CHAPTER 002 / NORTHLINE FREIGHT TERMINAL", color=Teal, fontSize=9.sp, letterSpacing=1.2.sp); Spacer(Modifier.height(15.dp))
-  EvidencePanel("NEW LOCATION / 04:41 AM", "Northline dispatch office", "Rain sweeps across the elevated freight yard. A contractor manifest lists the R-09 cleaning crew—but the authorisation field has been torn from the paper copy.")
-  EvidencePanel("PERSON OF INTEREST", "Niko Vale / Night dispatch supervisor", "A precise, controlled operator who insists the shuttle never carried passengers. His name appears beside the sealed R-09 supply order.")
-  EvidencePanel("CARRY-FORWARD / CASE 001", "What the investigator brings", if(alternate) "The hidden route deduction is confirmed. You can challenge Niko with the altered manifest and contractor supply trail." else if(ticket && solvent) "Both optional clues were recovered, but the hidden route was not formally proven. Niko can be pressed on the passenger and solvent separately." else if(ticket) "The unlogged passenger is established. The missing contractor supply record may be the key to making Niko talk." else if(solvent) "The R-09 solvent is linked to contractor stock. The missing passenger record remains the gap." else "The contractor connection is incomplete. The dispatch board may reveal the route that links Northline to East Quay.")
-  EvidencePanel("PREVIOUS INTERVIEW / "+if(branch.isBlank()) "NO COMMITTED BRANCH" else branch, "The witness account remains on file", if(branch=="AVA") "Ava account of a third person at the side entrance is retained in the case notes." else if(branch=="ELIAS") "Elias admission about the override key is retained in the case notes." else "No witness has yet committed to naming the person who authorised the movement.")
-  Spacer(Modifier.height(14.dp)); Label("NEXT: FIND THE NAME BEHIND THE SIGNATURE", Gold)
-  Text("The dispatch office is still powered. Someone has left the terminal logged in—and the last outgoing message is addressed to the investigator.", color=Paper, fontSize=14.sp, lineHeight=22.sp)
-  Spacer(Modifier.height(15.dp)); PrimaryAction("RETURN TO NIGHTLINE", "Chapter 002 dossier saved • continue from the case hub", back)
+  Label("NIGHTLINE ORIGINAL / CASE 002", Gold); Spacer(Modifier.height(7.dp))
+  Text("THE BLACKWATER LIST", color=Paper, fontSize=27.sp)
+  Text("CHAPTER 002  /  NORTHLINE FREIGHT TERMINAL", color=Teal, fontSize=9.sp, letterSpacing=1.15.sp)
+  Spacer(Modifier.height(12.dp))
+  Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.spacedBy(5.dp)) { (0..3).forEach { n -> Box(Modifier.weight(1f).height(3.dp).background(if(stage>=n) Gold else Raised, CircleShape)) } }
+  Spacer(Modifier.height(14.dp))
+  when(stage) {
+   0 -> {
+    Label("04:41 AM / RAIN WARNING / YARD ACCESS RESTRICTED", Gold)
+    Text("Northline Freight Terminal", color=Paper, fontSize=22.sp)
+    Text("A freight yard hangs above the river on rusted steel. The dispatch office is still lit. A monitor inside shows a live feed of the investigator standing outside.", color=Muted, fontSize=13.sp, lineHeight=20.sp)
+    Spacer(Modifier.height(12.dp))
+    EvidencePanel("LOCATION / DISPATCH OFFICE", "The contractor's control room", "A wall map tracks night shuttles between Northline, East Quay and three unlisted stops.")
+    EvidencePanel(if(board) "E-04 / RECOVERED" else "INSPECT / DISPATCH BOARD", "The route allocation screen", if(board) "A shuttle was manually rerouted to platform C-9. The authorisation was entered from N.VALE." else "Three routes have been erased from the public schedule. Inspect the dispatch terminal.") 
+    if(!board) PrimaryAction("ACCESS DISPATCH TERMINAL","Recover the deleted route allocation",getBoard)
+    EvidencePanel(if(ledger) "E-05 / RECOVERED" else "INSPECT / LOCKER 14", "The sealed contractor ledger", if(ledger) "The R-09 solvent order was billed to Northline Logistics under a false maintenance code." else "A locker key is taped beneath the desk. The ledger inside is marked R-09.")
+    if(!ledger) PrimaryAction("OPEN LOCKER 14","Recover the contractor supply ledger",getLedger)
+    EvidencePanel(if(cctv) "E-06 / RECOVERED" else "INSPECT / YARD CAMERA 03", "The rain-obscured CCTV feed", if(cctv) "A second vehicle entered after the shuttle left. Its rear plate has been deliberately masked." else "The camera buffer is due to overwrite. A figure appears beside the service gate.")
+    if(!cctv) PrimaryAction("RESTORE CCTV BUFFER","Save the last available yard footage",getCctv)
+    Spacer(Modifier.height(10.dp))
+    PrimaryAction("INTERVIEW NIKO VALE","Night dispatch supervisor • proceed to the control booth",{setStage(1)})
+    Text("EVIDENCE SECURED: ${listOf(board,ledger,cctv).count{it}} / 3", color=Teal, fontSize=9.sp, letterSpacing=1.sp)
+   }
+   1 -> {
+    Label("PERSON OF INTEREST / LIVE INTERROGATION",Gold)
+    Text("NIKO VALE",color=Paper,fontSize=28.sp,letterSpacing=2.sp)
+    Text("38  /  NIGHT DISPATCH SUPERVISOR  /  NORTHLINE LOGISTICS",color=Teal,fontSize=8.sp,letterSpacing=.8.sp)
+    Box(Modifier.fillMaxWidth().height(112.dp).clip(RoundedCornerShape(13.dp)).background(Brush.horizontalGradient(listOf(Color(0xFF26343B),Color(0xFF111820),Color(0xFF080C11))))) {
+     Canvas(Modifier.fillMaxSize()) { val w=size.width; val h=size.height; drawCircle(Color(0xFF9AADB0).copy(alpha=.12f),h*.36f,Offset(w*.78f,h*.38f)); drawOval(Color(0xFF0B1117),androidx.compose.ui.geometry.Rect(w*.67f,h*.25f,w*.88f,h*1.18f)); drawOval(Color(0xFF9A8170),androidx.compose.ui.geometry.Rect(w*.735f,h*.08f,w*.825f,h*.58f)); drawRect(Color(0xFF080D12),Offset(w*.70f,h*.27f),Size(w*.16f,h*.06f)); drawLine(Gold.copy(alpha=.35f),Offset(w*.05f,h*.82f),Offset(w*.95f,h*.82f),1f) }
+     Column(Modifier.align(Alignment.BottomStart).padding(11.dp)) { Text("N.V.",color=Gold,fontSize=13.sp,fontWeight=FontWeight.Bold); Text("He watches the evidence, not your face.",color=Paper,fontSize=9.sp) }
+    }
+    Spacer(Modifier.height(12.dp))
+    EvidencePanel("NIKO / OPENING STATEMENT","“I dispatch freight. I don't move people.”","He says the East Quay shuttle was empty and the R-09 order was routine maintenance. He asks what proof you actually have.")
+    if(branch.isBlank()) {
+     ChoiceCard("A","Keep the tone calm. Let him explain the route.","He offers a partial timeline, but keeps the authorisation name to himself.") { setBranch("COOPERATIVE") }
+     Spacer(Modifier.height(8.dp))
+     ChoiceCard("B","Put the dispatch override in front of him.","He becomes defensive and claims someone used his terminal credentials.") { setBranch("CONFRONTATIONAL") }
+    } else {
+     EvidencePanel("INTERVIEW PATH / "+branch,if(branch=="COOPERATIVE")"A controlled opening" else "A direct confrontation",if(branch=="COOPERATIVE")"Niko admits he was told to keep platform C-9 off the public schedule. He says the instruction came through a sealed contractor channel." else "Niko admits his terminal credentials were used to reroute the shuttle, but insists the command was issued remotely.")
+     PrimaryAction("TEST HIS ACCOUNT","Compare his statement against the recovered evidence",{setStage(2)})
+    }
+    Text("CASE 001 WITNESS FILE: "+if(previousBranch=="AVA")"AVA REED — SIDE ENTRANCE WITNESS" else if(previousBranch=="ELIAS")"ELIAS WARD — OVERRIDE KEY" else "NO WITNESS BRANCH COMMITTED",color=Muted,fontSize=8.sp)
+   }
+   2 -> {
+    Label("CONTRADICTION ANALYSIS / NIKO VALE",Gold)
+    Text("The terminal tells a different story.",color=Paper,fontSize=21.sp)
+    EvidencePanel(if(board)"MATCH / ROUTE ALLOCATION" else "GAP / ROUTE ALLOCATION","Platform C-9",if(board)"The route was deleted manually using Niko's terminal credentials." else "No dispatch record recovered. Niko's denial remains difficult to test.")
+    EvidencePanel(if(ledger)"MATCH / CONTRACTOR SUPPLY" else "GAP / CONTRACTOR SUPPLY","R-09 maintenance order",if(ledger)"The solvent order was billed through Northline Logistics under a false code." else "The supply chain remains unverified.")
+    EvidencePanel(if(cctv)"MATCH / YARD FOOTAGE" else "GAP / YARD FOOTAGE","Second vehicle at the service gate",if(cctv)"A second vehicle entered after the shuttle. Niko's account does not mention it." else "The overwritten camera feed leaves the vehicle unidentified.")
+    if(alternate) EvidencePanel("CARRY-FORWARD / HIDDEN ROUTE CONFIRMED","You already proved the contractor extraction route","The passenger ticket and solvent trace make Niko's denial untenable. The new evidence places his terminal at the centre of the operation.")
+    else if(ticket || solvent) EvidencePanel("CARRY-FORWARD / PARTIAL FORENSICS","Case 001 evidence changes the pressure","Your earlier "+if(ticket)"unlogged passenger" else "restricted solvent trace"+" gives you a specific contradiction, but not the complete route.")
+    EvidencePanel("NIKO'S RESPONSE",if(branch=="COOPERATIVE")"He stops denying the route." else "He stops answering the question.","“I didn't choose the destination. I was paid to keep the line open. The name you want isn't on any payroll.”")
+    Spacer(Modifier.height(12.dp))
+    PrimaryAction("LOCK THE FINDINGS","Record the contradiction and close Chapter 002",closeCase)
+   }
+   else -> {
+    Label("CHAPTER 002 / CASE FILE SEALED",Gold)
+    Text("THE NAME WAS NEVER ON THE MANIFEST.",color=Paper,fontSize=25.sp,lineHeight=31.sp)
+    EvidencePanel("INVESTIGATION RESULT","Northline's dispatch chain exposed",if(alternate && board && ledger) "The investigator tied the R-09 extraction to Niko's terminal, contractor supplies and a second vehicle. Niko admits he maintained the route but claims the destination was chosen by someone above him." else "The investigator uncovered a hidden route and forced Niko to admit that Northline kept an unlisted line open. Missing evidence leaves parts of the chain unresolved.")
+    EvidencePanel("NIKO VALE / FINAL STATEMENT","“Ask who watches the watchers.”","Niko slides a printed still across the table. It shows the investigator entering the terminal. The image was captured before the investigator arrived.")
+    EvidencePanel("NEW LEAD / CHAPTER 003","THE OBSERVER","A name is written on the back of the still: L. ORTIZ. The same name appears in the sealed police report from East Quay.")
+    Spacer(Modifier.height(12.dp))
+    PrimaryAction("RETURN TO NIGHTLINE","Chapter 002 progress saved on this device",home)
+   }
+  }
  }
 }
+
 @Composable
 private fun Chapter001Screen(stage:Int, branch:String, archive:Boolean, dock:Boolean, apartment:Boolean, solved:Boolean, sideTicket:Boolean, sidePatch:Boolean, alternateSolved:Boolean,
  setStage:(Int)->Unit, setBranch:(String)->Unit, getArchive:()->Unit, getDock:()->Unit, getApartment:()->Unit, solve:()->Unit, solveAlternate:()->Unit, home:()->Unit) {
