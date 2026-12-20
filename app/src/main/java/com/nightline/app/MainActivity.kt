@@ -185,7 +185,7 @@ private fun NightlineApp() {
                     Screen.CHAPTER_FOUR -> ChapterFourScreen(chapterFourStage, storageEvidence, courierChoice, priyaChoice, alternateDeduction, juneChoice, tomasChoice, { chapterFourStage = it }, { storageEvidence = storageEvidence or (1 shl it) }, { courierChoice = it }, { priyaChoice = it }, { chapterFourEnding = true; chapterFourStage = 4 }, { screen = Screen.HOME }, { screen = Screen.CHAPTER_FIVE })
                     Screen.CHAPTER_FIVE -> ChapterFiveScreen(chapterFiveStage, civicEvidence, naomiChoice, seleneChoice, courierChoice, priyaChoice, { chapterFiveStage = it }, { civicEvidence = civicEvidence or (1 shl it) }, { naomiChoice = it }, { seleneChoice = it }, { chapterFiveStage = 4 }, { screen = Screen.HOME }, { screen = Screen.CHAPTER_SIX })
                     Screen.CHAPTER_SIX -> ChapterSixScreen(chapterSixStage, homeEvidence, danielChoice, maraTraceChoice, naomiChoice, seleneChoice, courierChoice, priyaChoice, alternateDeduction, { chapterSixStage = it }, { homeEvidence = homeEvidence or (1 shl it) }, { danielChoice = it }, { maraTraceChoice = it }, { screen = Screen.HOME }, { screen = Screen.CHAPTER_SEVEN })
-                    Screen.CHAPTER_SEVEN -> ChapterSevenScreen(chapterSevenStage, riverEvidence, anikaChoice, omarChoice, danielChoice, maraTraceChoice, naomiChoice, seleneChoice, { chapterSevenStage = it }, { riverEvidence = riverEvidence or (1 shl it) }, { anikaChoice = it }, { omarChoice = it }, { screen = Screen.HOME })
+                    Screen.CHAPTER_SEVEN -> ChapterSevenScreen(chapterSevenStage, riverEvidence, anikaChoice, omarChoice, danielChoice, maraTraceChoice, naomiChoice, seleneChoice, alternateDeduction, { chapterSevenStage = it }, { riverEvidence = riverEvidence or (1 shl it) }, { anikaChoice = it }, { omarChoice = it }, { screen = Screen.HOME })
                 }
             }
             if (screen != Screen.HOME && screen != Screen.APP && screen != Screen.INTRO) BottomBar(screen) { screen = it }
@@ -2174,7 +2174,7 @@ private fun ChapterSixScreen(stage:Int, evidence:Int, daniel:String, maraTrace:S
 
 
 @Composable
-private fun ChapterSevenScreen(stage:Int, evidence:Int, anika:String, omar:String, daniel:String, maraTrace:String, naomi:String, selene:String,
+private fun ChapterSevenScreen(stage:Int, evidence:Int, anika:String, omar:String, daniel:String, maraTrace:String, naomi:String, selene:String, alternate:Boolean,
  setStage:(Int)->Unit, collect:(Int)->Unit, setAnika:(String)->Unit, setOmar:(String)->Unit, home:()->Unit) {
  Page {
   Label("NIGHTLINE ORIGINAL / CASE 007",Gold)
