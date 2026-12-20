@@ -100,7 +100,8 @@ private fun NightlineApp() {
     var dockEvidence by remember { mutableStateOf(save.getBoolean("dockEvidence", false)) }
     var witnessEvidence by remember { mutableStateOf(save.getBoolean("witnessEvidence", false)) }
     var finalDeduction by remember { mutableStateOf(save.getBoolean("finalDeduction", false)) }
-    LaunchedEffect(phoneUnlocked, phoneCodeFound, sideTicket, sidePatch, boardSeed, phoneTab, deletedRecovered, voiceMemoReviewed, photoFound, callFound, connected, suspect, interviewStep, nextLead, sceneStep, sceneClue, sceneFindings, chapterStage, chapterBranch, archiveEvidence, dockEvidence, witnessEvidence, finalDeduction, avaMessageChoice, lenaMessageChoice, eliasMessageChoice) {
+    var alternateDeduction by remember { mutableStateOf(save.getBoolean("alternateDeduction", false)) }
+    LaunchedEffect(phoneUnlocked, phoneCodeFound, sideTicket, sidePatch, boardSeed, phoneTab, deletedRecovered, voiceMemoReviewed, photoFound, callFound, connected, suspect, interviewStep, nextLead, sceneStep, sceneClue, sceneFindings, chapterStage, chapterBranch, archiveEvidence, dockEvidence, witnessEvidence, finalDeduction, alternateDeduction, avaMessageChoice, lenaMessageChoice, eliasMessageChoice) {
         save.edit()
             .putBoolean("phoneUnlocked", phoneUnlocked)
             .putBoolean("phoneCodeFound", phoneCodeFound)
@@ -118,7 +119,7 @@ private fun NightlineApp() {
             .putBoolean("sceneClue", sceneClue).putInt("sceneFindings", sceneFindings)
             .putInt("chapterStage", chapterStage).putString("chapterBranch", chapterBranch)
             .putBoolean("archiveEvidence", archiveEvidence).putBoolean("dockEvidence", dockEvidence)
-            .putBoolean("witnessEvidence", witnessEvidence).putBoolean("finalDeduction", finalDeduction)
+            .putBoolean("witnessEvidence", witnessEvidence).putBoolean("finalDeduction", finalDeduction).putBoolean("alternateDeduction", alternateDeduction)
             .putInt("avaMessageChoice", avaMessageChoice)
             .putInt("lenaMessageChoice", lenaMessageChoice)
             .putInt("eliasMessageChoice", eliasMessageChoice)
@@ -135,12 +136,12 @@ private fun NightlineApp() {
                     Screen.CASE -> CaseScreen(count, nextLead, { screen = Screen.PHONE }, { screen = Screen.EVIDENCE }, { screen = Screen.PEOPLE })
                     Screen.PHONE -> PhoneScreen(phoneTab, { phoneTab = it }, photoFound, callFound, deletedRecovered, voiceMemoReviewed, { photoFound = true }, { callFound = true }, { deletedRecovered = true }, { voiceMemoReviewed = true })
                     Screen.EVIDENCE -> EvidenceScreen(photoFound, callFound, connected, sideTicket, sidePatch, boardSeed, { connected = true }, { screen = Screen.PEOPLE }, { boardSeed = Random.nextInt() })
-                    Screen.PEOPLE -> PeopleScreen(suspect, { suspect = it; interviewStep = 0 }, interviewStep, connected, {
+                    Screen.PEOPLE -> PeopleScreen(suspect, { suspect = it; interviewStep = 0 }, interviewStep, connected, sideTicket, sidePatch, {
                         interviewStep = it
                         if (it == 3 && connected) nextLead = true
                     })
                     Screen.SCENE -> CrimeSceneScreen(sceneStep, sceneClue, sceneFindings, sideTicket, sidePatch, { sceneStep = it }, { sceneClue = true }, { sceneFindings = sceneFindings or (1 shl sceneStep); if (sceneStep == 0) phoneCodeFound = true }, { sideTicket = true }, { sidePatch = true }, { screen = Screen.EVIDENCE })
-                    Screen.CHAPTER -> Chapter001Screen(chapterStage, chapterBranch, archiveEvidence, dockEvidence, witnessEvidence, finalDeduction, { chapterStage = it }, { chapterBranch = it }, { archiveEvidence = true }, { dockEvidence = true }, { witnessEvidence = true }, { finalDeduction = true }, { chapterStage = 0; screen = Screen.HOME })
+                    Screen.CHAPTER -> Chapter001Screen(chapterStage, chapterBranch, archiveEvidence, dockEvidence, witnessEvidence, finalDeduction, sideTicket, sidePatch, alternateDeduction, { chapterStage = it }, { chapterBranch = it }, { archiveEvidence = true }, { dockEvidence = true }, { witnessEvidence = true }, { finalDeduction = true }, { alternateDeduction = true }, { chapterStage = 0; screen = Screen.HOME })
                 }
             }
             if (screen != Screen.HOME && screen != Screen.APP && screen != Screen.INTRO) BottomBar(screen) { screen = it }
@@ -935,7 +936,7 @@ private fun EvidencePhotoArtwork() {
 }
 
 @Composable
-private fun PeopleScreen(suspect: String, setSuspect: (String) -> Unit, step: Int, connected: Boolean, choose: (Int) -> Unit) {
+private fun PeopleScreen(suspect: String, setSuspect: (String) -> Unit, step: Int, connected: Boolean, sideTicket: Boolean, sidePatch: Boolean, choose: (Int) -> Unit) {
     Page {
         Label("INTERVIEW ROOM  /  CASE 001", Gold)
         Spacer(Modifier.height(8.dp))
@@ -960,6 +961,14 @@ private fun PeopleScreen(suspect: String, setSuspect: (String) -> Unit, step: In
         ChoiceCard("02", if (suspect == "AVA REED") "Challenge her timeline" else "Challenge the shutdown claim", "Press for a detail they may have omitted.") { choose(2) }
         Spacer(Modifier.height(8.dp))
         ChoiceCard("03", "Present the East Quay evidence", if (connected) "Use your verified deduction." else "Requires a confirmed evidence connection.") { if (connected) choose(3) }
+        if (sideTicket) {
+            Spacer(Modifier.height(8.dp))
+            ChoiceCard("04", if (suspect == "AVA REED") "Show Ava the 00:26 maintenance ticket" else "Confront Elias with the 00:26 ticket", "OPTIONAL EVIDENCE • The service ramp was used during his shift.") { choose(4) }
+        }
+        if (sidePatch) {
+            Spacer(Modifier.height(8.dp))
+            ChoiceCard("05", if (suspect == "AVA REED") "Ask who cleaned the sublevel floor" else "Challenge Elias with the solvent trace", "OPTIONAL EVIDENCE • The residue matches East Quay maintenance stock.") { choose(5) }
+        }
         if (step > 0) {
             Spacer(Modifier.height(16.dp))
             EvidencePanel(
@@ -969,22 +978,30 @@ private fun PeopleScreen(suspect: String, setSuspect: (String) -> Unit, step: In
                     step == 1 -> "Elias gives a careful answer"
                     step == 2 && connected -> "The timeline does not hold"
                     step == 2 -> "A detail is still missing"
+                    step == 4 -> "The 00:26 ticket changes the timeline"
+                    step == 5 -> "The cleaning record points inside the sublevel"
                     else -> "A contradiction surfaced"
                 },
                 when {
                     suspect == "AVA REED" && step == 1 -> "You lower your voice and let the silence sit. Ava finally looks up: “Mara called me from the archive. She sounded terrified. I told her to come home, but she said someone was waiting outside.”"
                     suspect == "AVA REED" && step == 2 && connected -> "You place the E.Q. marking beside her timeline. Ava's expression changes. “E.Q. was never a public exchange. Mara found the access door behind the old archive. Someone was using it after closing.”"
+                    suspect == "AVA REED" && step == 4 -> "You slide the 00:26 ticket across the table. Ava stops denying the maintenance ramp was used. “I saw the shuttle lights from the apartment window. There were two people inside. Mara wasn't one of them.”"
+                    suspect == "AVA REED" && step == 5 -> "You show her the solvent match. Ava exhales. “Mara said the floor smelled like citrus cleaner. She thought someone had scrubbed a room before she arrived. I didn't believe her.”"
                     suspect == "AVA REED" && step == 2 -> "Ava repeats the timeline, but leaves out the final call. The missing call record may be the only way to test her account."
                     suspect == "AVA REED" -> "You show her the recovered fragments. “I knew about the lower level,” she whispers. “I didn't know what they were doing down there.”"
                     suspect == "ELIAS WARD" && step == 1 -> "Elias folds his hands. “I was on the night shift. The archive alarm tripped twice, but central told me to log it as a sensor fault.”"
                     suspect == "ELIAS WARD" && step == 2 && connected -> "You point to S-4. Elias stops mid-sentence. “It was sealed, not decommissioned. The key was signed out under a name I don't recognise.”"
+                    suspect == "ELIAS WARD" && step == 4 -> "The ticket time lands between his two radio checks. Elias rubs his jaw. “That shuttle was logged empty. If someone rode it, they were moved off the manifest. I was told not to check the passenger count.”"
+                    suspect == "ELIAS WARD" && step == 5 -> "You place the lab note beside the maintenance inventory. Elias goes quiet. “That solvent was issued to R-09 only. The order came from a contractor, not port staff. The name is on the sealed supply ledger.”"
                     suspect == "ELIAS WARD" && step == 2 -> "He insists the exchange was shut down. His answer is rehearsed. You need a physical link to the room before pressing harder."
                     else -> "You lay out the restored message fragments. Elias looks away. “That entrance should have been bricked up years ago. Someone had the plans changed.”"
                 }
             )
-            if (step == 3) {
+            if (step == 3 || step == 4 || step == 5) {
                 Spacer(Modifier.height(10.dp))
-                EvidencePanel("CASE CONSEQUENCE", if (suspect == "AVA REED") "Ava has given you a name to investigate" else "A key audit has surfaced", if (suspect == "AVA REED") "Ava's cooperation opens a lead toward the archive's after-hours access list. Her statement is now part of the case record." else "Elias's admission points to an unauthorised key checkout. The next step is to identify who signed for S-4.")
+                EvidencePanel("CASE CONSEQUENCE",
+                    if (step == 4) "The service-ramp passenger is now part of the timeline" else if (step == 5) "A contractor supply ledger is implicated" else if (suspect == "AVA REED") "Ava has given you a name to investigate" else "A key audit has surfaced",
+                    if (step == 4) "The 00:26 ticket and this interview establish an unlogged passenger. A new route to the person who moved Mara is now open." else if (step == 5) "The solvent trace narrows the cleanup operation to a contractor with authorised access to R-09. The sealed supply ledger can identify the order." else if (suspect == "AVA REED") "Ava's cooperation opens a lead toward the archive's after-hours access list. Her statement is now part of the case record." else "Elias's admission points to an unauthorised key checkout. The next step is to identify who signed for S-4.")
             }
         }
     }
@@ -1598,8 +1615,8 @@ private fun StoryIntroductionScreen(begin: () -> Unit, back: () -> Unit) {
 }
 
 @Composable
-private fun Chapter001Screen(stage:Int, branch:String, archive:Boolean, dock:Boolean, apartment:Boolean, solved:Boolean,
- setStage:(Int)->Unit, setBranch:(String)->Unit, getArchive:()->Unit, getDock:()->Unit, getApartment:()->Unit, solve:()->Unit, home:()->Unit) {
+private fun Chapter001Screen(stage:Int, branch:String, archive:Boolean, dock:Boolean, apartment:Boolean, solved:Boolean, sideTicket:Boolean, sidePatch:Boolean, alternateSolved:Boolean,
+ setStage:(Int)->Unit, setBranch:(String)->Unit, getArchive:()->Unit, getDock:()->Unit, getApartment:()->Unit, solve:()->Unit, solveAlternate:()->Unit, home:()->Unit) {
  Page {
   Label("NIGHTLINE ORIGINAL / CASE 001",Gold); Spacer(Modifier.height(8.dp))
   Text("The Girl Who Called at 2:13",color=Paper,fontSize=28.sp)
@@ -1646,7 +1663,14 @@ private fun Chapter001Screen(stage:Int, branch:String, archive:Boolean, dock:Boo
     EvidencePanel(if(archive)"VERIFIED" else "MISSING","Archive access log","The exchange was active at 23:08 under an override code.")
     EvidencePanel(if(dock)"VERIFIED" else "MISSING","Terminal ticket","The witness's 00:26 ticket makes their claimed sighting time impossible.")
     EvidencePanel(if(apartment)"VERIFIED" else "MISSING","Apartment trace","A second visitor entered after Mara was said to have left.")
+    if(sideTicket) EvidencePanel("OPTIONAL / VERIFIED","00:26 service-ramp passenger","The maintenance ticket confirms an unlogged passenger travelled during the window when Mara vanished.")
+    if(sidePatch) EvidencePanel("OPTIONAL / VERIFIED","R-09 contractor solvent","The floor residue matches a restricted maintenance supply issued to the sublevel.")
     if(archive&&dock&&apartment&&!solved) PrimaryAction("SUBMIT DEDUCTION","The disappearance was a coordinated extraction; the witness timeline was staged.",solve)
+    if(archive&&dock&&apartment&&sideTicket&&sidePatch&&!alternateSolved) {
+     Spacer(Modifier.height(8.dp))
+     PrimaryAction("TRACE THE HIDDEN ROUTE","Combine the passenger ticket with the contractor solvent to identify the extraction route.",solveAlternate)
+    }
+    if(alternateSolved) EvidencePanel("ALTERNATE DEDUCTION / CONFIRMED","The contractor route is exposed","The unlogged passenger used the maintenance shuttle. Restricted solvent places the contractor crew inside R-09 after the official shutdown. The extraction was supported by an authorised third party.")
     else if(solved){
      EvidencePanel("DEDUCTION ACCEPTED","One timeline, three corroborating locations","The active sublevel, falsified witness timing and second visitor establish a planned extraction.")
      PrimaryAction("CLOSE CASE 001","Read the final outcome",{setStage(3)})
@@ -1657,7 +1681,7 @@ private fun Chapter001Screen(stage:Int, branch:String, archive:Boolean, dock:Boo
     Text("The room was never empty.",color=Paper,fontSize=27.sp,lineHeight=33.sp)
     Spacer(Modifier.height(12.dp))
     EvidencePanel("OFFICIAL FINDING","Mara was moved through the East Quay sublevel","The access log, terminal ticket and apartment residue establish a coordinated extraction. The 02:13 call was routed locally to make the disappearance look impossible.")
-    EvidencePanel("YOUR CONSEQUENCE",if(branch=="AVA")"Ava becomes a protected witness" else "Elias's key trail remains open",if(branch=="AVA")"Ava's cooperation provides a witness who can identify the third person, but she withheld the side entrance until given a chance to correct her story." else "Elias exposes an override-key chain but refuses to name the supervisor. The person who authorised the falsified log remains free.")
+    EvidencePanel("YOUR CONSEQUENCE",if(alternateSolved) "The contractor network is now exposed" else if(branch=="AVA")"Ava becomes a protected witness" else "Elias's key trail remains open",if(alternateSolved) "Your optional evidence changes the official finding: the passenger manifest was altered and the R-09 cleaning order came from a contractor. Ava's testimony can now be checked against a named route, while Elias's sealed ledger becomes a live lead." else if(sideTicket && sidePatch) "You recovered both optional leads, but did not complete the hidden route deduction. The case record notes an unidentified passenger and restricted solvent; the contractor remains unnamed." else if(sideTicket) "The 00:26 ticket establishes an unlogged passenger on the service ramp. The case can identify a second movement, but not who authorised it." else if(sidePatch) "The solvent trace links the cleanup to restricted R-09 stock. The contractor order is still missing, leaving the person who authorised it protected." else if(branch=="AVA")"Ava's cooperation provides a witness who can identify the third person, but she withheld the side entrance until given a chance to correct her story." else "Elias exposes an override-key chain but refuses to name the supervisor. The person who authorised the falsified log remains free.")
     EvidencePanel("CHAPTER 002 UNLOCKED / THE BLACKWATER LIST","A list of six names","Mara's name is crossed out. The next line is dated tomorrow—and carries your own case number.")
     Label("CHAPTER COMPLETE",Teal)
     Text("Case 001 is closed. The investigation is not.",color=Paper,fontSize=15.sp)
