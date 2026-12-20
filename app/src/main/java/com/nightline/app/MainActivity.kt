@@ -6,46 +6,32 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 private val Ink = Color(0xFF090D12)
 private val Panel = Color(0xFF111923)
-private val PanelLight = Color(0xFF182330)
+private val Raised = Color(0xFF1B2936)
 private val Gold = Color(0xFFC6A36A)
 private val Muted = Color(0xFF8995A3)
 private val Paper = Color(0xFFE9E5DC)
 private val Teal = Color(0xFF78A9A5)
+private enum class Screen { HOME, CASE, PHONE, EVIDENCE, PEOPLE }
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -53,229 +39,259 @@ class MainActivity : ComponentActivity() {
         window.statusBarColor = android.graphics.Color.rgb(9, 13, 18)
         window.navigationBarColor = android.graphics.Color.rgb(9, 13, 18)
         setContent {
-            MaterialTheme(colorScheme = darkColorScheme(
-                background = Ink,
-                surface = Panel,
-                primary = Gold,
-                secondary = Teal,
-                onBackground = Paper,
-                onSurface = Paper
-            )) {
+            MaterialTheme(colorScheme = darkColorScheme(background = Ink, surface = Panel, primary = Gold, secondary = Teal, onBackground = Paper, onSurface = Paper)) {
                 NightlineApp()
             }
         }
     }
 }
 
-private enum class Screen { HOME, CASE, PHONE, EVIDENCE }
-
 @Composable
 private fun NightlineApp() {
     var screen by remember { mutableStateOf(Screen.HOME) }
-    Surface(modifier = Modifier.fillMaxSize(), color = Ink) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            Box(modifier = Modifier.weight(1f)) {
+    var phoneTab by remember { mutableStateOf("MESSAGES") }
+    var photoFound by remember { mutableStateOf(false) }
+    var callFound by remember { mutableStateOf(false) }
+    var connected by remember { mutableStateOf(false) }
+    var suspect by remember { mutableStateOf("AVA REED") }
+    var interviewStep by remember { mutableStateOf(0) }
+    var nextLead by remember { mutableStateOf(false) }
+    val count = 1 + (if (photoFound) 1 else 0) + (if (callFound) 1 else 0)
+    Surface(Modifier.fillMaxSize(), color = Ink) {
+        Column(Modifier.fillMaxSize()) {
+            Box(Modifier.weight(1f)) {
                 when (screen) {
-                    Screen.HOME -> HomeScreen(
-                        onContinue = { screen = Screen.CASE },
-                        onPhone = { screen = Screen.PHONE },
-                        onEvidence = { screen = Screen.EVIDENCE }
-                    )
-                    Screen.CASE -> CaseScreen(
-                        onPhone = { screen = Screen.PHONE },
-                        onEvidence = { screen = Screen.EVIDENCE }
-                    )
-                    Screen.PHONE -> PhoneScreen()
-                    Screen.EVIDENCE -> EvidenceScreen()
+                    Screen.HOME -> HomeScreen({ screen = Screen.CASE }, { screen = Screen.PHONE }, { screen = Screen.EVIDENCE })
+                    Screen.CASE -> CaseScreen(count, nextLead, { screen = Screen.PHONE }, { screen = Screen.EVIDENCE }, { screen = Screen.PEOPLE })
+                    Screen.PHONE -> PhoneScreen(phoneTab, { phoneTab = it }, photoFound, callFound, { photoFound = true }, { callFound = true })
+                    Screen.EVIDENCE -> EvidenceScreen(photoFound, callFound, connected, { connected = true }, { screen = Screen.PEOPLE })
+                    Screen.PEOPLE -> PeopleScreen(suspect, { suspect = it; interviewStep = 0 }, interviewStep, connected, {
+                        interviewStep = it
+                        if (it == 2 && connected) nextLead = true
+                    })
                 }
             }
-            if (screen != Screen.HOME) {
-                BottomBar(screen = screen, onSelect = { screen = it })
-            }
+            if (screen != Screen.HOME) BottomBar(screen) { screen = it }
         }
     }
 }
 
 @Composable
-private fun HomeScreen(onContinue: () -> Unit, onPhone: () -> Unit, onEvidence: () -> Unit) {
-    LazyColumn(
-        modifier = Modifier.fillMaxSize().background(
-            Brush.verticalGradient(listOf(Color(0xFF17212C), Ink, Ink))
-        ).padding(horizontal = 25.dp),
-        horizontalAlignment = Alignment.Start
-    ) {
-        item {
-            Spacer(Modifier.height(28.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(8.dp).background(Teal, CircleShape))
-                Spacer(Modifier.width(9.dp))
-                Label("INDEPENDENT INVESTIGATION NETWORK", Teal)
-                Spacer(Modifier.weight(1f))
-                Label("CASE FILE 001", Gold)
+private fun Page(content: @Composable ColumnScope.() -> Unit) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp, vertical = 24.dp), content = content)
+}
+
+@Composable
+private fun HomeScreen(start: () -> Unit, phone: () -> Unit, evidence: () -> Unit) {
+    Page {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(8.dp).background(Teal, CircleShape))
+            Spacer(Modifier.width(9.dp))
+            Label("INDEPENDENT INVESTIGATION NETWORK", Teal)
+        }
+        Spacer(Modifier.height(65.dp))
+        Box(Modifier.size(66.dp).border(1.dp, Gold, RoundedCornerShape(18.dp)), Alignment.Center) {
+            Text("N", color = Gold, fontSize = 37.sp, fontWeight = FontWeight.Light)
+        }
+        Spacer(Modifier.height(20.dp))
+        Text("NIGHTLINE", color = Paper, fontSize = 39.sp, letterSpacing = 7.sp, fontWeight = FontWeight.Light)
+        Spacer(Modifier.height(8.dp))
+        Label("EVERY DISAPPEARANCE LEAVES A SHADOW.", Gold)
+        Spacer(Modifier.height(42.dp))
+        Label("CASE 001  /  BLACKWATER CITY", Gold)
+        Spacer(Modifier.height(12.dp))
+        Text("THE GIRL WHO\nCALLED AT 2:13", color = Paper, fontSize = 29.sp, lineHeight = 35.sp)
+        Spacer(Modifier.height(12.dp))
+        Text("Mara Voss vanished. Three nights later, her phone sent a message from a place that officially does not exist.", color = Muted, fontSize = 14.sp, lineHeight = 22.sp)
+        Spacer(Modifier.height(25.dp))
+        PrimaryAction("OPEN CASE FILE", "Begin the investigation", start)
+        Spacer(Modifier.height(12.dp))
+        SecondaryAction("REVIEW PHONE RECORDS", phone)
+        Spacer(Modifier.height(12.dp))
+        SecondaryAction("EVIDENCE ARCHIVE", evidence)
+        Spacer(Modifier.height(30.dp))
+        Label("BUILD 0.2.0  •  INVESTIGATION UPDATE", Muted)
+    }
+}
+
+@Composable
+private fun CaseScreen(count: Int, unlocked: Boolean, phone: () -> Unit, evidence: () -> Unit, people: () -> Unit) {
+    Page {
+        Label("ACTIVE INVESTIGATION  /  001", Gold)
+        Spacer(Modifier.height(12.dp))
+        Text("The Girl Who\nCalled at 2:13", color = Paper, fontSize = 31.sp, lineHeight = 37.sp)
+        Spacer(Modifier.height(8.dp))
+        Label("MISSING PERSON • MARA VOSS • DAY 03", Muted)
+        Spacer(Modifier.height(22.dp))
+        Box(Modifier.fillMaxWidth().height(145.dp).background(Brush.linearGradient(listOf(Color(0xFF293746), Color(0xFF101720), Color(0xFF26313B))), RoundedCornerShape(16.dp)), Alignment.Center) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("02 : 13", color = Gold, fontSize = 38.sp, letterSpacing = 4.sp)
+                Label("UNKNOWN CALLER  •  INCOMING", Paper)
             }
-            Spacer(Modifier.height(74.dp))
-            Box(
-                modifier = Modifier.size(66.dp).border(1.dp, Gold.copy(alpha = .7f), RoundedCornerShape(20.dp)),
-                contentAlignment = Alignment.Center
-            ) {
-                Text("N", color = Gold, fontSize = 37.sp, fontWeight = FontWeight.Light)
-            }
-            Spacer(Modifier.height(22.dp))
-            Text("NIGHTLINE", color = Paper, fontSize = 39.sp, letterSpacing = 7.sp, fontWeight = FontWeight.Light)
-            Spacer(Modifier.height(9.dp))
-            Text("EVERY DISAPPEARANCE LEAVES A SHADOW.", color = Gold, fontSize = 10.sp, letterSpacing = 2.1.sp)
-            Spacer(Modifier.height(43.dp))
-            Label("YOUR FIRST CASE", Gold)
+        }
+        Spacer(Modifier.height(22.dp))
+        Label("CASE BRIEF", Gold)
+        Spacer(Modifier.height(8.dp))
+        Text("Mara Voss, 22, was last seen leaving the East Quay library. Her apartment was locked from the inside. Her final message arrived three nights after she disappeared.", color = Paper, fontSize = 14.sp, lineHeight = 22.sp)
+        Spacer(Modifier.height(22.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Label("INVESTIGATION PROGRESS", Gold)
+            Spacer(Modifier.weight(1f))
+            Text(count.toString() + " / 3 clues", color = Teal, fontSize = 11.sp)
+        }
+        Spacer(Modifier.height(8.dp))
+        Box(Modifier.fillMaxWidth().height(5.dp).background(Raised, CircleShape)) {
+            Box(Modifier.fillMaxWidth(count / 3f).height(5.dp).background(Teal, CircleShape))
+        }
+        Spacer(Modifier.height(18.dp))
+        LeadRow("01", "Mara's phone", "Recover deleted records and inspect attachments", phone)
+        LeadRow("02", "Evidence board", "Connect the message to the unknown location", evidence)
+        LeadRow("03", "Ava Reed — roommate", "Ask what Mara was afraid of", people)
+        if (unlocked) {
             Spacer(Modifier.height(12.dp))
-            Text("THE GIRL WHO\nCALLED AT 2:13", color = Paper, fontSize = 29.sp, lineHeight = 35.sp, fontWeight = FontWeight.Medium)
-            Spacer(Modifier.height(13.dp))
-            Text(
-                "Mara Voss vanished without a trace. Three nights later, her phone called someone who should not have been able to answer.",
-                color = Muted, fontSize = 14.sp, lineHeight = 22.sp
-            )
-            Spacer(Modifier.height(25.dp))
-            PrimaryAction("OPEN CASE FILE", "Begin the investigation", onContinue)
-            Spacer(Modifier.height(12.dp))
-            SecondaryAction("REVIEW PHONE RECORDS", onPhone)
-            Spacer(Modifier.height(12.dp))
-            SecondaryAction("EVIDENCE ARCHIVE", onEvidence)
-            Spacer(Modifier.height(36.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Label("BLACKWATER CITY", Muted)
-                Label("BUILD 0.1.0  •  PRE-RELEASE", Muted)
-            }
-            Spacer(Modifier.height(22.dp))
+            EvidencePanel("NEW LEAD UNLOCKED", "The service corridor", "A new location has appeared in the recovered call data.")
         }
     }
 }
 
 @Composable
-private fun CaseScreen(onPhone: () -> Unit, onEvidence: () -> Unit) {
-    LazyColumn(Modifier.fillMaxSize().padding(horizontal = 22.dp)) {
-        item {
-            Spacer(Modifier.height(27.dp))
-            Label("ACTIVE INVESTIGATION  /  001", Gold)
-            Spacer(Modifier.height(15.dp))
-            Text("The Girl Who\nCalled at 2:13", color = Paper, fontSize = 31.sp, lineHeight = 37.sp)
-            Spacer(Modifier.height(8.dp))
-            Text("MISSING PERSON • MARA VOSS • DAY 03", color = Muted, fontSize = 10.sp, letterSpacing = 1.3.sp)
-            Spacer(Modifier.height(25.dp))
-            Box(Modifier.fillMaxWidth().height(178.dp).background(
-                Brush.linearGradient(listOf(Color(0xFF293746), Color(0xFF101720), Color(0xFF26313B))),
-                RoundedCornerShape(16.dp)
-            ), contentAlignment = Alignment.Center) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("02 : 13", color = Gold, fontSize = 38.sp, letterSpacing = 4.sp, fontWeight = FontWeight.Light)
-                    Spacer(Modifier.height(6.dp))
-                    Label("UNKNOWN CALLER  •  INCOMING", Paper)
+private fun PhoneScreen(tab: String, setTab: (String) -> Unit, photoFound: Boolean, callFound: Boolean, findPhoto: () -> Unit, findCall: () -> Unit) {
+    Page {
+        Label("DEVICE EXTRACTION  /  MV-01", Gold)
+        Spacer(Modifier.height(8.dp))
+        Text("Mara's phone", color = Paper, fontSize = 30.sp)
+        Label("LAST SYNC: 3 DAYS AGO • 23:08", Muted)
+        Spacer(Modifier.height(20.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+            listOf("MESSAGES", "CALLS", "PHOTOS").forEach { name ->
+                Box(Modifier.weight(1f).background(if (tab == name) Gold else Panel, RoundedCornerShape(8.dp)).clickable { setTab(name) }.padding(vertical = 12.dp), Alignment.Center) {
+                    Text(name, color = if (tab == name) Ink else Muted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                 }
             }
-            Spacer(Modifier.height(25.dp))
-            Label("CASE BRIEF", Gold)
-            Spacer(Modifier.height(10.dp))
-            Text("Mara Voss, 22, was last seen leaving the East Quay library. Her apartment was found locked from the inside. No forced entry. No confirmed sightings since.", color = Paper, fontSize = 14.sp, lineHeight = 22.sp)
-            Spacer(Modifier.height(24.dp))
-            Label("LEADS TO PURSUE", Gold)
-            Spacer(Modifier.height(12.dp))
-            LeadRow("01", "Mara's phone", "A recovered message thread", onPhone)
-            LeadRow("02", "Unidentified photograph", "A room with no visible windows", onEvidence)
-            LeadRow("03", "The last known sighting", "East Quay library • 21:46", onEvidence)
-            Spacer(Modifier.height(22.dp))
-            PrimaryAction("CONTINUE INVESTIGATION", "Examine the available leads", onPhone)
-            Spacer(Modifier.height(25.dp))
+        }
+        Spacer(Modifier.height(18.dp))
+        when (tab) {
+            "MESSAGES" -> {
+                Label("THREAD  /  UNKNOWN NUMBER", Teal)
+                Spacer(Modifier.height(12.dp))
+                MessageBubble("You said you deleted it. Tell me you deleted it.", "22:41", false)
+                MessageBubble("I did. I swear. Please stop calling me.", "22:44", true)
+                MessageBubble("Then why is it still happening?", "22:46", false)
+                MessageBubble("I can hear them in the hallway.", "22:48", true)
+                Spacer(Modifier.height(12.dp))
+                EvidencePanel("RECOVERED — 02:13", "You were never supposed to find me.", "A message sent after Mara vanished. Sender number masked.")
+            }
+            "CALLS" -> {
+                Label("RECOVERED CALL LOG", Teal)
+                Spacer(Modifier.height(12.dp))
+                EvidencePanel("23:08  •  OUTGOING", "00:04 — EAST QUAY SERVICE EXCHANGE", "The call lasted four seconds. The number is not in Mara's contacts.")
+                Spacer(Modifier.height(12.dp))
+                EvidencePanel("02:13  •  INCOMING", "UNKNOWN / ROUTED LOCALLY", "A second call was routed through a private exchange.")
+                Spacer(Modifier.height(12.dp))
+                if (!callFound) PrimaryAction("PRESERVE CALL RECORD", "Add the route to your evidence", findCall) else Label("CALL ROUTE SAVED TO EVIDENCE", Teal)
+            }
+            else -> {
+                Label("DAMAGED MEDIA RECOVERY", Teal)
+                Spacer(Modifier.height(12.dp))
+                EvidencePanel("IMAGE_0213.JPG", "A narrow concrete room. One chair. No windows.", "A faint painted marking is visible near the floor: E.Q. / S-4.")
+                Spacer(Modifier.height(12.dp))
+                if (!photoFound) PrimaryAction("RECOVER IMAGE DETAILS", "Preserve the marking as evidence", findPhoto) else Label("IMAGE DETAILS SAVED TO EVIDENCE", Teal)
+            }
         }
     }
 }
 
 @Composable
-private fun PhoneScreen() {
-    LazyColumn(Modifier.fillMaxSize().padding(horizontal = 22.dp)) {
-        item {
-            Spacer(Modifier.height(27.dp))
-            Label("DEVICE EXTRACTION  /  MV-01", Gold)
+private fun EvidenceScreen(photoFound: Boolean, callFound: Boolean, connected: Boolean, connect: () -> Unit, interview: () -> Unit) {
+    Page {
+        Label("FORENSIC ARCHIVE  /  CASE 001", Gold)
+        Spacer(Modifier.height(8.dp))
+        Text("Evidence board", color = Paper, fontSize = 30.sp)
+        Label("CLUES COLLECTED: " + (1 + (if (photoFound) 1 else 0) + (if (callFound) 1 else 0)) + " / 3", Muted)
+        Spacer(Modifier.height(18.dp))
+        EvidencePanel("E-001  •  VERIFIED", "The 02:13 message", "Recovered from Mara's device. Sent after her reported disappearance.")
+        Spacer(Modifier.height(10.dp))
+        EvidencePanel(if (photoFound) "E-002  •  VERIFIED" else "E-002  •  LOCKED", "Unknown room photograph", if (photoFound) "Painted marking: E.Q. / S-4. The image contains a location clue." else "Open Mara's phone and recover the damaged photograph.")
+        Spacer(Modifier.height(10.dp))
+        EvidencePanel(if (callFound) "E-003  •  VERIFIED" else "E-003  •  LOCKED", "Private call route", if (callFound) "The call passed through East Quay Service Exchange." else "Recover the call log from Mara's phone.")
+        Spacer(Modifier.height(20.dp))
+        Label("DEDUCTION CHALLENGE", Gold)
+        Spacer(Modifier.height(8.dp))
+        Text("What connects the strange room to the 02:13 call?", color = Paper, fontSize = 16.sp)
+        Spacer(Modifier.height(8.dp))
+        Text("Compare the marking in the photograph with the call route. A correct deduction gives you something concrete to put to Mara's roommate.", color = Muted, fontSize = 12.sp, lineHeight = 19.sp)
+        Spacer(Modifier.height(12.dp))
+        if (!connected) {
+            PrimaryAction("CONNECT THE CLUES", if (photoFound && callFound) "E.Q. / S-4 matches the East Quay exchange" else "Recover the photograph and call log first", if (photoFound && callFound) connect else { {} })
+        } else {
+            EvidencePanel("DEDUCTION CONFIRMED", "The room is connected to East Quay", "Someone used the East Quay service exchange to route the 02:13 call.")
             Spacer(Modifier.height(12.dp))
-            Text("Mara's phone", color = Paper, fontSize = 30.sp)
-            Text("LAST SYNC: 3 DAYS AGO • 23:08", color = Muted, fontSize = 10.sp, letterSpacing = 1.sp)
-            Spacer(Modifier.height(24.dp))
-            Text("MESSAGES  ·  UNKNOWN NUMBER", color = Teal, fontSize = 10.sp, letterSpacing = 1.3.sp)
-            Spacer(Modifier.height(17.dp))
-            MessageBubble("You said you deleted it. Tell me you deleted it.", "22:41", false)
-            MessageBubble("I did. I swear. Please stop calling me.", "22:44", true)
-            MessageBubble("Then why is it still happening?", "22:46", false)
-            MessageBubble("I can hear them in the hallway.", "22:48", true)
-            Spacer(Modifier.height(24.dp))
-            Box(Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(12.dp)).padding(16.dp)) {
-                Column {
-                    Label("RECOVERED — 02:13", Gold)
-                    Spacer(Modifier.height(8.dp))
-                    Text("You were never supposed to find me.", color = Paper, fontSize = 16.sp, lineHeight = 23.sp)
-                    Spacer(Modifier.height(8.dp))
-                    Text("ATTACHMENT: image_0213.jpg  •  DAMAGED FILE", color = Muted, fontSize = 10.sp)
+            PrimaryAction("QUESTION AVA ABOUT E.Q.", "Present the location evidence", interview)
+        }
+    }
+}
+
+@Composable
+private fun PeopleScreen(suspect: String, setSuspect: (String) -> Unit, step: Int, connected: Boolean, choose: (Int) -> Unit) {
+    Page {
+        Label("INTERVIEW ROOM  /  CASE 001", Gold)
+        Spacer(Modifier.height(8.dp))
+        Text("Suspect interviews", color = Paper, fontSize = 28.sp)
+        Spacer(Modifier.height(16.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("AVA REED", "ELIAS WARD").forEach { name ->
+                Box(Modifier.weight(1f).background(if (suspect == name) Gold else Panel, RoundedCornerShape(8.dp)).clickable { setSuspect(name) }.padding(12.dp), Alignment.Center) {
+                    Text(name, color = if (suspect == name) Ink else Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                 }
             }
-            Spacer(Modifier.height(20.dp))
-            Text("Some messages have been permanently deleted. Recovery tools are not yet available in this preview.", color = Muted, fontSize = 12.sp, lineHeight = 19.sp)
-            Spacer(Modifier.height(28.dp))
         }
-    }
-}
-
-@Composable
-private fun EvidenceScreen() {
-    LazyColumn(Modifier.fillMaxSize().padding(horizontal = 22.dp)) {
-        item {
-            Spacer(Modifier.height(27.dp))
-            Label("FORENSIC ARCHIVE  /  CASE 001", Gold)
-            Spacer(Modifier.height(12.dp))
-            Text("Evidence board", color = Paper, fontSize = 30.sp)
-            Text("2 VERIFIED LEADS  •  1 UNRESOLVED", color = Muted, fontSize = 10.sp, letterSpacing = 1.sp)
-            Spacer(Modifier.height(24.dp))
-            EvidenceCard("E-001", "The 02:13 message", "Recovered from Mara's device. Sent after her reported disappearance.", "DIGITAL • VERIFIED")
-            EvidenceCard("E-002", "Unknown room photograph", "A narrow room. Painted concrete. One chair. No windows visible. Metadata stripped.", "IMAGE • UNRESOLVED")
-            EvidenceCard("E-003", "East Quay library", "Last confirmed location. Security footage has not yet been obtained.", "LOCATION • PENDING")
-            Spacer(Modifier.height(20.dp))
-            Text("DEDUCTION SYSTEM", color = Gold, fontSize = 10.sp, letterSpacing = 1.4.sp)
-            Spacer(Modifier.height(8.dp))
-            Text("Evidence connections and contradiction challenges will unlock as the investigation progresses. Every conclusion must be supported by something you found.", color = Muted, fontSize = 13.sp, lineHeight = 21.sp)
-            Spacer(Modifier.height(28.dp))
+        Spacer(Modifier.height(18.dp))
+        EvidencePanel(if (suspect == "AVA REED") "MARA'S ROOMMATE  •  AGE 24" else "NIGHT SECURITY  •  AGE 51", suspect, if (suspect == "AVA REED") "Ava keeps glancing at the recorder. She says she has already told the police everything." else "Elias worked the East Quay night shift. He claims the service exchange has been out of operation for months.")
+        Spacer(Modifier.height(18.dp))
+        Label("CHOOSE YOUR QUESTION", Gold)
+        Spacer(Modifier.height(10.dp))
+        ChoiceCard("01", if (suspect == "AVA REED") "Ask about Mara's last night at home" else "Ask about the 23:08 service call", "Start with an open question.") { choose(1) }
+        Spacer(Modifier.height(8.dp))
+        ChoiceCard("02", if (suspect == "AVA REED") "Ask why Mara feared the hallway" else "Ask who can access exchange S-4", "Press for a detail they may have omitted.") { choose(2) }
+        Spacer(Modifier.height(8.dp))
+        ChoiceCard("03", "Present the East Quay evidence", if (connected) "Use your verified deduction." else "Requires a confirmed evidence connection.") { if (connected) choose(2) }
+        if (step > 0) {
+            Spacer(Modifier.height(16.dp))
+            EvidencePanel("RECORDED RESPONSE", if (step >= 2 && connected) "A contradiction surfaced" else "Interview note",
+                if (suspect == "AVA REED" && step >= 2 && connected) "Ava's expression changes. “E.Q. was never a public exchange. Mara found the access door behind the old archive. She said someone was using it after closing.”"
+                else if (suspect == "ELIAS WARD" && step >= 2 && connected) "Elias stops mid-sentence. “S-4 was sealed, not decommissioned. The key was signed out under a name I don't recognise.”"
+                else if (suspect == "AVA REED") "“Mara was exhausted. She kept saying there was someone in the building, but I thought it was stress. I should have listened.”"
+                else "“That exchange was shut down. Nobody should be routing calls through it.”")
         }
     }
 }
 
 @Composable
 private fun BottomBar(screen: Screen, onSelect: (Screen) -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().background(Color(0xFF0D131B)).padding(horizontal = 8.dp, vertical = 10.dp),
-        horizontalArrangement = Arrangement.SpaceEvenly
-    ) {
+    Row(Modifier.fillMaxWidth().background(Color(0xFF0D131B)).padding(vertical = 11.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
         NavItem("CASE", Screen.CASE, screen, onSelect)
         NavItem("PHONE", Screen.PHONE, screen, onSelect)
         NavItem("EVIDENCE", Screen.EVIDENCE, screen, onSelect)
+        NavItem("PEOPLE", Screen.PEOPLE, screen, onSelect)
     }
 }
 
 @Composable
 private fun NavItem(label: String, target: Screen, current: Screen, onSelect: (Screen) -> Unit) {
-    Column(
-        Modifier.clickable { onSelect(target) }.padding(horizontal = 12.dp, vertical = 4.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(label, color = if (current == target) Gold else Muted, fontSize = 10.sp, letterSpacing = 1.sp, fontWeight = FontWeight.SemiBold)
+    Column(Modifier.clickable { onSelect(target) }.padding(horizontal = 8.dp, vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(label, color = if (current == target) Gold else Muted, fontSize = 9.sp, letterSpacing = .7.sp, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(5.dp))
-        Box(Modifier.width(20.dp).height(2.dp).background(if (current == target) Gold else Color.Transparent))
+        Box(Modifier.width(18.dp).height(2.dp).background(if (current == target) Gold else Color.Transparent))
     }
 }
 
 @Composable
 private fun PrimaryAction(title: String, subtitle: String, onClick: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().background(Gold, RoundedCornerShape(10.dp)).clickable { onClick() }.padding(17.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
+    Row(Modifier.fillMaxWidth().background(Gold, RoundedCornerShape(10.dp)).clickable { onClick() }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text(title, color = Ink, fontSize = 11.sp, letterSpacing = 1.2.sp, fontWeight = FontWeight.Bold)
+            Text(title, color = Ink, fontSize = 11.sp, letterSpacing = 1.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(4.dp))
-            Text(subtitle, color = Color(0xFF393027), fontSize = 11.sp)
+            Text(subtitle, color = Color(0xFF393027), fontSize = 10.sp)
         }
         Text("→", color = Ink, fontSize = 23.sp)
     }
@@ -283,12 +299,8 @@ private fun PrimaryAction(title: String, subtitle: String, onClick: () -> Unit) 
 
 @Composable
 private fun SecondaryAction(title: String, onClick: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().border(1.dp, Color(0xFF34414D), RoundedCornerShape(10.dp))
-            .clickable { onClick() }.padding(16.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(title, color = Paper, fontSize = 11.sp, letterSpacing = 1.1.sp, fontWeight = FontWeight.Medium)
+    Row(Modifier.fillMaxWidth().border(1.dp, Color(0xFF34414D), RoundedCornerShape(10.dp)).clickable { onClick() }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(title, color = Paper, fontSize = 11.sp, letterSpacing = 1.sp, fontWeight = FontWeight.Medium)
         Spacer(Modifier.weight(1f))
         Text("↗", color = Gold, fontSize = 18.sp)
     }
@@ -296,10 +308,7 @@ private fun SecondaryAction(title: String, onClick: () -> Unit) {
 
 @Composable
 private fun LeadRow(number: String, title: String, detail: String, onClick: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().clickable { onClick() }.padding(vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
+    Row(Modifier.fillMaxWidth().clickable { onClick() }.padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(number, color = Gold, fontSize = 12.sp)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
@@ -313,43 +322,41 @@ private fun LeadRow(number: String, title: String, detail: String, onClick: () -
 
 @Composable
 private fun MessageBubble(message: String, time: String, outgoing: Boolean) {
-    Column(
-        Modifier.fillMaxWidth().padding(bottom = 10.dp),
-        horizontalAlignment = if (outgoing) Alignment.End else Alignment.Start
-    ) {
-        Box(
-            Modifier.fillMaxWidth(.88f)
-                .background(if (outgoing) Color(0xFF263B3D) else PanelLight, RoundedCornerShape(13.dp))
-                .padding(14.dp)
-        ) {
-            Column {
-                Text(message, color = Paper, fontSize = 14.sp, lineHeight = 21.sp)
-                Spacer(Modifier.height(6.dp))
-                Text(time, color = Muted, fontSize = 9.sp, modifier = Modifier.align(Alignment.End))
-            }
+    Column(Modifier.fillMaxWidth().padding(bottom = 9.dp), horizontalAlignment = if (outgoing) Alignment.End else Alignment.Start) {
+        Column(Modifier.fillMaxWidth(.88f).background(if (outgoing) Color(0xFF263B3D) else Raised, RoundedCornerShape(13.dp)).padding(13.dp)) {
+            Text(message, color = Paper, fontSize = 14.sp, lineHeight = 21.sp)
+            Spacer(Modifier.height(5.dp))
+            Text(time, color = Muted, fontSize = 9.sp, modifier = Modifier.align(Alignment.End))
         }
     }
 }
 
 @Composable
-private fun EvidenceCard(id: String, title: String, detail: String, status: String) {
-    Column(
-        Modifier.fillMaxWidth().padding(bottom = 12.dp)
-            .background(Panel, RoundedCornerShape(12.dp)).padding(16.dp)
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Label(id, Gold)
-            Spacer(Modifier.weight(1f))
-            Label(status, Teal)
-        }
-        Spacer(Modifier.height(10.dp))
-        Text(title, color = Paper, fontSize = 16.sp, fontWeight = FontWeight.Medium)
-        Spacer(Modifier.height(6.dp))
+private fun EvidencePanel(id: String, title: String, detail: String) {
+    Column(Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(12.dp)).padding(15.dp)) {
+        Label(id, Gold)
+        Spacer(Modifier.height(7.dp))
+        Text(title, color = Paper, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+        Spacer(Modifier.height(5.dp))
         Text(detail, color = Muted, fontSize = 12.sp, lineHeight = 19.sp)
     }
 }
 
 @Composable
+private fun ChoiceCard(number: String, title: String, detail: String, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().background(Raised, RoundedCornerShape(10.dp)).clickable { onClick() }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(number, color = Gold, fontSize = 13.sp)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, color = Paper, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+            Spacer(Modifier.height(4.dp))
+            Text(detail, color = Muted, fontSize = 10.sp)
+        }
+        Text("›", color = Gold, fontSize = 20.sp)
+    }
+}
+
+@Composable
 private fun Label(value: String, color: Color) {
-    Text(value, color = color, fontSize = 9.sp, letterSpacing = 1.15.sp, fontWeight = FontWeight.SemiBold)
+    Text(value, color = color, fontSize = 9.sp, letterSpacing = 1.05.sp, fontWeight = FontWeight.SemiBold)
 }
