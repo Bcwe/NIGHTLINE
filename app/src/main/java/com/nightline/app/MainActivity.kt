@@ -1015,7 +1015,7 @@ private fun VoiceNarration(script: String) {
         }
         engine[0] = speaker
         onDispose {
-            player[0]?.runCatching { stop(); release() }
+            runCatching { player[0]?.stop(); player[0]?.release() }
             player[0] = null
             engine[0]?.stop()
             engine[0]?.shutdown()
@@ -1053,7 +1053,7 @@ private fun VoiceNarration(script: String) {
                     audioPlayer.setDataSource(context, Uri.parse(audioUrl))
                     audioPlayer.prepareAsync()
                 } catch (_: Exception) {
-                    player[0]?.runCatching { release() }
+                    runCatching { player[0]?.release() }
                     player[0] = null
                     speaker.speak(script, TextToSpeech.QUEUE_FLUSH, null, "nightline-device-fallback")
                     speaking = true
