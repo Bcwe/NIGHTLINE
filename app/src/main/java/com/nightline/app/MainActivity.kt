@@ -23,6 +23,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -51,18 +52,35 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun NightlineApp() {
+    val context = LocalContext.current
+    val save = remember(context) { context.getSharedPreferences("nightline_case_save", android.content.Context.MODE_PRIVATE) }
     var screen by remember { mutableStateOf(Screen.HOME) }
-    var phoneTab by remember { mutableStateOf("MESSAGES") }
-    var deletedRecovered by remember { mutableStateOf(false) }
-    var voiceMemoReviewed by remember { mutableStateOf(false) }
-    var photoFound by remember { mutableStateOf(false) }
-    var callFound by remember { mutableStateOf(false) }
-    var connected by remember { mutableStateOf(false) }
-    var suspect by remember { mutableStateOf("AVA REED") }
-    var interviewStep by remember { mutableStateOf(0) }
-    var nextLead by remember { mutableStateOf(false) }
-    var sceneStep by remember { mutableIntStateOf(0) }
-    var sceneClue by remember { mutableStateOf(false) }
+    var phoneTab by remember { mutableStateOf(save.getString("phoneTab", "MESSAGES") ?: "MESSAGES") }
+    var deletedRecovered by remember { mutableStateOf(save.getBoolean("deletedRecovered", false)) }
+    var voiceMemoReviewed by remember { mutableStateOf(save.getBoolean("voiceMemoReviewed", false)) }
+    var photoFound by remember { mutableStateOf(save.getBoolean("photoFound", false)) }
+    var callFound by remember { mutableStateOf(save.getBoolean("callFound", false)) }
+    var connected by remember { mutableStateOf(save.getBoolean("connected", false)) }
+    var suspect by remember { mutableStateOf(save.getString("suspect", "AVA REED") ?: "AVA REED") }
+    var interviewStep by remember { mutableIntStateOf(save.getInt("interviewStep", 0)) }
+    var nextLead by remember { mutableStateOf(save.getBoolean("nextLead", false)) }
+    var sceneStep by remember { mutableIntStateOf(save.getInt("sceneStep", 0)) }
+    var sceneClue by remember { mutableStateOf(save.getBoolean("sceneClue", false)) }
+    LaunchedEffect(phoneTab, deletedRecovered, voiceMemoReviewed, photoFound, callFound, connected, suspect, interviewStep, nextLead, sceneStep, sceneClue) {
+        save.edit()
+            .putString("phoneTab", phoneTab)
+            .putBoolean("deletedRecovered", deletedRecovered)
+            .putBoolean("voiceMemoReviewed", voiceMemoReviewed)
+            .putBoolean("photoFound", photoFound)
+            .putBoolean("callFound", callFound)
+            .putBoolean("connected", connected)
+            .putString("suspect", suspect)
+            .putInt("interviewStep", interviewStep)
+            .putBoolean("nextLead", nextLead)
+            .putInt("sceneStep", sceneStep)
+            .putBoolean("sceneClue", sceneClue)
+            .apply()
+    }
     val count = 1 + (if (photoFound) 1 else 0) + (if (callFound) 1 else 0)
     Surface(Modifier.fillMaxSize(), color = Ink) {
         Column(Modifier.fillMaxSize()) {
