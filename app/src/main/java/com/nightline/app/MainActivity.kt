@@ -1,6 +1,7 @@
 package com.nightline.app
 
 import android.os.Bundle
+import android.speech.tts.TextToSpeech
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.Canvas
@@ -28,6 +29,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import java.util.Locale
 
 private val Ink = Color(0xFF090D12)
 private val Panel = Color(0xFF111923)
@@ -916,6 +918,48 @@ private fun IllustratedPortrait(initials: String, tint: Color) {
     }
 }
 
+
+@Composable
+private fun VoiceNarration(script: String) {
+    val context = LocalContext.current
+    var ready by remember { mutableStateOf(false) }
+    var speaking by remember { mutableStateOf(false) }
+    val engine = remember { arrayOfNulls<TextToSpeech>(1) }
+    DisposableEffect(context) {
+        val speaker = TextToSpeech(context) { status ->
+            if (status == TextToSpeech.SUCCESS) {
+                engine[0]?.language = Locale.US
+                engine[0]?.setSpeechRate(0.92f)
+                engine[0]?.setPitch(0.88f)
+                ready = true
+            }
+        }
+        engine[0] = speaker
+        onDispose {
+            engine[0]?.stop()
+            engine[0]?.shutdown()
+            engine[0] = null
+            ready = false
+            speaking = false
+        }
+    }
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Color(0xFF15232D)).border(1.dp, Color(0xFF52616A).copy(alpha=.5f), RoundedCornerShape(10.dp)).clickable {
+        val speaker = engine[0]
+        if (speaker != null && ready) {
+            if (speaking) { speaker.stop(); speaking = false }
+            else { speaker.speak(script, TextToSpeech.QUEUE_FLUSH, null, "nightline-narration"); speaking = true }
+        }
+    }.padding(horizontal = 13.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(if (speaking) "■" else "▶", color = Gold, fontSize = 14.sp)
+        Spacer(Modifier.width(10.dp))
+        Column(Modifier.weight(1f)) {
+            Text(if (speaking) "STOP NARRATION" else "PLAY SCENE NARRATION", color = Paper, fontSize = 10.sp, letterSpacing = 1.sp, fontWeight = FontWeight.Bold)
+            Text(if (ready) "DEVICE VOICE • ENGLISH" else "INITIALISING VOICE ENGINE…", color = Muted, fontSize = 8.sp)
+        }
+        Text(if (ready) "AUDIO" else "…", color = Teal, fontSize = 8.sp)
+    }
+}
+
 @Composable
 private fun StoryIntroductionScreen(begin: () -> Unit, back: () -> Unit) {
     var page by remember { mutableIntStateOf(0) }
@@ -939,6 +983,16 @@ private fun StoryIntroductionScreen(begin: () -> Unit, back: () -> Unit) {
         Spacer(Modifier.height(16.dp))
         Row(horizontalArrangement=Arrangement.spacedBy(5.dp)){ repeat(total){i->Box(Modifier.weight(1f).height(3.dp).background(if(i<=page)Gold else Raised,CircleShape))} }
         Spacer(Modifier.height(15.dp))
+        VoiceNarration(when(page) {
+            0 -> "Blackwater never sleeps. For six months, people have vanished around the waterfront. Every missing-person report circles the same place: East Quay."
+            1 -> "Mara Voss is twenty-two. A photography student who documented abandoned buildings. She disappeared three nights ago. Her camera was found, but its memory card was removed."
+            2 -> "Ava Reed was Mara's roommate and closest friend. She says Mara left alone. Her last voice note asks why the side entrance light was already on."
+            3 -> "Elias Ward worked the East Quay night shift. His log says the building was locked all night. The access record says otherwise."
+            6 -> "Detective Lena Ortiz leads the missing-person investigation. She is sharp, exhausted, and frustrated by the gaps in the East Quay records."
+            9 -> "Detective Ortiz reveals that Mara was listed as cargo, not as a missing person."
+            else -> "Someone is watching this investigation. The next lead is waiting in the East Quay archive."
+        })
+        Spacer(Modifier.height(10.dp))
         when(page){
             0 -> {
                 Label("PROLOGUE  /  01 — THE CITY",Teal)
