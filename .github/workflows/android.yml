@@ -28,6 +28,8 @@ jobs:
           gradle-version: "8.9"
 
       - name: Build APK
+        env:
+          NIGHTLINE_VOICE_URL: ${{ secrets.NIGHTLINE_VOICE_URL }}
         run: gradle --no-daemon assembleDebug
 
       - name: Upload APK
