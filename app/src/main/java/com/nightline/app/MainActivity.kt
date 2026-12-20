@@ -36,7 +36,7 @@ private val Gold = Color(0xFFC6A36A)
 private val Muted = Color(0xFF8995A3)
 private val Paper = Color(0xFFE9E5DC)
 private val Teal = Color(0xFF78A9A5)
-private enum class Screen { HOME, CASE, PHONE, EVIDENCE, PEOPLE, SCENE, CHAPTER }
+private enum class Screen { HOME, APP, CASE, PHONE, EVIDENCE, PEOPLE, SCENE, CHAPTER }
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -56,6 +56,7 @@ private fun NightlineApp() {
     val context = LocalContext.current
     val save = remember(context) { context.getSharedPreferences("nightline_case_save", android.content.Context.MODE_PRIVATE) }
     var screen by remember { mutableStateOf(Screen.HOME) }
+    var selectedApp by remember { mutableStateOf("Messages") }
     var phoneTab by remember { mutableStateOf(save.getString("phoneTab", "MESSAGES") ?: "MESSAGES") }
     var deletedRecovered by remember { mutableStateOf(save.getBoolean("deletedRecovered", false)) }
     var voiceMemoReviewed by remember { mutableStateOf(save.getBoolean("voiceMemoReviewed", false)) }
@@ -96,7 +97,8 @@ private fun NightlineApp() {
         Column(Modifier.fillMaxSize()) {
             Box(Modifier.weight(1f)) {
                 when (screen) {
-                    Screen.HOME -> HomeScreen({ screen = Screen.CHAPTER }, { screen = Screen.PHONE }, { screen = Screen.EVIDENCE })
+                    Screen.HOME -> HomeScreen({ screen = Screen.CHAPTER }, { screen = Screen.PHONE }, { screen = Screen.EVIDENCE }) { selectedApp = it; screen = Screen.APP }
+                    Screen.APP -> PhoneAppScreen(selectedApp, { screen = Screen.HOME }, { screen = Screen.PHONE }, { screen = Screen.EVIDENCE }, { screen = Screen.CHAPTER }, { screen = Screen.SCENE })
                     Screen.CASE -> CaseScreen(count, nextLead, { screen = Screen.PHONE }, { screen = Screen.EVIDENCE }, { screen = Screen.PEOPLE })
                     Screen.PHONE -> PhoneScreen(phoneTab, { phoneTab = it }, photoFound, callFound, deletedRecovered, voiceMemoReviewed, { photoFound = true }, { callFound = true }, { deletedRecovered = true }, { voiceMemoReviewed = true })
                     Screen.EVIDENCE -> EvidenceScreen(photoFound, callFound, connected, { connected = true }, { screen = Screen.PEOPLE })
@@ -108,7 +110,7 @@ private fun NightlineApp() {
                     Screen.CHAPTER -> Chapter001Screen(chapterStage, chapterBranch, archiveEvidence, dockEvidence, witnessEvidence, finalDeduction, { chapterStage = it }, { chapterBranch = it }, { archiveEvidence = true }, { dockEvidence = true }, { witnessEvidence = true }, { finalDeduction = true }, { chapterStage = 0; screen = Screen.HOME })
                 }
             }
-            if (screen != Screen.HOME) BottomBar(screen) { screen = it }
+            if (screen != Screen.HOME && screen != Screen.APP) BottomBar(screen) { screen = it }
         }
     }
 }
@@ -140,7 +142,7 @@ private fun Page(content: @Composable ColumnScope.() -> Unit) {
 }
 
 @Composable
-private fun HomeScreen(start: () -> Unit, phone: () -> Unit, evidence: () -> Unit) {
+private fun HomeScreen(start: () -> Unit, phone: () -> Unit, evidence: () -> Unit, openApp: (String) -> Unit) {
     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF07182A), Color(0xFF06111F), Color(0xFF02070E))))) {
         Canvas(Modifier.fillMaxSize()) {
             val w = size.width
@@ -169,17 +171,17 @@ private fun HomeScreen(start: () -> Unit, phone: () -> Unit, evidence: () -> Uni
             Text("Mara's phone", color = Paper, fontSize = 25.sp, fontWeight = FontWeight.Light)
             Spacer(Modifier.height(22.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(17.dp)) {
-                PhoneAppIcon("▤", "Messages", Color(0xFF159BD1), phone)
-                PhoneAppIcon("☎", "Phone", Color(0xFF159C70), phone)
-                PhoneAppIcon("▦", "Calculator", Color(0xFF68413A), evidence)
-                PhoneAppIcon("◉", "Browser", Color(0xFF303B45), start)
+                PhoneAppIcon("▤", "Messages", Color(0xFF159BD1)) { openApp("Messages") }
+                PhoneAppIcon("☎", "Phone", Color(0xFF159C70)) { openApp("Phone") }
+                PhoneAppIcon("▦", "Calculator", Color(0xFF68413A)) { openApp("Calculator") }
+                PhoneAppIcon("◉", "Browser", Color(0xFF303B45)) { openApp("Browser") }
             }
             Spacer(Modifier.height(22.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(17.dp)) {
-                PhoneAppIcon("▰", "Notes", Color(0xFFC79E37), evidence)
-                PhoneAppIcon("▣", "Archive", Color(0xFF45616C), start)
-                PhoneAppIcon("✣", "Sidetrails", Color(0xFF5C626A), { start() })
-                PhoneAppIcon("⚙", "Settings", Color(0xFF35404A), evidence)
+                PhoneAppIcon("▰", "Notes", Color(0xFFC79E37)) { openApp("Notes") }
+                PhoneAppIcon("▣", "Archive", Color(0xFF45616C)) { openApp("Archive") }
+                PhoneAppIcon("✣", "Sidetrails", Color(0xFF5C626A)) { openApp("Sidetrails") }
+                PhoneAppIcon("⚙", "Settings", Color(0xFF35404A)) { openApp("Settings") }
             }
             Spacer(Modifier.height(24.dp))
             Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(17.dp)).background(Color(0xB90A1724)).border(1.dp, Color(0xFF53616D).copy(alpha = .35f), RoundedCornerShape(17.dp)).clickable { phone() }.padding(15.dp)) {
@@ -192,14 +194,136 @@ private fun HomeScreen(start: () -> Unit, phone: () -> Unit, evidence: () -> Uni
             }
             Spacer(Modifier.weight(1f))
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Color(0xB90D1C29)).padding(horizontal = 14.dp, vertical = 12.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
-                PhoneDockIcon("▤", "Messages", phone)
-                PhoneDockIcon("☎", "Calls", phone)
-                PhoneDockIcon("▧", "Gallery", evidence)
-                PhoneDockIcon("▣", "Case", start)
+                PhoneDockIcon("▤", "Messages") { openApp("Messages") }
+                PhoneDockIcon("☎", "Calls") { openApp("Phone") }
+                PhoneDockIcon("▧", "Gallery") { openApp("Gallery") }
+                PhoneDockIcon("▣", "Case") { openApp("Case") }
             }
             Spacer(Modifier.height(10.dp))
             Text("DEVICE ID  MV-01     •     NETWORK  OFFLINE", color = Color(0xFF718491), fontSize = 8.sp, letterSpacing = .8.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
         }
+    }
+}
+
+
+@Composable
+private fun PhoneAppScreen(app: String, back: () -> Unit, phone: () -> Unit, evidence: () -> Unit, chapter: () -> Unit, scene: () -> Unit) {
+    Page {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(36.dp).clip(RoundedCornerShape(11.dp)).background(Raised).clickable { back() }, Alignment.Center) {
+                Text("‹", color = Gold, fontSize = 25.sp)
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Label("MARA VOSS  /  DEVICE MV-01", Teal)
+                Text(app, color = Paper, fontSize = 25.sp, fontWeight = FontWeight.Medium)
+            }
+            Label("OFFLINE", Muted)
+        }
+        Spacer(Modifier.height(16.dp))
+        when (app) {
+            "Messages" -> {
+                EvidencePanel("MESSAGES / 14 THREADS", "Last conversation: Unknown", "A message arrived at 11:42 PM, three nights after Mara disappeared.")
+                Spacer(Modifier.height(10.dp))
+                PrimaryAction("OPEN MESSAGE THREAD", "Read the conversation and inspect its timestamps", phone)
+                Spacer(Modifier.height(10.dp))
+                ChoiceCard("01", "Ava Reed  •  8 messages", "“You said you were alone. I know that isn't true.”", phone)
+                Spacer(Modifier.height(8.dp))
+                ChoiceCard("02", "Unknown number  •  1 message", "“You were never supposed to find me.”", phone)
+                Spacer(Modifier.height(8.dp))
+                ChoiceCard("03", "Elias W.  •  3 messages", "A deleted attachment is referenced in the thread.", phone)
+            }
+            "Phone" -> {
+                EvidencePanel("RECENT CALLS / FORENSIC LOG", "02:13 AM — incoming / blocked", "A 19-second call was routed through a local exchange. The number was masked, but the route was not.")
+                Spacer(Modifier.height(10.dp))
+                PrimaryAction("INSPECT CALL HISTORY", "Compare the call with the recovered device log", phone)
+                Spacer(Modifier.height(10.dp))
+                EvidencePanel("VOICEMAIL / CORRUPTED", "No caller ID", "A faint mechanical pulse repeats behind the static. It resembles the East Quay sublevel ventilation.")
+            }
+            "Gallery" -> {
+                EvidencePanel("RECENTLY DELETED / 1 ITEM", "IMG_2048 — unknown room", "The image shows a concrete wall, a numbered service door and a reflection that does not match the room.")
+                Spacer(Modifier.height(10.dp))
+                Box(Modifier.fillMaxWidth().height(170.dp).clip(RoundedCornerShape(14.dp)).background(Brush.linearGradient(listOf(Color(0xFF53636B), Color(0xFF18232B), Color(0xFF080D12))))) {
+                    Canvas(Modifier.fillMaxSize()) {
+                        val w=size.width; val h=size.height
+                        drawRect(Color(0xFF0B1218), Offset(0f,h*.72f), Size(w,h*.28f))
+                        drawRect(Color(0xFF25343D), Offset(w*.35f,h*.12f), Size(w*.3f,h*.62f))
+                        drawRect(Color(0xFF070B10), Offset(w*.39f,h*.17f), Size(w*.22f,h*.53f))
+                        drawLine(Gold.copy(alpha=.7f), Offset(w*.5f,h*.18f), Offset(w*.5f,h*.68f), 2f)
+                        drawCircle(Color(0xFF9CB4B7).copy(alpha=.25f), w*.12f, Offset(w*.76f,h*.32f))
+                    }
+                    Label("RECOVERED IMAGE  /  LOW LIGHT", Gold)
+                }
+                Spacer(Modifier.height(10.dp))
+                PrimaryAction("COMPARE IMAGE WITH SCENE", "Open the East Quay service-room reconstruction", scene)
+            }
+            "Browser" -> {
+                Label("BROWSER HISTORY  /  PRIVATE MODE DISABLED", Gold)
+                EvidencePanel("SEARCH  /  3 DAYS AGO", "East Quay municipal access map", "Mara searched for a sublevel that does not appear on the public map.")
+                Spacer(Modifier.height(8.dp))
+                EvidencePanel("SEARCH  /  2 DAYS AGO", "Blackwater transit — night service", "A cached result lists a ferry service that was officially suspended six months ago.")
+                Spacer(Modifier.height(8.dp))
+                EvidencePanel("BOOKMARK / REDACTED", "The Blackwater List", "The page is unavailable. Its cached title contains six names and a timestamp for tomorrow.")
+                Spacer(Modifier.height(12.dp))
+                PrimaryAction("FOLLOW THE HIDDEN MAP", "Continue the investigation in Case 001", chapter)
+            }
+            "Notes" -> {
+                Label("PERSONAL NOTES  /  LAST EDITED 11:39 PM", Gold)
+                EvidencePanel("NOTE 01", "Don't trust the clock in the room.", "The wall clock is always 17 minutes slow. If they ask what time I arrived, check the station clock.")
+                Spacer(Modifier.height(8.dp))
+                EvidencePanel("NOTE 02", "Ava knows about the second entrance.", "She promised she would never use it again. I heard the lock turn anyway.")
+                Spacer(Modifier.height(8.dp))
+                EvidencePanel("UNSAVED DRAFT", "If I disappear...", "Look beneath the ferry timetable. Not the one outside. The old one.")
+                Spacer(Modifier.height(12.dp))
+                PrimaryAction("CHECK THE FERRY TERMINAL", "The note may identify a hidden lead", chapter)
+            }
+            "Archive" -> {
+                Label("LOCAL FILES  /  ENCRYPTED CACHE", Gold)
+                EvidencePanel("FOLDER / EAST QUAY", "Shift roster — damaged", "A supervisor code was used to override the archive door at 23:08.")
+                Spacer(Modifier.height(8.dp))
+                EvidencePanel("FOLDER / AUDIO", "Voice memo 07 — 00:51", "Mara whispers: “He has the key. He said the list was already signed.”")
+                Spacer(Modifier.height(8.dp))
+                EvidencePanel("FOLDER / SYSTEM", "Access log fragment", "One entry was erased manually. The deletion came from an administrator terminal.")
+                Spacer(Modifier.height(12.dp))
+                PrimaryAction("OPEN CASE FILE", "Compare the archive with your collected evidence", chapter)
+            }
+            "Calculator" -> {
+                Label("CALCULATOR  /  RECENT ENTRIES", Gold)
+                EvidencePanel("HISTORY", "23:08  →  00:26  →  02:13", "The gaps are not random. The first marks the override, the second the ferry ticket, and the last the call.")
+                Spacer(Modifier.height(8.dp))
+                EvidencePanel("UNFINISHED EQUATION", "17-minute clock offset", "Mara's note suggests the room clock was deliberately set back. The reported sighting time may be false.")
+                Spacer(Modifier.height(12.dp))
+                PrimaryAction("TEST THE TIMELINE", "Review the three-location deduction", chapter)
+            }
+            "Sidetrails" -> {
+                Label("NEARBY / COMMUNITY BOARD CACHE", Gold)
+                EvidencePanel("USER: NIGHTFERRY", "Anyone else hear the sublevel generator?", "It runs after midnight, even when the exchange is supposed to be closed.")
+                Spacer(Modifier.height(8.dp))
+                EvidencePanel("USER: LOWTIDE", "The old timetable is still there.", "They painted over the lower platform number. You can still see it when it rains.")
+                Spacer(Modifier.height(8.dp))
+                EvidencePanel("DIRECT MESSAGE / DELETED", "Stop looking for Mara.", "The sender account was created today using a device registered to the municipal network.")
+                Spacer(Modifier.height(12.dp))
+                PrimaryAction("INVESTIGATE THE SERVICE ROOM", "Inspect the location mentioned in the posts", scene)
+            }
+            "Settings" -> {
+                Label("DEVICE SETTINGS  /  MV-01", Gold)
+                EvidencePanel("PRIVACY", "Location services disabled", "Mara disabled location sharing shortly before the final call.")
+                Spacer(Modifier.height(8.dp))
+                EvidencePanel("SECURITY", "Unknown administrator profile", "A management profile was installed remotely. Its certificate belongs to a municipal contractor.")
+                Spacer(Modifier.height(8.dp))
+                EvidencePanel("BATTERY", "Last charge: 11:31 PM", "The phone remained active for 42 minutes after the final outgoing message.")
+            }
+            "Case" -> {
+                EvidencePanel("NIGHTLINE / CASE 001", "The Girl Who Called at 2:13", "Three nights after Mara Voss disappeared, her phone delivered a message from an unknown number.")
+                Spacer(Modifier.height(12.dp))
+                PrimaryAction("CONTINUE INVESTIGATION", "Review the case, choices and chapter ending", chapter)
+            }
+            else -> {
+                EvidencePanel("DEVICE APP", app, "No additional records have been recovered.")
+            }
+        }
+        Spacer(Modifier.height(18.dp))
+        SecondaryAction("RETURN TO MARA'S HOME SCREEN", back)
     }
 }
 
