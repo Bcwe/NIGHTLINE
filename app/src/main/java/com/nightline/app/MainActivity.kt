@@ -115,7 +115,28 @@ private fun NightlineApp() {
 
 @Composable
 private fun Page(content: @Composable ColumnScope.() -> Unit) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp, vertical = 24.dp), content = content)
+    Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF111B25), Ink, Color(0xFF070A0F))))) {
+        Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 11.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(30.dp).border(1.dp, Gold.copy(alpha = .75f), RoundedCornerShape(9.dp)), Alignment.Center) {
+                Text("N", color = Gold, fontSize = 15.sp, fontWeight = FontWeight.Light)
+            }
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f)) {
+                Text("NIGHTLINE", color = Paper, fontSize = 11.sp, letterSpacing = 2.4.sp, fontWeight = FontWeight.Bold)
+                Text("BLACKWATER CITY  /  INVESTIGATION UNIT", color = Muted, fontSize = 7.sp, letterSpacing = .9.sp)
+            }
+            Column(horizontalAlignment = Alignment.End) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(5.dp).background(Teal, CircleShape))
+                    Spacer(Modifier.width(5.dp))
+                    Text("SECURE", color = Teal, fontSize = 8.sp, letterSpacing = 1.sp)
+                }
+                Text("CASE 001  •  ACTIVE", color = Muted, fontSize = 7.sp)
+            }
+        }
+        Box(Modifier.fillMaxWidth().height(1.dp).background(Brush.horizontalGradient(listOf(Color.Transparent, Color(0xFF53616A), Color.Transparent))))
+        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 19.dp), content = content)
+    }
 }
 
 @Composable
@@ -420,42 +441,65 @@ private fun PeopleScreen(suspect: String, setSuspect: (String) -> Unit, step: In
 
 @Composable
 private fun BottomBar(screen: Screen, onSelect: (Screen) -> Unit) {
-    Row(Modifier.fillMaxWidth().background(Color(0xFF0D131B)).padding(vertical = 11.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
-        NavItem("CASE", Screen.CASE, screen, onSelect)
-        NavItem("PHONE", Screen.PHONE, screen, onSelect)
-        NavItem("EVIDENCE", Screen.EVIDENCE, screen, onSelect)
-        NavItem("PEOPLE", Screen.PEOPLE, screen, onSelect)
-        NavItem("SCENE", Screen.SCENE, screen, onSelect)
+    Row(Modifier.fillMaxWidth().background(Color(0xFF080D13)).border(1.dp, Color(0xFF26343D)).padding(top = 9.dp, bottom = 8.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+        NavItem("⌂", "CASE", Screen.CASE, screen, onSelect)
+        NavItem("▣", "PHONE", Screen.PHONE, screen, onSelect)
+        NavItem("⌕", "EVIDENCE", Screen.EVIDENCE, screen, onSelect)
+        NavItem("♙", "PEOPLE", Screen.PEOPLE, screen, onSelect)
+        NavItem("◎", "SCENE", Screen.SCENE, screen, onSelect)
     }
 }
 
 @Composable
-private fun NavItem(label: String, target: Screen, current: Screen, onSelect: (Screen) -> Unit) {
-    Column(Modifier.clickable { onSelect(target) }.padding(horizontal = 8.dp, vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(label, color = if (current == target) Gold else Muted, fontSize = 9.sp, letterSpacing = .7.sp, fontWeight = FontWeight.SemiBold)
-        Spacer(Modifier.height(5.dp))
-        Box(Modifier.width(18.dp).height(2.dp).background(if (current == target) Gold else Color.Transparent))
+private fun NavItem(glyph: String, label: String, target: Screen, current: Screen, onSelect: (Screen) -> Unit) {
+    val selected = current == target
+    Column(Modifier.widthIn(min = 56.dp).clip(RoundedCornerShape(10.dp)).clickable { onSelect(target) }.background(if (selected) Color(0xFF1A2932) else Color.Transparent).padding(horizontal = 8.dp, vertical = 5.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(glyph, color = if (selected) Gold else Muted, fontSize = 17.sp)
+        Spacer(Modifier.height(2.dp))
+        Text(label, color = if (selected) Paper else Muted, fontSize = 8.sp, letterSpacing = .55.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium)
+        Spacer(Modifier.height(4.dp))
+        Box(Modifier.width(17.dp).height(2.dp).background(if (selected) Gold else Color.Transparent, CircleShape))
     }
 }
 
 @Composable
 private fun PrimaryAction(title: String, subtitle: String, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().background(Gold, RoundedCornerShape(10.dp)).clickable { onClick() }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(13.dp)).background(Brush.horizontalGradient(listOf(Color(0xFFD9BC83), Gold, Color(0xFFB18C53)))).clickable { onClick() }.padding(horizontal = 16.dp, vertical = 15.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.width(3.dp).height(31.dp).background(Color(0xFF5E4930), CircleShape))
+        Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(title, color = Ink, fontSize = 11.sp, letterSpacing = 1.sp, fontWeight = FontWeight.Bold)
+            Text(title, color = Color(0xFF17140F), fontSize = 11.sp, letterSpacing = 1.05.sp, fontWeight = FontWeight.ExtraBold)
             Spacer(Modifier.height(4.dp))
-            Text(subtitle, color = Color(0xFF393027), fontSize = 10.sp)
+            Text(subtitle, color = Color(0xFF493B2A), fontSize = 10.sp, lineHeight = 14.sp)
         }
-        Text("→", color = Ink, fontSize = 23.sp)
+        Box(Modifier.size(29.dp).border(1.dp, Color(0xFF705A3B), CircleShape), Alignment.Center) { Text("›", color = Color(0xFF302516), fontSize = 22.sp) }
     }
 }
 
 @Composable
 private fun SecondaryAction(title: String, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().border(1.dp, Color(0xFF34414D), RoundedCornerShape(10.dp)).clickable { onClick() }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(title, color = Paper, fontSize = 11.sp, letterSpacing = 1.sp, fontWeight = FontWeight.Medium)
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color(0xFF111B24)).border(1.dp, Color(0xFF34434E), RoundedCornerShape(12.dp)).clickable { onClick() }.padding(horizontal = 15.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.width(3.dp).height(22.dp).background(Teal, CircleShape))
+        Spacer(Modifier.width(11.dp))
+        Text(title, color = Paper, fontSize = 10.sp, letterSpacing = .85.sp, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.weight(1f))
         Text("↗", color = Gold, fontSize = 18.sp)
+    }
+}
+
+@Composable
+private fun LeadRow(number: String, title: String, detail: String, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color(0xFF121C25)).border(1.dp, Color(0xFF273641), RoundedCornerShape(12.dp)).clickable { onClick() }.padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(34.dp).background(Color(0xFF27343D), RoundedCornerShape(9.dp)), Alignment.Center) {
+            Text(number, color = Gold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+        }
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, color = Paper, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+            Spacer(Modifier.height(4.dp))
+            Text(detail, color = Muted, fontSize = 10.sp, lineHeight = 15.sp)
+        }
+        Text("›", color = Gold, fontSize = 23.sp)
     }
 }
 
@@ -490,26 +534,34 @@ private fun MessageBubble(message: String, time: String, outgoing: Boolean) {
 
 @Composable
 private fun EvidencePanel(id: String, title: String, detail: String) {
-    Column(Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(12.dp)).padding(15.dp)) {
-        Label(id, Gold)
-        Spacer(Modifier.height(7.dp))
-        Text(title, color = Paper, fontSize = 15.sp, fontWeight = FontWeight.Medium)
-        Spacer(Modifier.height(5.dp))
-        Text(detail, color = Muted, fontSize = 12.sp, lineHeight = 19.sp)
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(13.dp)).background(Brush.horizontalGradient(listOf(Color(0xFF18242D), Color(0xFF101820)))).border(1.dp, Color(0xFF2A3944), RoundedCornerShape(13.dp)).padding(13.dp), verticalAlignment = Alignment.Top) {
+        Box(Modifier.width(3.dp).height(58.dp).background(Gold.copy(alpha = .8f), RoundedCornerShape(3.dp)))
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(id, color = Gold, fontSize = 8.sp, letterSpacing = .85.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.weight(1f))
+                Text("CASE FILE", color = Muted.copy(alpha = .8f), fontSize = 7.sp, letterSpacing = .8.sp)
+            }
+            Spacer(Modifier.height(7.dp))
+            Text(title, color = Paper, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, lineHeight = 19.sp)
+            Spacer(Modifier.height(5.dp))
+            Text(detail, color = Muted, fontSize = 11.sp, lineHeight = 17.sp)
+        }
     }
 }
 
 @Composable
 private fun ChoiceCard(number: String, title: String, detail: String, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().background(Raised, RoundedCornerShape(10.dp)).clickable { onClick() }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(number, color = Gold, fontSize = 13.sp)
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color(0xFF18232D)).border(1.dp, Color(0xFF33434F), RoundedCornerShape(12.dp)).clickable { onClick() }.padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(32.dp).background(Color(0xFF263640), RoundedCornerShape(9.dp)), Alignment.Center) { Text(number, color = Gold, fontSize = 11.sp, fontWeight = FontWeight.Bold) }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(title, color = Paper, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+            Text(title, color = Paper, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, lineHeight = 17.sp)
             Spacer(Modifier.height(4.dp))
-            Text(detail, color = Muted, fontSize = 10.sp)
+            Text(detail, color = Muted, fontSize = 10.sp, lineHeight = 15.sp)
         }
-        Text("›", color = Gold, fontSize = 20.sp)
+        Text("›", color = Gold, fontSize = 22.sp)
     }
 }
 
