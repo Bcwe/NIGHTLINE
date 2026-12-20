@@ -108,7 +108,7 @@ private fun NightlineApp() {
                 when (screen) {
                     Screen.HOME -> HomeScreen({ screen = Screen.INTRO }, { screen = Screen.PHONE }, { screen = Screen.EVIDENCE }) { selectedApp = it; screen = Screen.APP }
                     Screen.INTRO -> StoryIntroductionScreen({ screen = Screen.HOME }, { screen = Screen.HOME })
-                    Screen.APP -> PhoneAppScreen(selectedApp, { screen = Screen.HOME }, { screen = Screen.PHONE }, { screen = Screen.EVIDENCE }, { screen = Screen.CHAPTER }, { screen = Screen.SCENE }, avaMessageChoice, { avaMessageChoice = it }, { selectedApp = it }, lenaMessageChoice, { lenaMessageChoice = it }, eliasMessageChoice, { eliasMessageChoice = it })
+                    Screen.APP -> PhoneAppScreen(selectedApp, sceneFindings, { screen = Screen.HOME }, { screen = Screen.PHONE }, { screen = Screen.EVIDENCE }, { screen = Screen.CHAPTER }, { screen = Screen.SCENE }, avaMessageChoice, { avaMessageChoice = it }, { selectedApp = it }, lenaMessageChoice, { lenaMessageChoice = it }, eliasMessageChoice, { eliasMessageChoice = it })
                     Screen.CASE -> CaseScreen(count, nextLead, { screen = Screen.PHONE }, { screen = Screen.EVIDENCE }, { screen = Screen.PEOPLE })
                     Screen.PHONE -> PhoneScreen(phoneTab, { phoneTab = it }, photoFound, callFound, deletedRecovered, voiceMemoReviewed, { photoFound = true }, { callFound = true }, { deletedRecovered = true }, { voiceMemoReviewed = true })
                     Screen.EVIDENCE -> EvidenceScreen(photoFound, callFound, connected, { connected = true }, { screen = Screen.PEOPLE })
@@ -250,7 +250,7 @@ private fun HomeScreen(start: () -> Unit, phone: () -> Unit, evidence: () -> Uni
 
 
 @Composable
-private fun PhoneAppScreen(app: String, back: () -> Unit, phone: () -> Unit, evidence: () -> Unit, chapter: () -> Unit, scene: () -> Unit, avaChoice: Int, setAvaChoice: (Int) -> Unit, openThread: (String) -> Unit, lenaChoice: Int, setLenaChoice: (Int) -> Unit, eliasChoice: Int, setEliasChoice: (Int) -> Unit) {
+private fun PhoneAppScreen(app: String, sceneFindings: Int, back: () -> Unit, phone: () -> Unit, evidence: () -> Unit, chapter: () -> Unit, scene: () -> Unit, avaChoice: Int, setAvaChoice: (Int) -> Unit, openThread: (String) -> Unit, lenaChoice: Int, setLenaChoice: (Int) -> Unit, eliasChoice: Int, setEliasChoice: (Int) -> Unit) {
     Page {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(36.dp).clip(RoundedCornerShape(11.dp)).background(Raised).clickable { back() }, Alignment.Center) {
@@ -354,9 +354,9 @@ private fun PhoneAppScreen(app: String, back: () -> Unit, phone: () -> Unit, evi
                 }
                 Spacer(Modifier.height(13.dp))
                 DeviceRecordRow("?", "UNKNOWN NUMBER", "You were never supposed to find me.", "11:42", true, Gold) { phone() }
-                DeviceRecordRow("AR", "AVA REED", "Please. Don't make me say it here.", "11:36", true, Teal) { openThread("Ava Reed") }
-                DeviceRecordRow("EW", "ELIAS WARD", "A deleted attachment is referenced.", "00:54", false, Color(0xFF8C9BA6)) { openThread("Elias Ward") }
-                DeviceRecordRow("LO", "DET. LENA ORTIZ", "The signature is mine. The handwriting isn't.", "01:08", false, Color(0xFF9A8C7D)) { openThread("Lena Ortiz") }
+                DeviceRecordRow("AR", "AVA REED", if(avaChoice == 1) "Side door. Someone was already downstairs." else if(avaChoice == 2) "Then you already decided what happened." else "Please. Don't make me say it here.", "11:36", true, Teal) { openThread("Ava Reed") }
+                DeviceRecordRow("EW", "ELIAS WARD", if(eliasChoice == 1) "Grey access card. Serial number 7C." else if(eliasChoice == 2) "This number is monitored. Stop messaging." else "A deleted attachment is referenced.", "00:54", false, Color(0xFF8C9BA6)) { openThread("Elias Ward") }
+                DeviceRecordRow("LO", "DET. LENA ORTIZ", if(lenaChoice == 1) "Second login at 01:03. Records terminal R-09." else if(lenaChoice == 2) "Conversation ended. Trust withdrawn." else "The signature is mine. The handwriting isn't.", "01:08", false, Color(0xFF9A8C7D)) { openThread("Lena Ortiz") }
                 Spacer(Modifier.height(12.dp))
                 Label("END-TO-END ENCRYPTION  /  DEVICE ONLY", Muted)
             }
@@ -450,11 +450,21 @@ private fun PhoneAppScreen(app: String, back: () -> Unit, phone: () -> Unit, evi
                 DeviceRecordRow("▤", "EAST_QUAY_SHIFT_ROSTER.pdf", "Damaged document • 3 pages recovered", "PDF", true, Gold) { chapter() }
                 DeviceRecordRow("♫", "VOICE_MEMO_07.m4a", "00:51 • audio recovered from cache", "AUDIO", false, Teal) { phone() }
                 DeviceRecordRow("▧", "ACCESS_LOG_FRAGMENT.bin", "Manual deletion • administrator token", "BIN", false, Color(0xFF9CA9B1)) { evidence() }
+                Spacer(Modifier.height(8.dp))
+                val documented = sceneFindings.countOneBits()
+                DeviceRecordRow(if(documented == 4) "▣" else "⌑", "SUBLEVEL_R09_TRACE.idx", if(documented == 4) "Reconstruction complete • 4 corroborating traces" else "$documented of 4 field traces documented", "INDEX", documented == 4, if(documented == 4) Teal else Muted) { scene() }
+                if (documented == 4) {
+                    Spacer(Modifier.height(8.dp))
+                    EvidencePanel("RECOVERED INDEX / R-09", "A room hidden in the maintenance plan", "The door shim, chair movement, painted-over room code and solvent residue match a decommissioned sublevel room. R-09 was not merely abandoned; its records were deliberately erased.")
+                    Label("CROSS-REFERENCE UNLOCKED  /  EAST QUAY MAINTENANCE", Teal)
+                } else {
+                    Text("The R-09 index is incomplete. More physical traces are needed before the archive can reconstruct the room.", color=Muted, fontSize=11.sp, lineHeight=16.sp)
+                }
                 Spacer(Modifier.height(12.dp))
                 Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Color(0xFF111C24)).border(1.dp, Color(0xFF35444F), RoundedCornerShape(10.dp)).padding(12.dp)) {
                     Column {
                         Label("RECOVERY STATUS", Teal)
-                        Text("3 FILES INDEXED  •  1 DAMAGED  •  1 FLAGGED", color=Paper, fontSize=10.sp, letterSpacing=.5.sp)
+                        Text("4 FILES INDEXED  •  1 DAMAGED  •  1 FLAGGED", color=Paper, fontSize=10.sp, letterSpacing=.5.sp)
                         Text("The access log's deletion signature matches an administrator terminal, not a local user.", color=Muted, fontSize=11.sp, lineHeight=16.sp)
                     }
                 }
