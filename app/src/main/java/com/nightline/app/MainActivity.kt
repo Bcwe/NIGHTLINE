@@ -120,33 +120,79 @@ private fun Page(content: @Composable ColumnScope.() -> Unit) {
 @Composable
 private fun HomeScreen(start: () -> Unit, phone: () -> Unit, evidence: () -> Unit) {
     Page {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(8.dp).background(Teal, CircleShape))
-            Spacer(Modifier.width(9.dp))
-            Label("INDEPENDENT INVESTIGATION NETWORK", Teal)
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Label("BLACKWATER CITY  /  PRIVATE CASEWORK", Teal)
+                Spacer(Modifier.height(5.dp))
+                Text("NIGHTLINE", color = Paper, fontSize = 27.sp, letterSpacing = 5.sp, fontWeight = FontWeight.Light)
+            }
+            Box(Modifier.size(38.dp).border(1.dp, Color(0xFF394955), CircleShape), Alignment.Center) {
+                Text("NV", color = Gold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            }
         }
-        Spacer(Modifier.height(65.dp))
-        Box(Modifier.size(66.dp).border(1.dp, Gold, RoundedCornerShape(18.dp)), Alignment.Center) {
-            Text("N", color = Gold, fontSize = 37.sp, fontWeight = FontWeight.Light)
+        Spacer(Modifier.height(22.dp))
+        Row(Modifier.fillMaxWidth().background(Color(0xFF101A22), RoundedCornerShape(12.dp)).border(1.dp, Color(0xFF273743), RoundedCornerShape(12.dp)).padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(7.dp).background(Teal, CircleShape))
+            Spacer(Modifier.width(9.dp))
+            Label("SECURE SESSION  •  DEVICE ENCRYPTED", Teal)
+            Spacer(Modifier.weight(1f))
+            Label("ONLINE", Muted)
         }
         Spacer(Modifier.height(20.dp))
-        Text("NIGHTLINE", color = Paper, fontSize = 39.sp, letterSpacing = 7.sp, fontWeight = FontWeight.Light)
-        Spacer(Modifier.height(8.dp))
-        Label("EVERY DISAPPEARANCE LEAVES A SHADOW.", Gold)
-        Spacer(Modifier.height(42.dp))
-        Label("CASE 001  /  BLACKWATER CITY", Gold)
-        Spacer(Modifier.height(12.dp))
-        Text("THE GIRL WHO\nCALLED AT 2:13", color = Paper, fontSize = 29.sp, lineHeight = 35.sp)
-        Spacer(Modifier.height(12.dp))
-        Text("Mara Voss vanished. Three nights later, her phone sent a message from a place that officially does not exist.", color = Muted, fontSize = 14.sp, lineHeight = 22.sp)
-        Spacer(Modifier.height(25.dp))
-        PrimaryAction("OPEN CASE FILE", "Begin the investigation", start)
-        Spacer(Modifier.height(12.dp))
-        SecondaryAction("REVIEW PHONE RECORDS", phone)
-        Spacer(Modifier.height(12.dp))
-        SecondaryAction("EVIDENCE ARCHIVE", evidence)
-        Spacer(Modifier.height(30.dp))
-        Label("BUILD 0.2.0  •  INVESTIGATION UPDATE", Muted)
+        Box(Modifier.fillMaxWidth().height(285.dp).clip(RoundedCornerShape(20.dp)).background(Brush.verticalGradient(listOf(Color(0xFF293B47), Color(0xFF111B25), Color(0xFF080D13))))) {
+            Canvas(Modifier.fillMaxSize()) {
+                val w=size.width; val h=size.height
+                drawRect(Brush.verticalGradient(listOf(Color(0xFF40515A).copy(alpha=.15f), Color(0xFF05090D))))
+                for(i in 0..12) {
+                    val x=w*i/12f
+                    val bh=h*(.18f + ((i*37)%7)*.045f)
+                    drawRect(Color(0xFF080F16), Offset(x,h-bh), Size(w/13f+2f,bh))
+                    for(j in 0..3) drawRect(Gold.copy(alpha=.13f), Offset(x+8f+j*12f,h-bh+12f), Size(3f,4f))
+                }
+                drawRect(Color(0xFF070B10).copy(alpha=.8f), Offset(0f,h*.83f), Size(w,h*.17f))
+                for(i in 0..24) drawLine(Color(0xFF8AA2A8).copy(alpha=.12f), Offset(w*i/24f,h*.84f), Offset(w*i/24f-35f,h), 1f)
+            }
+            Column(Modifier.align(Alignment.BottomStart).padding(20.dp)) {
+                Label("CASE 001  /  MISSING PERSON", Gold)
+                Spacer(Modifier.height(9.dp))
+                Text("THE GIRL WHO\nCALLED AT 2:13", color=Paper, fontSize=29.sp, lineHeight=34.sp, fontWeight=FontWeight.Medium)
+                Spacer(Modifier.height(8.dp))
+                Text("MARA VOSS  •  LAST SIGNAL 02:13 AM", color=Color(0xFFC4D0D2), fontSize=10.sp, letterSpacing=1.sp)
+            }
+            Box(Modifier.align(Alignment.TopEnd).padding(15.dp).background(Color(0xAA080D12), RoundedCornerShape(8.dp)).padding(horizontal=10.dp, vertical=7.dp)) {
+                Label("NEW EVIDENCE", Teal)
+            }
+        }
+        Spacer(Modifier.height(18.dp))
+        Text("Three nights ago, Mara vanished.", color=Paper, fontSize=18.sp, fontWeight=FontWeight.Medium)
+        Spacer(Modifier.height(6.dp))
+        Text("Tonight, her phone came back online. The message contains a photograph of a room that does not appear on any city plan.", color=Muted, fontSize=13.sp, lineHeight=20.sp)
+        Spacer(Modifier.height(20.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.spacedBy(9.dp)) {
+            Column(Modifier.weight(1f).background(Panel, RoundedCornerShape(12.dp)).padding(13.dp)) {
+                Label("LAST KNOWN", Muted); Spacer(Modifier.height(7.dp))
+                Text("EAST QUAY", color=Paper, fontSize=13.sp, fontWeight=FontWeight.Bold)
+                Text("23:08 • ARCHIVE", color=Gold, fontSize=9.sp)
+            }
+            Column(Modifier.weight(1f).background(Panel, RoundedCornerShape(12.dp)).padding(13.dp)) {
+                Label("OPEN LEADS", Muted); Spacer(Modifier.height(7.dp))
+                Text("03 ACTIVE", color=Paper, fontSize=13.sp, fontWeight=FontWeight.Bold)
+                Text("1 UNVERIFIED", color=Teal, fontSize=9.sp)
+            }
+        }
+        Spacer(Modifier.height(20.dp))
+        PrimaryAction("RESUME INVESTIGATION", "Enter Case 001 • progress saved", start)
+        Spacer(Modifier.height(10.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.spacedBy(9.dp)) {
+            Box(Modifier.weight(1f).background(Raised, RoundedCornerShape(11.dp)).clickable { phone() }.padding(15.dp)) {
+                Column { Text("▣", color=Gold, fontSize=19.sp); Spacer(Modifier.height(7.dp)); Text("MARA'S PHONE", color=Paper, fontSize=10.sp, fontWeight=FontWeight.Bold) }
+            }
+            Box(Modifier.weight(1f).background(Raised, RoundedCornerShape(11.dp)).clickable { evidence() }.padding(15.dp)) {
+                Column { Text("⌕", color=Gold, fontSize=22.sp); Spacer(Modifier.height(4.dp)); Text("EVIDENCE FILE", color=Paper, fontSize=10.sp, fontWeight=FontWeight.Bold) }
+            }
+        }
+        Spacer(Modifier.height(18.dp))
+        Label("EVERY DISAPPEARANCE LEAVES A SHADOW.", Muted)
     }
 }
 
@@ -193,62 +239,93 @@ private fun CaseScreen(count: Int, unlocked: Boolean, phone: () -> Unit, evidenc
 @Composable
 private fun PhoneScreen(tab: String, setTab: (String) -> Unit, photoFound: Boolean, callFound: Boolean, deletedRecovered: Boolean, voiceMemoReviewed: Boolean, findPhoto: () -> Unit, findCall: () -> Unit, recoverDeleted: () -> Unit, reviewMemo: () -> Unit) {
     Page {
-        Label("DEVICE EXTRACTION  /  MV-01", Gold)
-        Spacer(Modifier.height(8.dp))
-        Text("Mara's phone", color = Paper, fontSize = 30.sp)
-        Label("LAST SYNC: 3 DAYS AGO • 23:08", Muted)
-        Spacer(Modifier.height(20.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Label("DEVICE FORENSICS  /  MV-01", Teal)
+                Spacer(Modifier.height(5.dp))
+                Text("Mara's iPhone", color=Paper, fontSize=27.sp, fontWeight=FontWeight.Medium)
+                Text("Recovered device • last active 3 days ago", color=Muted, fontSize=11.sp)
+            }
+            Box(Modifier.size(42.dp).background(Raised, CircleShape), Alignment.Center) { Text("MV", color=Gold, fontSize=12.sp, fontWeight=FontWeight.Bold) }
+        }
+        Spacer(Modifier.height(18.dp))
+        Row(Modifier.fillMaxWidth().background(Color(0xFF101A22), RoundedCornerShape(11.dp)).padding(12.dp), verticalAlignment=Alignment.CenterVertically) {
+            Box(Modifier.size(7.dp).background(Teal, CircleShape))
+            Spacer(Modifier.width(8.dp))
+            Label("LOCAL BACKUP MOUNTED", Teal)
+            Spacer(Modifier.weight(1f))
+            Label("23:08 SYNC", Muted)
+        }
+        Spacer(Modifier.height(18.dp))
+        Row(Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(13.dp)).padding(5.dp), horizontalArrangement=Arrangement.spacedBy(4.dp)) {
             listOf("MESSAGES", "DELETED", "CALLS", "MEDIA").forEach { name ->
-                Box(Modifier.weight(1f).background(if (tab == name) Gold else Panel, RoundedCornerShape(8.dp)).clickable { setTab(name) }.padding(vertical = 12.dp), Alignment.Center) {
-                    Text(name, color = if (tab == name) Ink else Muted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                Box(Modifier.weight(1f).background(if(tab==name) Color(0xFF31434A) else Color.Transparent, RoundedCornerShape(9.dp)).clickable { setTab(name) }.padding(vertical=12.dp), Alignment.Center) {
+                    Text(name, color=if(tab==name) Paper else Muted, fontSize=9.sp, fontWeight=FontWeight.Bold, letterSpacing=.35.sp)
                 }
             }
         }
-        Spacer(Modifier.height(18.dp))
-        when (tab) {
+        Spacer(Modifier.height(16.dp))
+        when(tab) {
             "MESSAGES" -> {
-                Label("THREAD  /  UNKNOWN NUMBER", Teal)
+                Row(Modifier.fillMaxWidth().padding(bottom=13.dp), verticalAlignment=Alignment.CenterVertically) {
+                    Box(Modifier.size(42.dp).background(Color(0xFF34434B), CircleShape), Alignment.Center) { Text("?", color=Gold, fontSize=20.sp) }
+                    Spacer(Modifier.width(11.dp))
+                    Column(Modifier.weight(1f)) { Text("Unknown Number", color=Paper, fontSize=14.sp, fontWeight=FontWeight.SemiBold); Text("+00 ••• ••• 0913", color=Muted, fontSize=10.sp) }
+                    Label("ENCRYPTED", Teal)
+                }
+                Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0xFF26343D)))
                 Spacer(Modifier.height(12.dp))
+                Label("TUESDAY  /  22:41", Muted)
+                Spacer(Modifier.height(14.dp))
                 MessageBubble("You said you deleted it. Tell me you deleted it.", "22:41", false)
                 MessageBubble("I did. I swear. Please stop calling me.", "22:44", true)
                 MessageBubble("Then why is it still happening?", "22:46", false)
                 MessageBubble("I can hear them in the hallway.", "22:48", true)
                 Spacer(Modifier.height(12.dp))
-                EvidencePanel("RECOVERED — 02:13", "You were never supposed to find me.", "A message sent after Mara vanished. Sender number masked.")
+                Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.Center) { Label("—  3 DAYS LATER  —", Gold) }
+                Spacer(Modifier.height(12.dp))
+                MessageBubble("You were never supposed to find me.", "02:13", false)
+                Spacer(Modifier.height(14.dp))
+                EvidencePanel("FORENSIC FLAG  /  E-001", "Message delivered after disappearance", "The sender is masked. The device was offline when the message arrived, then briefly reconnected through an unknown local network.")
             }
             "DELETED" -> {
-                Label("FRAGMENT RECOVERY / 3 ITEMS FOUND", Teal)
+                Label("RECOVERED FRAGMENTS  /  3 ITEMS", Teal)
                 Spacer(Modifier.height(12.dp))
-                EvidencePanel("DELETED THREAD / 22:51", "Mara ↔ UNKNOWN", "The thread was erased locally. Three fragments remain in the message database.")
+                EvidencePanel("THREAD  /  MARA ↔ UNKNOWN", "Conversation fragment", "Deleted locally. Three fragments remain in the device database.")
                 Spacer(Modifier.height(10.dp))
                 MessageBubble("If they ask, you never saw the lower level.", "22:51", false)
                 MessageBubble("I don't even know where the entrance is.", "22:53", true)
                 MessageBubble("You do. You showed me the mark.", "22:54", false)
                 Spacer(Modifier.height(12.dp))
-                if (!deletedRecovered) PrimaryAction("RESTORE DELETED THREAD", "Recover the surviving message fragments", recoverDeleted)
-                else EvidencePanel("E-004 / RESTORED", "The lower-level entrance", "Mara knew an entrance below the East Quay archive. The sender says she showed them a mark.")
+                if(!deletedRecovered) PrimaryAction("RESTORE THREAD", "Recover surviving message fragments", recoverDeleted)
+                else EvidencePanel("E-004 / RESTORED", "The lower-level entrance", "Mara knew an entrance below the East Quay archive.")
                 Spacer(Modifier.height(12.dp))
-                Label("AUDIO CACHE / VOICE NOTE 07", Gold)
-                EvidencePanel("00:09 • DAMAGED RECORDING", "“Don't use the front stairs...”", "A nine-second voice note is cached locally. The waveform metadata shows it was recorded in a moving lift.")
-                if (!voiceMemoReviewed) PrimaryAction("ANALYSE VOICE NOTE", "Preserve audio metadata for comparison", reviewMemo)
-                else Label("VOICE NOTE METADATA PRESERVED", Teal)
+                EvidencePanel("VOICE NOTE 07  /  00:09", "Damaged audio recording", "“Don't use the front stairs...” The recording was made inside a moving lift.")
+                if(!voiceMemoReviewed) PrimaryAction("ANALYSE AUDIO TRACE", "Preserve recording metadata", reviewMemo) else Label("AUDIO METADATA PRESERVED", Teal)
             }
             "CALLS" -> {
-                Label("RECOVERED CALL LOG", Teal)
+                Label("RECENT CALLS  /  DEVICE LOG", Teal)
                 Spacer(Modifier.height(12.dp))
-                EvidencePanel("23:08  •  OUTGOING", "00:04 — EAST QUAY SERVICE EXCHANGE", "The call lasted four seconds. The number is not in Mara's contacts.")
-                Spacer(Modifier.height(12.dp))
-                EvidencePanel("02:13  •  INCOMING", "UNKNOWN / ROUTED LOCALLY", "A second call was routed through a private exchange.")
-                Spacer(Modifier.height(12.dp))
-                if (!callFound) PrimaryAction("PRESERVE CALL RECORD", "Add the route to your evidence", findCall) else Label("CALL ROUTE SAVED TO EVIDENCE", Teal)
+                EvidencePanel("23:08  •  OUTGOING  •  00:04", "East Quay Service Exchange", "Unknown contact. Four-second connection. Cell handoff recorded near the archive.")
+                EvidencePanel("02:13  •  INCOMING  •  00:00", "Unknown / routed locally", "Call metadata shows a private exchange and no public carrier route.")
+                if(!callFound) PrimaryAction("PRESERVE CALL RECORD", "Add route metadata to evidence", findCall) else Label("CALL ROUTE ADDED TO EVIDENCE", Teal)
             }
             else -> {
-                Label("DAMAGED MEDIA RECOVERY", Teal)
+                Label("MEDIA VAULT  /  DAMAGED FILES", Teal)
                 Spacer(Modifier.height(12.dp))
-                EvidencePanel("IMAGE_0213.JPG", "A narrow concrete room. One chair. No windows.", "A faint painted marking is visible near the floor: E.Q. / S-4.")
+                Box(Modifier.fillMaxWidth().height(190.dp).background(Brush.linearGradient(listOf(Color(0xFF263A45), Color(0xFF090E14))), RoundedCornerShape(15.dp)), Alignment.Center) {
+                    Canvas(Modifier.fillMaxSize()) {
+                        val w=size.width; val h=size.height
+                        drawRect(Color(0xFF111A21).copy(alpha=.5f), Offset(w*.12f,h*.12f), Size(w*.76f,h*.76f))
+                        drawRect(Color(0xFF05080C), Offset(w*.39f,h*.22f), Size(w*.22f,h*.58f))
+                        drawLine(Gold.copy(alpha=.55f), Offset(w*.16f,h*.75f), Offset(w*.84f,h*.75f), 2f)
+                        drawCircle(Color(0xFFB7C4C1).copy(alpha=.16f), 45f, Offset(w*.5f,h*.48f))
+                    }
+                    Column(horizontalAlignment=Alignment.CenterHorizontally) { Text("IMAGE_0213.JPG", color=Paper, fontSize=12.sp, fontWeight=FontWeight.Bold); Spacer(Modifier.height(5.dp)); Label("PREVIEW DAMAGED  /  42% RECOVERED", Teal) }
+                }
                 Spacer(Modifier.height(12.dp))
-                if (!photoFound) PrimaryAction("RECOVER IMAGE DETAILS", "Preserve the marking as evidence", findPhoto) else Label("IMAGE DETAILS SAVED TO EVIDENCE", Teal)
+                EvidencePanel("IMAGE METADATA", "A narrow concrete room", "One chair. No windows. A painted mark near the floor reads E.Q. / S-4.")
+                if(!photoFound) PrimaryAction("EXTRACT IMAGE DETAILS", "Preserve the location marking", findPhoto) else Label("IMAGE DETAILS SAVED TO EVIDENCE", Teal)
             }
         }
     }
@@ -397,11 +474,15 @@ private fun LeadRow(number: String, title: String, detail: String, onClick: () -
 
 @Composable
 private fun MessageBubble(message: String, time: String, outgoing: Boolean) {
-    Column(Modifier.fillMaxWidth().padding(bottom = 9.dp), horizontalAlignment = if (outgoing) Alignment.End else Alignment.Start) {
-        Column(Modifier.fillMaxWidth(.88f).background(if (outgoing) Color(0xFF263B3D) else Raised, RoundedCornerShape(13.dp)).padding(13.dp)) {
-            Text(message, color = Paper, fontSize = 14.sp, lineHeight = 21.sp)
-            Spacer(Modifier.height(5.dp))
-            Text(time, color = Muted, fontSize = 9.sp, modifier = Modifier.align(Alignment.End))
+    Row(Modifier.fillMaxWidth().padding(bottom=9.dp), horizontalArrangement=if(outgoing) Arrangement.End else Arrangement.Start, verticalAlignment=Alignment.Bottom) {
+        if(!outgoing) {
+            Box(Modifier.size(23.dp).background(Color(0xFF35454D), CircleShape), Alignment.Center) { Text("?", color=Gold, fontSize=11.sp) }
+            Spacer(Modifier.width(6.dp))
+        }
+        Column(Modifier.widthIn(max=290.dp).fillMaxWidth(.84f).background(if(outgoing) Color(0xFF284846) else Color(0xFF202B35), RoundedCornerShape(topStart=if(outgoing) 16.dp else 5.dp, topEnd=16.dp, bottomEnd=if(outgoing) 5.dp else 16.dp, bottomStart=16.dp)).border(1.dp, if(outgoing) Color(0xFF3D6660) else Color(0xFF34434E), RoundedCornerShape(16.dp)).padding(horizontal=14.dp, vertical=11.dp)) {
+            Text(message, color=Paper, fontSize=14.sp, lineHeight=20.sp)
+            Spacer(Modifier.height(6.dp))
+            Text(time, color=Color(0xFFA8B4B7), fontSize=9.sp, modifier=Modifier.align(Alignment.End))
         }
     }
 }
