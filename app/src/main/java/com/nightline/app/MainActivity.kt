@@ -1729,7 +1729,7 @@ private fun Chapter001Screen(stage:Int, branch:String, archive:Boolean, dock:Boo
     EvidencePanel("CHAPTER 002 UNLOCKED / THE BLACKWATER LIST","A list of six names","Mara's name is crossed out. The next line is dated tomorrow—and carries your own case number.")
     Label("CHAPTER COMPLETE",Teal)
     Text("Case 001 is closed. The investigation is not.",color=Paper,fontSize=15.sp)
-    PrimaryAction("RETURN TO NIGHTLINE","Your choices and evidence are saved",home)
+    PrimaryAction("REVIEW INVESTIGATION RECAP","See what you uncovered before Chapter 002",home)
    }
   }
  }
