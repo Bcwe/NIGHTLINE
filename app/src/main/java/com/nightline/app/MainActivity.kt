@@ -277,7 +277,8 @@ private fun BottomBar(screen: Screen, onSelect: (Screen) -> Unit) {
         NavItem("CASE", Screen.CASE, screen, onSelect)
         NavItem("PHONE", Screen.PHONE, screen, onSelect)
         NavItem("EVIDENCE", Screen.EVIDENCE, screen, onSelect)
-        NavItem("PEOPLE", Screen.PEOPLE, screen, onSelect)\n        NavItem("SCENE", Screen.SCENE, screen, onSelect)
+        NavItem("PEOPLE", Screen.PEOPLE, screen, onSelect)
+        NavItem("SCENE", Screen.SCENE, screen, onSelect)
     }
 }
 
