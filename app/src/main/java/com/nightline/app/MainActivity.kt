@@ -141,7 +141,7 @@ private fun NightlineApp() {
                         if (it == 3 && connected) nextLead = true
                     })
                     Screen.SCENE -> CrimeSceneScreen(sceneStep, sceneClue, sceneFindings, sideTicket, sidePatch, { sceneStep = it }, { sceneClue = true }, { sceneFindings = sceneFindings or (1 shl sceneStep); if (sceneStep == 0) phoneCodeFound = true }, { sideTicket = true }, { sidePatch = true }, { screen = Screen.EVIDENCE })
-                    Screen.CHAPTER -> Chapter001Screen(chapterStage, chapterBranch, archiveEvidence, dockEvidence, witnessEvidence, finalDeduction, sideTicket, sidePatch, alternateDeduction, { chapterStage = it }, { chapterBranch = it }, { archiveEvidence = true }, { dockEvidence = true }, { witnessEvidence = true }, { finalDeduction = true }, { alternateDeduction = true }, { chapterStage = 0; screen = Screen.HOME })
+                    Screen.CHAPTER -> Chapter001Screen(chapterStage, chapterBranch, archiveEvidence, dockEvidence, witnessEvidence, finalDeduction, sideTicket, sidePatch, alternateDeduction, { chapterStage = it }, { chapterBranch = it }, { archiveEvidence = true }, { dockEvidence = true }, { witnessEvidence = true }, { finalDeduction = true }, { alternateDeduction = true; finalDeduction = true }, { chapterStage = 0; screen = Screen.HOME })
                 }
             }
             if (screen != Screen.HOME && screen != Screen.APP && screen != Screen.INTRO) BottomBar(screen) { screen = it }
@@ -1671,7 +1671,7 @@ private fun Chapter001Screen(stage:Int, branch:String, archive:Boolean, dock:Boo
      PrimaryAction("TRACE THE HIDDEN ROUTE","Combine the passenger ticket with the contractor solvent to identify the extraction route.",solveAlternate)
     }
     if(alternateSolved) EvidencePanel("ALTERNATE DEDUCTION / CONFIRMED","The contractor route is exposed","The unlogged passenger used the maintenance shuttle. Restricted solvent places the contractor crew inside R-09 after the official shutdown. The extraction was supported by an authorised third party.")
-    else if(solved){
+    if(solved){
      EvidencePanel("DEDUCTION ACCEPTED","One timeline, three corroborating locations","The active sublevel, falsified witness timing and second visitor establish a planned extraction.")
      PrimaryAction("CLOSE CASE 001","Read the final outcome",{setStage(3)})
     } else PrimaryAction("RETURN TO LOCATIONS","All three evidence sets are required",{setStage(0)})
