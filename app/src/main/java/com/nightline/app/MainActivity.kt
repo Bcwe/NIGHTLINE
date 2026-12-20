@@ -53,7 +53,7 @@ private val Gold = Color(0xFFC6A36A)
 private val Muted = Color(0xFF8995A3)
 private val Paper = Color(0xFFE9E5DC)
 private val Teal = Color(0xFF78A9A5)
-private enum class Screen { HOME, APP, INTRO, CASE, PHONE, EVIDENCE, PEOPLE, SCENE, CHAPTER, RECAP, CHAPTER_TWO }
+private enum class Screen { HOME, APP, INTRO, CASE, PHONE, EVIDENCE, PEOPLE, SCENE, CHAPTER, RECAP, CHAPTER_TWO, CHAPTER_THREE }
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -101,13 +101,19 @@ private fun NightlineApp() {
     var witnessEvidence by remember { mutableStateOf(save.getBoolean("witnessEvidence", false)) }
     var finalDeduction by remember { mutableStateOf(save.getBoolean("finalDeduction", false)) }
     var alternateDeduction by remember { mutableStateOf(save.getBoolean("alternateDeduction", false)) }
+    var chapterThreeStage by remember { mutableIntStateOf(save.getInt("chapterThreeStage", 0)) }
+    var reportPage by remember { mutableStateOf(save.getBoolean("reportPage", false)) }
+    var terminalAudio by remember { mutableStateOf(save.getBoolean("terminalAudio", false)) }
+    var visitorLog by remember { mutableStateOf(save.getBoolean("visitorLog", false)) }
+    var lenaBranch by remember { mutableStateOf(save.getString("lenaBranch", "") ?: "") }
+    var chapterThreeEnding by remember { mutableStateOf(save.getBoolean("chapterThreeEnding", false)) }
     var chapterTwoStage by remember { mutableIntStateOf(save.getInt("chapterTwoStage", 0)) }
     var dispatchBoard by remember { mutableStateOf(save.getBoolean("dispatchBoard", false)) }
     var lockerLedger by remember { mutableStateOf(save.getBoolean("lockerLedger", false)) }
     var yardCctv by remember { mutableStateOf(save.getBoolean("yardCctv", false)) }
     var nikoBranch by remember { mutableStateOf(save.getString("nikoBranch", "") ?: "") }
     var chapterTwoEnding by remember { mutableStateOf(save.getBoolean("chapterTwoEnding", false)) }
-    LaunchedEffect(chapterTwoStage, dispatchBoard, lockerLedger, yardCctv, nikoBranch, chapterTwoEnding, phoneUnlocked, phoneCodeFound, sideTicket, sidePatch, boardSeed, phoneTab, deletedRecovered, voiceMemoReviewed, photoFound, callFound, connected, suspect, interviewStep, nextLead, sceneStep, sceneClue, sceneFindings, chapterStage, chapterBranch, archiveEvidence, dockEvidence, witnessEvidence, finalDeduction, alternateDeduction, avaMessageChoice, lenaMessageChoice, eliasMessageChoice) {
+    LaunchedEffect(chapterThreeStage, reportPage, terminalAudio, visitorLog, lenaBranch, chapterThreeEnding, chapterTwoStage, dispatchBoard, lockerLedger, yardCctv, nikoBranch, chapterTwoEnding, phoneUnlocked, phoneCodeFound, sideTicket, sidePatch, boardSeed, phoneTab, deletedRecovered, voiceMemoReviewed, photoFound, callFound, connected, suspect, interviewStep, nextLead, sceneStep, sceneClue, sceneFindings, chapterStage, chapterBranch, archiveEvidence, dockEvidence, witnessEvidence, finalDeduction, alternateDeduction, avaMessageChoice, lenaMessageChoice, eliasMessageChoice) {
         save.edit()
             .putBoolean("phoneUnlocked", phoneUnlocked)
             .putBoolean("phoneCodeFound", phoneCodeFound)
@@ -126,6 +132,7 @@ private fun NightlineApp() {
             .putInt("chapterStage", chapterStage).putString("chapterBranch", chapterBranch)
             .putBoolean("archiveEvidence", archiveEvidence).putBoolean("dockEvidence", dockEvidence)
             .putBoolean("witnessEvidence", witnessEvidence).putBoolean("finalDeduction", finalDeduction).putBoolean("alternateDeduction", alternateDeduction)
+            .putInt("chapterThreeStage", chapterThreeStage).putBoolean("reportPage", reportPage).putBoolean("terminalAudio", terminalAudio).putBoolean("visitorLog", visitorLog).putString("lenaBranch", lenaBranch).putBoolean("chapterThreeEnding", chapterThreeEnding)
             .putInt("chapterTwoStage", chapterTwoStage).putBoolean("dispatchBoard", dispatchBoard).putBoolean("lockerLedger", lockerLedger).putBoolean("yardCctv", yardCctv).putString("nikoBranch", nikoBranch).putBoolean("chapterTwoEnding", chapterTwoEnding)
             .putInt("avaMessageChoice", avaMessageChoice)
             .putInt("lenaMessageChoice", lenaMessageChoice)
@@ -150,7 +157,8 @@ private fun NightlineApp() {
                     Screen.SCENE -> CrimeSceneScreen(sceneStep, sceneClue, sceneFindings, sideTicket, sidePatch, { sceneStep = it }, { sceneClue = true }, { sceneFindings = sceneFindings or (1 shl sceneStep); if (sceneStep == 0) phoneCodeFound = true }, { sideTicket = true }, { sidePatch = true }, { screen = Screen.EVIDENCE })
                     Screen.CHAPTER -> Chapter001Screen(chapterStage, chapterBranch, archiveEvidence, dockEvidence, witnessEvidence, finalDeduction, sideTicket, sidePatch, alternateDeduction, { chapterStage = it }, { chapterBranch = it }, { archiveEvidence = true }, { dockEvidence = true }, { witnessEvidence = true }, { finalDeduction = true }, { alternateDeduction = true; finalDeduction = true }, { chapterStage = 0; screen = Screen.RECAP })
                     Screen.RECAP -> ChapterOneRecapScreen(chapterBranch, archiveEvidence, dockEvidence, witnessEvidence, sideTicket, sidePatch, alternateDeduction, photoFound, callFound, deletedRecovered, voiceMemoReviewed) { screen = Screen.CHAPTER_TWO }
-                    Screen.CHAPTER_TWO -> ChapterTwoScreen(chapterTwoStage, dispatchBoard, lockerLedger, yardCctv, nikoBranch, chapterTwoEnding, alternateDeduction, sideTicket, sidePatch, chapterBranch, { chapterTwoStage = it }, { dispatchBoard = true }, { lockerLedger = true }, { yardCctv = true }, { nikoBranch = it }, { chapterTwoEnding = true; chapterTwoStage = 3 }, { screen = Screen.HOME })
+                    Screen.CHAPTER_TWO -> ChapterTwoScreen(chapterTwoStage, dispatchBoard, lockerLedger, yardCctv, nikoBranch, chapterTwoEnding, alternateDeduction, sideTicket, sidePatch, chapterBranch, { chapterTwoStage = it }, { dispatchBoard = true }, { lockerLedger = true }, { yardCctv = true }, { nikoBranch = it }, { chapterTwoEnding = true; chapterTwoStage = 3 }, { screen = Screen.HOME }, { screen = Screen.CHAPTER_THREE })
+                    Screen.CHAPTER_THREE -> ChapterThreeScreen(chapterThreeStage, reportPage, terminalAudio, visitorLog, lenaBranch, chapterThreeEnding, alternateDeduction, dispatchBoard, lockerLedger, yardCctv, nikoBranch, { chapterThreeStage = it }, { reportPage = true }, { terminalAudio = true }, { visitorLog = true }, { lenaBranch = it }, { chapterThreeEnding = true; chapterThreeStage = 3 }, { screen = Screen.HOME })
                 }
             }
             if (screen != Screen.HOME && screen != Screen.APP && screen != Screen.INTRO) BottomBar(screen) { screen = it }
@@ -1651,8 +1659,73 @@ private fun ChapterOneRecapScreen(branch:String, archive:Boolean, dock:Boolean, 
 }
 
 @Composable
+private fun ChapterThreeScreen(stage:Int, report:Boolean, audio:Boolean, visitor:Boolean, branch:String, ending:Boolean, alternate:Boolean, board:Boolean, ledger:Boolean, cctv:Boolean, nikoBranch:String,
+ setStage:(Int)->Unit, getReport:()->Unit, getAudio:()->Unit, getVisitor:()->Unit, setBranch:(String)->Unit, closeCase:()->Unit, home:()->Unit) {
+ Page {
+  Label("NIGHTLINE ORIGINAL / CASE 003", Gold); Spacer(Modifier.height(7.dp))
+  Text("THE OBSERVER", color=Paper, fontSize=29.sp, letterSpacing=1.4.sp)
+  Text("CHAPTER 003 / BLACKWATER MAJOR CRIMES", color=Teal, fontSize=9.sp, letterSpacing=1.1.sp)
+  Spacer(Modifier.height(12.dp))
+  Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.spacedBy(5.dp)) { (0..3).forEach { n -> Box(Modifier.weight(1f).height(3.dp).background(if(stage>=n) Gold else Raised, CircleShape)) } }
+  Spacer(Modifier.height(14.dp))
+  when(stage) {
+   0 -> {
+    Label("06:12 AM / POLICE ADMINISTRATION ANNEX", Gold)
+    Text("A report with your name on it.", color=Paper, fontSize=22.sp)
+    Text("The annex is almost empty. A cleaner leaves a trolley outside the records room. Your access badge opens a terminal that should have been disconnected years ago.", color=Muted, fontSize=13.sp, lineHeight=20.sp)
+    EvidencePanel("LOCATION / SEALED RECORDS", "The missing transfer page", if(report) "The recovered page lists Mara Voss as cargo transfer R-09. The authorisation bears Lena Ortiz's credentials—but the timestamp is from after she signed out." else "A physical copy of the East Quay transfer order was withheld from the case file. Recover the missing page.")
+    if(!report) PrimaryAction("RECOVER THE REPORT PAGE","Inspect the sealed records drawer",getReport)
+    EvidencePanel(if(audio) "AUDIO / RESTORED" else "TERMINAL CACHE / CORRUPTED","The midnight access recording",if(audio) "A voice says: 'Keep the investigator moving. They are following the route we left.' The speaker is not identified." else "The terminal retained a short audio fragment from the night the report was altered.")
+    if(!audio) PrimaryAction("RESTORE AUDIO FRAGMENT","Recover the cached terminal recording",getAudio)
+    EvidencePanel(if(visitor) "ENTRY LOG / RECOVERED" else "SECURITY / VISITOR REGISTER","The unlisted visitor",if(visitor) "A visitor entered using a temporary badge issued to an account that was closed six years ago." else "The physical visitor book has one page cut out. The digital log records a badge that no longer exists.")
+    if(!visitor) PrimaryAction("RECONSTRUCT VISITOR LOG","Compare the paper register with the badge cache",getVisitor)
+    Spacer(Modifier.height(10.dp))
+    PrimaryAction("REQUEST ORTIZ INTERVIEW","Detective Lena Ortiz • proceed to interview",{setStage(1)})
+    Text("EVIDENCE RECOVERED: ${listOf(report,audio,visitor).count{it}} / 3",color=Teal,fontSize=9.sp)
+   }
+   1 -> {
+    Label("PERSON OF INTEREST / INTERNAL AFFAIRS ROOM",Gold)
+    Text("DETECTIVE LENA ORTIZ",color=Paper,fontSize=25.sp,letterSpacing=1.1.sp)
+    PortraitCard("LENA ORTIZ","36 / MAJOR CRIMES / BLACKWATER","LO",Color(0xFF46545D))
+    EvidencePanel("OPENING STATEMENT","“I told you the report was altered.”","Ortiz says she never authorised Mara's transfer. She admits the credentials are hers, but says someone copied her sign-out token.")
+    if(branch.isBlank()) {
+     ChoiceCard("A","Show her the missing report page first.","Give her a chance to explain the signature before you reveal the audio.") { setBranch("REPORT_FIRST") }
+     Spacer(Modifier.height(8.dp))
+     ChoiceCard("B","Play the recording and watch her reaction.","The audio may expose what she knows—but could make her shut down.") { setBranch("AUDIO_FIRST") }
+    } else {
+     EvidencePanel("INTERVIEW PATH / "+branch,if(branch=="REPORT_FIRST")"The document-led approach" else "The audio-led approach",if(branch=="REPORT_FIRST")"Ortiz recognises the transfer code and says it was used by a closed unit called NIGHT WINDOW. She asks whether the visitor log survived." else "Ortiz reacts to the phrase 'keep the investigator moving'. She says it was an internal instruction, not a threat—and refuses to identify who issued it.")
+     PrimaryAction("COMPARE HER ACCOUNT","Move to the evidence contradiction board",{setStage(2)})
+    }
+    Text("NIKO VALE / "+if(nikoBranch=="COOPERATIVE")"COOPERATIVE STATEMENT" else if(nikoBranch=="CONFRONTATIONAL")"REMOTE CREDENTIAL CLAIM" else "UNRESOLVED",color=Muted,fontSize=8.sp)
+   }
+   2 -> {
+    Label("CONTRADICTION ANALYSIS / ORTIZ",Gold)
+    Text("Someone used the badge after it was dead.",color=Paper,fontSize=21.sp)
+    EvidencePanel(if(report)"VERIFIED / TRANSFER ORDER" else "MISSING / TRANSFER ORDER","Ortiz credentials",if(report)"The signature is genuine but the timestamp falls after Ortiz signed out." else "Without the withheld page, the credential claim cannot be independently tested.")
+    EvidencePanel(if(audio)"VERIFIED / TERMINAL AUDIO" else "MISSING / AUDIO","NIGHT WINDOW instruction",if(audio)"The recording confirms an internal observer was directing the investigation." else "The speaker and instruction remain unknown.")
+    EvidencePanel(if(visitor)"VERIFIED / VISITOR REGISTER" else "MISSING / VISITOR","Expired temporary badge",if(visitor)"The badge belongs to a closed account. Someone retained access long after the account was terminated." else "The missing page prevents identification of the unlisted visitor.")
+    EvidencePanel("CARRY-FORWARD / NORTHLINE", "Niko's dispatch chain",if(board && ledger && cctv)"Northline's route, contractor ledger and second vehicle support Ortiz's claim that the transfer was organised outside the official case system." else "The incomplete Northline record leaves the transfer route partly obscured.")
+    if(alternate) EvidencePanel("CASE 001 / HIDDEN ROUTE","The extraction was authorised","Your original contractor deduction links the transfer order to the same restricted R-09 supply chain.")
+    EvidencePanel("ORTIZ'S RESPONSE",if(branch=="REPORT_FIRST")"She gives you a name, not a confession." else "She asks you to stop the recording.","“NIGHT WINDOW was never a department. It was a watchlist. People who could see a case before it existed.”")
+    Spacer(Modifier.height(12.dp))
+    PrimaryAction("SEAL CHAPTER 003","Record the evidence and preserve Ortiz's statement",closeCase)
+   }
+   else -> {
+    Label("CHAPTER 003 / CASE FILE SEALED",Gold)
+    Text("YOU WERE ON THE LIST BEFORE MARA DISAPPEARED.",color=Paper,fontSize=24.sp,lineHeight=30.sp)
+    EvidencePanel("INVESTIGATION RESULT","NIGHT WINDOW identified",if(report && audio && visitor)"The missing report, cached instruction and expired badge establish a covert internal watchlist. Ortiz's credentials were copied after sign-out, and someone inside the annex retained access." else "The annex exposed a covert watchlist, but missing records leave the identity of the observer unresolved.")
+    EvidencePanel("LENA ORTIZ / FINAL STATEMENT","“I didn't put you on that list.”","Ortiz gives you a sealed envelope. Inside is a photograph of your desk, taken from across the street. The date is three days before Mara vanished.")
+    EvidencePanel("NEXT LEAD / CHAPTER 004","THE WATCHLIST","The envelope contains six names. Five are crossed out. The last is marked ACTIVE.")
+    Label("CHAPTER COMPLETE",Teal)
+    PrimaryAction("RETURN TO NIGHTLINE","Chapter 003 progress saved on this device",home)
+   }
+  }
+ }
+}
+
+@Composable
 private fun ChapterTwoScreen(stage:Int, board:Boolean, ledger:Boolean, cctv:Boolean, branch:String, ending:Boolean, alternate:Boolean, ticket:Boolean, solvent:Boolean, previousBranch:String,
- setStage:(Int)->Unit, getBoard:()->Unit, getLedger:()->Unit, getCctv:()->Unit, setBranch:(String)->Unit, closeCase:()->Unit, home:()->Unit) {
+ setStage:(Int)->Unit, getBoard:()->Unit, getLedger:()->Unit, getCctv:()->Unit, setBranch:(String)->Unit, closeCase:()->Unit, home:()->Unit, nextChapter:()->Unit) {
  Page {
   Label("NIGHTLINE ORIGINAL / CASE 002", Gold); Spacer(Modifier.height(7.dp))
   Text("THE BLACKWATER LIST", color=Paper, fontSize=27.sp)
@@ -1716,7 +1789,8 @@ private fun ChapterTwoScreen(stage:Int, board:Boolean, ledger:Boolean, cctv:Bool
     EvidencePanel("NIKO VALE / FINAL STATEMENT","“Ask who watches the watchers.”","Niko slides a printed still across the table. It shows the investigator entering the terminal. The image was captured before the investigator arrived.")
     EvidencePanel("NEW LEAD / CHAPTER 003","THE OBSERVER","A name is written on the back of the still: L. ORTIZ. The same name appears in the sealed police report from East Quay.")
     Spacer(Modifier.height(12.dp))
-    PrimaryAction("RETURN TO NIGHTLINE","Chapter 002 progress saved on this device",home)
+    PrimaryAction("CONTINUE TO CHAPTER 003","The Observer • Blackwater Major Crimes",nextChapter)
+    Spacer(Modifier.height(8.dp)); SecondaryAction("RETURN TO NIGHTLINE",home)
    }
   }
  }
