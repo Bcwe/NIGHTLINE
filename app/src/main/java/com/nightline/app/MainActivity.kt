@@ -191,11 +191,27 @@ private fun HomeScreen(start: () -> Unit, phone: () -> Unit, evidence: () -> Uni
                 Spacer(Modifier.weight(1f))
                 Text("◉  ▰", color = Color(0xFFB7C5CE), fontSize = 11.sp)
             }
-            Spacer(Modifier.height(24.dp))
-            Text("WEDNESDAY  •  11:48 PM", color = Color(0xFF9EAFBC), fontSize = 9.sp, letterSpacing = 1.4.sp)
-            Spacer(Modifier.height(4.dp))
-            Text("Mara's phone", color = Paper, fontSize = 25.sp, fontWeight = FontWeight.Light)
             Spacer(Modifier.height(22.dp))
+            Text("WEDNESDAY  /  BLACKWATER CITY", color = Color(0xFF9EAFBC), fontSize = 9.sp, letterSpacing = 1.7.sp, fontWeight = FontWeight.Medium)
+            Spacer(Modifier.height(1.dp))
+            Row(verticalAlignment = Alignment.Bottom) {
+                Text("11:48", color = Paper, fontSize = 43.sp, lineHeight = 47.sp, fontWeight = FontWeight.ExtraLight, letterSpacing = (-1.8).sp)
+                Spacer(Modifier.width(8.dp))
+                Column(Modifier.padding(bottom = 7.dp)) {
+                    Text("PM", color = Gold, fontSize = 11.sp, letterSpacing = 1.5.sp, fontWeight = FontWeight.Bold)
+                    Text("MV-01", color = Muted, fontSize = 8.sp, letterSpacing = 1.sp)
+                }
+                Spacer(Modifier.weight(1f))
+                Column(horizontalAlignment = Alignment.End, modifier = Modifier.padding(bottom = 7.dp)) {
+                    Text("RAIN  •  8°", color = Color(0xFFB8C8D0), fontSize = 9.sp, letterSpacing = .8.sp)
+                    Text("WATERFRONT", color = Muted, fontSize = 7.sp, letterSpacing = 1.sp)
+                }
+            }
+            Box(Modifier.fillMaxWidth().height(1.dp).background(Brush.horizontalGradient(listOf(Color.Transparent, Color(0xFF8BA1AB).copy(alpha=.38f), Color.Transparent))))
+            Spacer(Modifier.height(14.dp))
+            Text("MARA VOSS", color = Paper, fontSize = 12.sp, letterSpacing = 2.2.sp, fontWeight = FontWeight.SemiBold)
+            Text("PERSONAL DEVICE  /  LAST SYNC 23:41", color = Color(0xFF8497A3), fontSize = 8.sp, letterSpacing = .8.sp)
+            Spacer(Modifier.height(17.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(17.dp)) {
                 PhoneAppIcon("▤", "Messages", Color(0xFF159BD1)) { openApp("Messages") }
                 PhoneAppIcon("☎", "Phone", Color(0xFF159C70)) { openApp("Phone") }
@@ -436,22 +452,35 @@ private fun PhoneAppScreen(app: String, back: () -> Unit, phone: () -> Unit, evi
 @Composable
 private fun PhoneAppIcon(glyph: String, label: String, tint: Color, onClick: () -> Unit) {
     Column(Modifier.width(64.dp).clickable { onClick() }, horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(14.dp)).background(Brush.verticalGradient(listOf(tint, tint.copy(alpha = .78f)))).border(1.dp, Color.White.copy(alpha = .16f), RoundedCornerShape(14.dp)), Alignment.Center) {
-            Text(glyph, color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.Light)
+        Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(17.dp))
+            .background(Brush.linearGradient(listOf(tint.copy(alpha=.98f), tint.copy(alpha=.66f), Color(0xFF111923))))
+            .border(1.dp, Color.White.copy(alpha = .19f), RoundedCornerShape(17.dp)), Alignment.Center) {
+            Box(Modifier.fillMaxSize().padding(1.dp).clip(RoundedCornerShape(16.dp))
+                .background(Brush.verticalGradient(listOf(Color.White.copy(alpha=.12f), Color.Transparent, Color.Black.copy(alpha=.16f))))) {}
+            Box(Modifier.size(39.dp).clip(CircleShape).background(Color.Black.copy(alpha=.14f))
+                .border(1.dp, Color.White.copy(alpha=.12f), CircleShape), Alignment.Center) {
+                Text(glyph, color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Light)
+            }
+            if (label == "Messages" || label == "Archive") {
+                Box(Modifier.align(Alignment.TopEnd).padding(5.dp).size(7.dp).background(if(label=="Messages") Color(0xFFE77F70) else Gold, CircleShape)
+                    .border(1.dp, tint, CircleShape))
+            }
         }
-        Spacer(Modifier.height(7.dp))
-        Text(label, color = Color(0xFFE0E5E9), fontSize = 10.sp, maxLines = 1)
+        Spacer(Modifier.height(6.dp))
+        Text(label, color = Color(0xFFE0E5E9), fontSize = 9.sp, maxLines = 1, letterSpacing = .1.sp)
     }
 }
 
 @Composable
 private fun PhoneDockIcon(glyph: String, label: String, onClick: () -> Unit) {
-    Column(Modifier.clickable { onClick() }, horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.size(38.dp).clip(RoundedCornerShape(11.dp)).background(Color(0xFF263847)), Alignment.Center) {
-            Text(glyph, color = Color(0xFFE5D5B6), fontSize = 20.sp)
+    Column(Modifier.width(48.dp).clickable { onClick() }, horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.size(40.dp).clip(RoundedCornerShape(13.dp))
+            .background(Brush.verticalGradient(listOf(Color(0xFF344A5A), Color(0xFF1B2A37))))
+            .border(1.dp, Color.White.copy(alpha=.12f), RoundedCornerShape(13.dp)), Alignment.Center) {
+            Text(glyph, color = Color(0xFFE5D5B6), fontSize = 20.sp, fontWeight = FontWeight.Light)
         }
         Spacer(Modifier.height(4.dp))
-        Text(label, color = Color(0xFFB9C5CC), fontSize = 8.sp)
+        Text(label, color = Color(0xFFB9C5CC), fontSize = 8.sp, letterSpacing = .2.sp)
     }
 }
 
