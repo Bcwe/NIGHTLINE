@@ -402,34 +402,61 @@ private fun PhoneAppScreen(app: String, back: () -> Unit, phone: () -> Unit, evi
                 PrimaryAction("COMPARE IMAGE WITH SCENE", "Open the East Quay service-room reconstruction", scene)
             }
             "Browser" -> {
-                Label("BROWSER HISTORY  /  PRIVATE MODE DISABLED", Gold)
-                EvidencePanel("SEARCH  /  3 DAYS AGO", "East Quay municipal access map", "Mara searched for a sublevel that does not appear on the public map.")
-                Spacer(Modifier.height(8.dp))
-                EvidencePanel("SEARCH  /  2 DAYS AGO", "Blackwater transit — night service", "A cached result lists a ferry service that was officially suspended six months ago.")
-                Spacer(Modifier.height(8.dp))
-                EvidencePanel("BOOKMARK / REDACTED", "The Blackwater List", "The page is unavailable. Its cached title contains six names and a timestamp for tomorrow.")
+                Label("BROWSER  /  PRIVATE MODE OFF", Gold)
+                Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(13.dp)).background(Color(0xFF202D36)).border(1.dp, Color(0xFF43515A), RoundedCornerShape(13.dp)).padding(11.dp)) {
+                    Row(verticalAlignment=Alignment.CenterVertically) {
+                        Text("⌕", color=Teal, fontSize=20.sp)
+                        Spacer(Modifier.width(8.dp))
+                        Text("east quay sublevel access map", color=Paper, fontSize=11.sp)
+                    }
+                }
+                Spacer(Modifier.height(13.dp))
+                Label("RECENT SEARCHES", Muted)
+                DeviceRecordRow("⌕", "EAST QUAY ACCESS MAP", "No public sublevel appears on the plan.", "3D", false, Teal) { scene() }
+                DeviceRecordRow("⌕", "BLACKWATER NIGHT FERRY", "Suspended service • cached route found.", "2D", false, Teal) { chapter() }
                 Spacer(Modifier.height(12.dp))
-                PrimaryAction("FOLLOW THE HIDDEN MAP", "Continue the investigation in Case 001", chapter)
+                Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color(0xFF171E25)).border(1.dp, Color(0xFF3B3330), RoundedCornerShape(12.dp)).padding(13.dp)) {
+                    Column {
+                        Label("BOOKMARK  /  CONNECTION UNAVAILABLE", Color(0xFFE18A7D))
+                        Text("THE BLACKWATER LIST", color=Paper, fontSize=17.sp, fontWeight=FontWeight.SemiBold)
+                        Text("Six names cached. One entry crossed out. Last modified tomorrow.", color=Muted, fontSize=11.sp, lineHeight=16.sp)
+                    }
+                }
             }
             "Notes" -> {
-                Label("PERSONAL NOTES  /  LAST EDITED 11:39 PM", Gold)
-                EvidencePanel("NOTE 01", "Don't trust the clock in the room.", "The wall clock is always 17 minutes slow. If they ask what time I arrived, check the station clock.")
-                Spacer(Modifier.height(8.dp))
-                EvidencePanel("NOTE 02", "Ava knows about the second entrance.", "She promised she would never use it again. I heard the lock turn anyway.")
-                Spacer(Modifier.height(8.dp))
-                EvidencePanel("UNSAVED DRAFT", "If I disappear...", "Look beneath the ferry timetable. Not the one outside. The old one.")
+                Label("NOTES  /  LAST EDITED 11:39 PM", Gold)
+                Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color(0xFFE6DFCB)).padding(16.dp)) {
+                    Column {
+                        Text("FIELD NOTES", color=Color(0xFF665B49), fontSize=9.sp, letterSpacing=2.sp, fontWeight=FontWeight.Bold)
+                        Spacer(Modifier.height(12.dp))
+                        Text("Don't trust the clock in the room.", color=Color(0xFF282923), fontSize=19.sp, lineHeight=24.sp, fontWeight=FontWeight.SemiBold)
+                        Text("The wall clock is always 17 minutes slow. If they ask what time I arrived, check the station clock.", color=Color(0xFF4B493F), fontSize=12.sp, lineHeight=18.sp)
+                        Spacer(Modifier.height(13.dp))
+                        Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0xFFB8AD96)))
+                        Spacer(Modifier.height(12.dp))
+                        Text("AVA KNOWS ABOUT THE SECOND ENTRANCE.", color=Color(0xFF514B40), fontSize=12.sp, fontWeight=FontWeight.Bold)
+                        Text("She promised she would never use it again. I heard the lock turn anyway.", color=Color(0xFF4B493F), fontSize=11.sp, lineHeight=17.sp)
+                        Spacer(Modifier.height(12.dp))
+                        Text("UNSAVED DRAFT", color=Color(0xFF8A5848), fontSize=8.sp, letterSpacing=1.3.sp)
+                        Text("If I disappear… look beneath the ferry timetable. Not the one outside. The old one.", color=Color(0xFF4B493F), fontSize=12.sp, lineHeight=18.sp)
+                    }
+                }
                 Spacer(Modifier.height(12.dp))
-                PrimaryAction("CHECK THE FERRY TERMINAL", "The note may identify a hidden lead", chapter)
+                PrimaryAction("CHECK THE FERRY TERMINAL", "Follow Mara's handwritten lead", chapter)
             }
             "Archive" -> {
-                Label("LOCAL FILES  /  ENCRYPTED CACHE", Gold)
-                EvidencePanel("FOLDER / EAST QUAY", "Shift roster — damaged", "A supervisor code was used to override the archive door at 23:08.")
-                Spacer(Modifier.height(8.dp))
-                EvidencePanel("FOLDER / AUDIO", "Voice memo 07 — 00:51", "Mara whispers: “He has the key. He said the list was already signed.”")
-                Spacer(Modifier.height(8.dp))
-                EvidencePanel("FOLDER / SYSTEM", "Access log fragment", "One entry was erased manually. The deletion came from an administrator terminal.")
+                Label("FILES  /  LOCAL ENCRYPTED STORAGE", Gold)
+                DeviceRecordRow("▤", "EAST_QUAY_SHIFT_ROSTER.pdf", "Damaged document • 3 pages recovered", "PDF", true, Gold) { chapter() }
+                DeviceRecordRow("♫", "VOICE_MEMO_07.m4a", "00:51 • audio recovered from cache", "AUDIO", false, Teal) { phone() }
+                DeviceRecordRow("▧", "ACCESS_LOG_FRAGMENT.bin", "Manual deletion • administrator token", "BIN", false, Color(0xFF9CA9B1)) { evidence() }
                 Spacer(Modifier.height(12.dp))
-                PrimaryAction("OPEN CASE FILE", "Compare the archive with your collected evidence", chapter)
+                Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Color(0xFF111C24)).border(1.dp, Color(0xFF35444F), RoundedCornerShape(10.dp)).padding(12.dp)) {
+                    Column {
+                        Label("RECOVERY STATUS", Teal)
+                        Text("3 FILES INDEXED  •  1 DAMAGED  •  1 FLAGGED", color=Paper, fontSize=10.sp, letterSpacing=.5.sp)
+                        Text("The access log's deletion signature matches an administrator terminal, not a local user.", color=Muted, fontSize=11.sp, lineHeight=16.sp)
+                    }
+                }
             }
             "Calculator" -> {
                 Label("CALCULATOR  /  RECENT ENTRIES", Gold)
