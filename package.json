@@ -1,0 +1,12 @@
+{
+  "name": "nightline-voice-host",
+  "version": "1.0.0",
+  "private": true,
+  "description": "NIGHTLINE secure AI narrator API",
+  "scripts": {
+    "start": "node voice-service/server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
