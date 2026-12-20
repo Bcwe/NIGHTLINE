@@ -571,7 +571,7 @@ private fun Chapter001Screen(stage:Int, branch:String, archive:Boolean, dock:Boo
     ChoiceCard("B","Confront Elias with the access record","High pressure; he admits lending an override key but withholds the supervisor's name."){setBranch("ELIAS")}
     if(branch.isNotBlank()){
      Spacer(Modifier.height(12.dp))
-     EvidencePanel("BRANCH COMMITTED / "+branch,if(branch=="AVA")"Ava's cooperation":"Elias under pressure",if(branch=="AVA")"Ava admits she let Mara enter through a side door. She insists a third person was already inside." else "Elias admits he lent his override key after an order to falsify the alarm log. He refuses to name the supervisor.")
+     EvidencePanel("BRANCH COMMITTED / "+branch,if(branch=="AVA") "Ava's cooperation" else "Elias under pressure",if(branch=="AVA")"Ava admits she let Mara enter through a side door. She insists a third person was already inside." else "Elias admits he lent his override key after an order to falsify the alarm log. He refuses to name the supervisor.")
      PrimaryAction("FOLLOW THIS LEAD","Your choice changes the official case record",{setStage(2)})
     }
    }
