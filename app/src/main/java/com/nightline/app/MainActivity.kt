@@ -69,7 +69,7 @@ private fun NightlineApp() {
                     Screen.EVIDENCE -> EvidenceScreen(photoFound, callFound, connected, { connected = true }, { screen = Screen.PEOPLE })
                     Screen.PEOPLE -> PeopleScreen(suspect, { suspect = it; interviewStep = 0 }, interviewStep, connected, {
                         interviewStep = it
-                        if (it == 2 && connected) nextLead = true
+                        if (it == 3 && connected) nextLead = true
                     })
                 }
             }
@@ -254,7 +254,7 @@ private fun PeopleScreen(suspect: String, setSuspect: (String) -> Unit, step: In
         Spacer(Modifier.height(10.dp))
         ChoiceCard("01", if (suspect == "AVA REED") "Ask about Mara's last night at home" else "Ask about the 23:08 service call", "Start with an open question.") { choose(1) }
         Spacer(Modifier.height(8.dp))
-        ChoiceCard("02", if (suspect == "AVA REED") "Ask why Mara feared the hallway" else "Ask who can access exchange S-4", "Press for a detail they may have omitted.") { choose(2) }
+        ChoiceCard("02", if (suspect == "AVA REED") "Challenge her timeline" else "Challenge the shutdown claim", "Press for a detail they may have omitted.") { choose(2) }
         Spacer(Modifier.height(8.dp))
         ChoiceCard("03", "Present the East Quay evidence", if (connected) "Use your verified deduction." else "Requires a confirmed evidence connection.") { if (connected) choose(2) }
         if (step > 0) {
