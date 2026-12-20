@@ -53,7 +53,7 @@ private val Gold = Color(0xFFC6A36A)
 private val Muted = Color(0xFF8995A3)
 private val Paper = Color(0xFFE9E5DC)
 private val Teal = Color(0xFF78A9A5)
-private enum class Screen { HOME, APP, INTRO, CASE, PHONE, EVIDENCE, PEOPLE, SCENE, CHAPTER }
+private enum class Screen { HOME, APP, INTRO, CASE, PHONE, EVIDENCE, PEOPLE, SCENE, CHAPTER, RECAP, CHAPTER_TWO }
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -141,7 +141,9 @@ private fun NightlineApp() {
                         if (it == 3 && connected) nextLead = true
                     })
                     Screen.SCENE -> CrimeSceneScreen(sceneStep, sceneClue, sceneFindings, sideTicket, sidePatch, { sceneStep = it }, { sceneClue = true }, { sceneFindings = sceneFindings or (1 shl sceneStep); if (sceneStep == 0) phoneCodeFound = true }, { sideTicket = true }, { sidePatch = true }, { screen = Screen.EVIDENCE })
-                    Screen.CHAPTER -> Chapter001Screen(chapterStage, chapterBranch, archiveEvidence, dockEvidence, witnessEvidence, finalDeduction, sideTicket, sidePatch, alternateDeduction, { chapterStage = it }, { chapterBranch = it }, { archiveEvidence = true }, { dockEvidence = true }, { witnessEvidence = true }, { finalDeduction = true }, { alternateDeduction = true; finalDeduction = true }, { chapterStage = 0; screen = Screen.HOME })
+                    Screen.CHAPTER -> Chapter001Screen(chapterStage, chapterBranch, archiveEvidence, dockEvidence, witnessEvidence, finalDeduction, sideTicket, sidePatch, alternateDeduction, { chapterStage = it }, { chapterBranch = it }, { archiveEvidence = true }, { dockEvidence = true }, { witnessEvidence = true }, { finalDeduction = true }, { alternateDeduction = true; finalDeduction = true }, { chapterStage = 0; screen = Screen.RECAP })
+                    Screen.RECAP -> ChapterOneRecapScreen(chapterBranch, archiveEvidence, dockEvidence, witnessEvidence, sideTicket, sidePatch, alternateDeduction, photoFound, callFound, deletedRecovered, voiceMemoReviewed) { screen = Screen.CHAPTER_TWO }
+                    Screen.CHAPTER_TWO -> ChapterTwoOpeningScreen(alternateDeduction, sideTicket, sidePatch, chapterBranch) { screen = Screen.HOME }
                 }
             }
             if (screen != Screen.HOME && screen != Screen.APP && screen != Screen.INTRO) BottomBar(screen) { screen = it }
@@ -1614,6 +1616,48 @@ private fun StoryIntroductionScreen(begin: () -> Unit, back: () -> Unit) {
     }
 }
 
+@Composable
+private fun ChapterOneRecapScreen(branch:String, archive:Boolean, dock:Boolean, apartment:Boolean, sideTicket:Boolean, sidePatch:Boolean, alternate:Boolean, photo:Boolean, call:Boolean, deleted:Boolean, memo:Boolean, continueChapter:()->Unit) {
+ Page {
+  Label("CASE TRANSITION / INVESTIGATOR FIELD RECORD", Gold); Spacer(Modifier.height(8.dp))
+  Text("WHAT THE NIGHT\\nLEFT BEHIND", color=Paper, fontSize=30.sp, lineHeight=35.sp, fontWeight=FontWeight.Light)
+  Text("CASE 001  →  CASE 002", color=Teal, fontSize=10.sp, letterSpacing=2.sp); Spacer(Modifier.height(15.dp))
+  Box(Modifier.fillMaxWidth().height(145.dp).clip(RoundedCornerShape(15.dp)).background(Brush.verticalGradient(listOf(Color(0xFF344854), Color(0xFF111B25), Color(0xFF080D13))))) {
+   Canvas(Modifier.fillMaxSize()) { val w=size.width; val h=size.height; drawRect(Color(0xFF101923)); for(i in 0..10) { val x=i*w/10f; drawRect(Color(0xFF05090E), Offset(x,h*.43f), Size(w/13f,h*.57f)); drawLine(Color(0xFF9AAAB0).copy(alpha=.18f), Offset(x,h*.43f), Offset(x+18f,h*.43f), 2f) }; drawRect(Color(0xFF070B10).copy(alpha=.7f), Offset(0f,h*.82f), Size(w,h*.18f)); drawCircle(Gold.copy(alpha=.16f), h*.18f, Offset(w*.78f,h*.24f)) }
+   Column(Modifier.align(Alignment.BottomStart).padding(15.dp)) { Label("BLACKWATER CITY / EAST QUAY", Gold); Text("THE ROOM WAS NEVER EMPTY.", color=Paper, fontSize=17.sp, letterSpacing=1.1.sp) }
+  }
+  Spacer(Modifier.height(16.dp)); Label("THE INVESTIGATION / IN ORDER", Gold)
+  EvidencePanel("01 / DEVICE RECOVERED", "Mara phone was unlocked", "You explored the recovered handset and began tracing the last known signal.")
+  EvidencePanel(if(archive) "02 / ARCHIVE VERIFIED" else "02 / ARCHIVE LEAD", "The East Quay exchange was active", if(archive) "A manual override at 23:08 proved the sublevel had not been shut down as reported." else "The records pointed toward a restricted exchange beneath East Quay.")
+  EvidencePanel(if(dock) "03 / TERMINAL VERIFIED" else "03 / TERMINAL LEAD", "The 00:26 timeline did not hold", if(dock) "A terminal ticket contradicted the witness account and exposed a staged timeline." else "The ferry terminal became a key point in the movement timeline.")
+  EvidencePanel(if(apartment) "04 / APARTMENT VERIFIED" else "04 / APARTMENT LEAD", "A second person entered Mara flat", if(apartment) "A second cup and a wet footprint placed another visitor inside after Mara was said to have left." else "The apartment raised the possibility that Mara had not left alone.")
+  EvidencePanel("05 / INTERROGATION CHOICE", if(branch=="AVA") "Ava Reed was given a chance to cooperate" else if(branch=="ELIAS") "Elias Ward was confronted with the access record" else "The suspect interviews remain unresolved", if(branch=="AVA") "Ava admitted the side entrance was used and claimed a third person was already inside." else if(branch=="ELIAS") "Elias admitted lending an override key after an order to falsify the alarm log." else "The investigator next move will determine which witness can be trusted.")
+  if(sideTicket || sidePatch) EvidencePanel("OPTIONAL FORENSICS / RECOVERED", "The contractor trail began to emerge", listOfNotNull(if(sideTicket) "The maintenance ticket revealed an unlogged passenger." else null, if(sidePatch) "The R-09 solvent matched restricted contractor stock." else null).joinToString(" "))
+  if(alternate) EvidencePanel("HIDDEN ROUTE / CONFIRMED", "The extraction was supported from inside", "Combining the passenger ticket and solvent trace exposed an altered manifest and a contractor crew inside R-09 after shutdown.")
+  Spacer(Modifier.height(10.dp)); Label("THE CASE CHANGED THE INVESTIGATOR POSITION", Teal)
+  Text("Mara was not simply missing. Someone moved her through a controlled route, falsified the records, and used the 02:13 call to disguise the extraction. The evidence now points beyond the East Quay witnesses—to the people who controlled the contractors.", color=Paper, fontSize=14.sp, lineHeight=22.sp)
+  Spacer(Modifier.height(14.dp))
+  EvidencePanel("NEW MESSAGE / UNKNOWN SENDER", "You found the route. You still do not know who signed for it.", "ATTACHMENT: NORTHLINE FREIGHT TERMINAL / DISPATCH OFFICE")
+  Spacer(Modifier.height(16.dp)); PrimaryAction("CONTINUE TO CHAPTER 002", "Northline Freight Terminal • The contractor lead", continueChapter)
+  Spacer(Modifier.height(8.dp)); Text("YOUR EVIDENCE AND DECISIONS CARRY FORWARD.", color=Muted, fontSize=8.sp, letterSpacing=.8.sp)
+ }
+}
+
+@Composable
+private fun ChapterTwoOpeningScreen(alternate:Boolean, ticket:Boolean, solvent:Boolean, branch:String, back:()->Unit) {
+ Page {
+  Label("NIGHTLINE ORIGINAL / CASE 002", Gold); Spacer(Modifier.height(8.dp))
+  Text("THE BLACKWATER LIST", color=Paper, fontSize=29.sp, lineHeight=34.sp)
+  Text("CHAPTER 002 / NORTHLINE FREIGHT TERMINAL", color=Teal, fontSize=9.sp, letterSpacing=1.2.sp); Spacer(Modifier.height(15.dp))
+  EvidencePanel("NEW LOCATION / 04:41 AM", "Northline dispatch office", "Rain sweeps across the elevated freight yard. A contractor manifest lists the R-09 cleaning crew—but the authorisation field has been torn from the paper copy.")
+  EvidencePanel("PERSON OF INTEREST", "Niko Vale / Night dispatch supervisor", "A precise, controlled operator who insists the shuttle never carried passengers. His name appears beside the sealed R-09 supply order.")
+  EvidencePanel("CARRY-FORWARD / CASE 001", "What the investigator brings", if(alternate) "The hidden route deduction is confirmed. You can challenge Niko with the altered manifest and contractor supply trail." else if(ticket && solvent) "Both optional clues were recovered, but the hidden route was not formally proven. Niko can be pressed on the passenger and solvent separately." else if(ticket) "The unlogged passenger is established. The missing contractor supply record may be the key to making Niko talk." else if(solvent) "The R-09 solvent is linked to contractor stock. The missing passenger record remains the gap." else "The contractor connection is incomplete. The dispatch board may reveal the route that links Northline to East Quay.")
+  EvidencePanel("PREVIOUS INTERVIEW / "+if(branch.isBlank()) "NO COMMITTED BRANCH" else branch, "The witness account remains on file", if(branch=="AVA") "Ava account of a third person at the side entrance is retained in the case notes." else if(branch=="ELIAS") "Elias admission about the override key is retained in the case notes." else "No witness has yet committed to naming the person who authorised the movement.")
+  Spacer(Modifier.height(14.dp)); Label("NEXT: FIND THE NAME BEHIND THE SIGNATURE", Gold)
+  Text("The dispatch office is still powered. Someone has left the terminal logged in—and the last outgoing message is addressed to the investigator.", color=Paper, fontSize=14.sp, lineHeight=22.sp)
+  Spacer(Modifier.height(15.dp)); PrimaryAction("RETURN TO NIGHTLINE", "Chapter 002 dossier saved • continue from the case hub", back)
+ }
+}
 @Composable
 private fun Chapter001Screen(stage:Int, branch:String, archive:Boolean, dock:Boolean, apartment:Boolean, solved:Boolean, sideTicket:Boolean, sidePatch:Boolean, alternateSolved:Boolean,
  setStage:(Int)->Unit, setBranch:(String)->Unit, getArchive:()->Unit, getDock:()->Unit, getApartment:()->Unit, solve:()->Unit, solveAlternate:()->Unit, home:()->Unit) {
