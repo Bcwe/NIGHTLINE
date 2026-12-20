@@ -417,12 +417,31 @@ private fun CrimeSceneScreen(step: Int, clueFound: Boolean, setStep: (Int) -> Un
         Text("The service room", color = Paper, fontSize = 29.sp)
         Label("SCENE 04 • 01:47 AM • RAIN / POWER FLUCTUATING", Muted)
         Spacer(Modifier.height(16.dp))
-        Box(Modifier.fillMaxWidth().height(145.dp).background(Brush.linearGradient(listOf(Color(0xFF344A58), Ink, Color(0xFF26333D))), RoundedCornerShape(14.dp)), Alignment.Center) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.fillMaxWidth().height(180.dp).background(Ink, RoundedCornerShape(14.dp))) {
+            Canvas(Modifier.fillMaxSize()) {
+                val w = size.width
+                val h = size.height
+                drawRect(brush = Brush.linearGradient(listOf(Color(0xFF415665), Color(0xFF111A22), Color(0xFF05080C))))
+                drawRect(Color(0xFF0B1118), topLeft = Offset(0f, h * .68f), size = Size(w, h * .32f))
+                drawLine(Color(0xFF78909B).copy(alpha = .5f), Offset(w * .08f, h * .08f), Offset(w * .08f, h * .68f), 3f)
+                drawLine(Color(0xFF78909B).copy(alpha = .35f), Offset(w * .92f, h * .08f), Offset(w * .92f, h * .68f), 3f)
+                drawLine(Color(0xFF8AA0A8).copy(alpha = .28f), Offset(w * .08f, h * .68f), Offset(w * .5f, h * .43f), 2f)
+                drawLine(Color(0xFF8AA0A8).copy(alpha = .28f), Offset(w * .92f, h * .68f), Offset(w * .5f, h * .43f), 2f)
+                drawRoundRect(Color(0xFF26343D), topLeft = Offset(w * .39f, h * .12f), size = Size(w * .22f, h * .42f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(4f, 4f))
+                drawRoundRect(Color(0xFF0B1116), topLeft = Offset(w * .43f, h * .17f), size = Size(w * .14f, h * .36f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(2f, 2f))
+                drawLine(Gold.copy(alpha = .65f), Offset(w * .5f, h * .52f), Offset(w * .5f, h * .98f), 1.5f)
+                drawLine(Color(0xFF8CA3AD).copy(alpha = .24f), Offset(w * .2f, h * .98f), Offset(w * .5f, h * .52f), 1f)
+                drawLine(Color(0xFF8CA3AD).copy(alpha = .24f), Offset(w * .8f, h * .98f), Offset(w * .5f, h * .52f), 1f)
+                val markerX = listOf(.24f, .72f, .62f, .34f)[step.coerceIn(0,3)]
+                drawCircle(Gold.copy(alpha = .9f), radius = 5f, center = Offset(w * markerX, h * .72f))
+                drawCircle(Gold.copy(alpha = .24f), radius = 13f, center = Offset(w * markerX, h * .72f))
+            }
+            Column(Modifier.align(Alignment.Center).background(Color(0x99090D12), RoundedCornerShape(8.dp)).padding(horizontal = 18.dp, vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Label("BODY-CAM RECORDING / ACTIVE", Teal)
-                Text(listOf("01 : 47", "01 : 52", "01 : 58", "02 : 03")[step.coerceIn(0,3)], color = Gold, fontSize = 39.sp, letterSpacing = 4.sp)
+                Text(listOf("01 : 47", "01 : 52", "01 : 58", "02 : 03")[step.coerceIn(0,3)], color = Gold, fontSize = 35.sp, letterSpacing = 4.sp)
                 Label("EAST QUAY / SUBLEVEL 4", Paper)
             }
+            Label("REC ●", Color(0xFFE07C70))
         }
         Spacer(Modifier.height(16.dp))
         val descriptions = listOf(
