@@ -59,6 +59,7 @@ private fun NightlineApp() {
     val save = remember(context) { context.getSharedPreferences("nightline_case_save", android.content.Context.MODE_PRIVATE) }
     var screen by remember { mutableStateOf(Screen.HOME) }
     var selectedApp by remember { mutableStateOf("Messages") }
+    var phoneUnlocked by remember { mutableStateOf(save.getBoolean("phoneUnlocked", false)) }
     var avaMessageChoice by remember { mutableIntStateOf(save.getInt("avaMessageChoice", 0)) }
     var lenaMessageChoice by remember { mutableIntStateOf(save.getInt("lenaMessageChoice", 0)) }
     var eliasMessageChoice by remember { mutableIntStateOf(save.getInt("eliasMessageChoice", 0)) }
@@ -80,8 +81,9 @@ private fun NightlineApp() {
     var dockEvidence by remember { mutableStateOf(save.getBoolean("dockEvidence", false)) }
     var witnessEvidence by remember { mutableStateOf(save.getBoolean("witnessEvidence", false)) }
     var finalDeduction by remember { mutableStateOf(save.getBoolean("finalDeduction", false)) }
-    LaunchedEffect(phoneTab, deletedRecovered, voiceMemoReviewed, photoFound, callFound, connected, suspect, interviewStep, nextLead, sceneStep, sceneClue, sceneFindings, chapterStage, chapterBranch, archiveEvidence, dockEvidence, witnessEvidence, finalDeduction, avaMessageChoice, lenaMessageChoice, eliasMessageChoice) {
+    LaunchedEffect(phoneUnlocked, phoneTab, deletedRecovered, voiceMemoReviewed, photoFound, callFound, connected, suspect, interviewStep, nextLead, sceneStep, sceneClue, sceneFindings, chapterStage, chapterBranch, archiveEvidence, dockEvidence, witnessEvidence, finalDeduction, avaMessageChoice, lenaMessageChoice, eliasMessageChoice) {
         save.edit()
+            .putBoolean("phoneUnlocked", phoneUnlocked)
             .putString("phoneTab", phoneTab)
             .putBoolean("deletedRecovered", deletedRecovered)
             .putBoolean("voiceMemoReviewed", voiceMemoReviewed)
@@ -106,8 +108,8 @@ private fun NightlineApp() {
         Column(Modifier.fillMaxSize()) {
             Box(Modifier.weight(1f)) {
                 when (screen) {
-                    Screen.HOME -> HomeScreen({ screen = Screen.INTRO }, { screen = Screen.PHONE }, { screen = Screen.EVIDENCE }) { selectedApp = it; screen = Screen.APP }
-                    Screen.INTRO -> StoryIntroductionScreen({ screen = Screen.HOME }, { screen = Screen.HOME })
+                    Screen.HOME -> if (phoneUnlocked) HomeScreen({ screen = Screen.INTRO }, { screen = Screen.PHONE }, { screen = Screen.EVIDENCE }) { selectedApp = it; screen = Screen.APP } else PhoneLockScreen({ screen = Screen.SCENE })
+                    Screen.INTRO -> StoryIntroductionScreen({ screen = Screen.HOME }, { screen = Screen.SCENE })
                     Screen.APP -> PhoneAppScreen(selectedApp, sceneFindings, { screen = Screen.HOME }, { screen = Screen.PHONE }, { screen = Screen.EVIDENCE }, { screen = Screen.CHAPTER }, { screen = Screen.SCENE }, avaMessageChoice, { avaMessageChoice = it }, { selectedApp = it }, lenaMessageChoice, { lenaMessageChoice = it }, eliasMessageChoice, { eliasMessageChoice = it })
                     Screen.CASE -> CaseScreen(count, nextLead, { screen = Screen.PHONE }, { screen = Screen.EVIDENCE }, { screen = Screen.PEOPLE })
                     Screen.PHONE -> PhoneScreen(phoneTab, { phoneTab = it }, photoFound, callFound, deletedRecovered, voiceMemoReviewed, { photoFound = true }, { callFound = true }, { deletedRecovered = true }, { voiceMemoReviewed = true })
@@ -116,7 +118,7 @@ private fun NightlineApp() {
                         interviewStep = it
                         if (it == 3 && connected) nextLead = true
                     })
-                    Screen.SCENE -> CrimeSceneScreen(sceneStep, sceneClue, sceneFindings, { sceneStep = it }, { sceneClue = true }, { sceneFindings = sceneFindings or (1 shl sceneStep) }, { screen = Screen.EVIDENCE })
+                    Screen.SCENE -> CrimeSceneScreen(sceneStep, sceneClue, sceneFindings, { sceneStep = it }, { sceneClue = true }, { sceneFindings = sceneFindings or (1 shl sceneStep); if (sceneStep == 0) phoneUnlocked = true }, { screen = Screen.EVIDENCE })
                     Screen.CHAPTER -> Chapter001Screen(chapterStage, chapterBranch, archiveEvidence, dockEvidence, witnessEvidence, finalDeduction, { chapterStage = it }, { chapterBranch = it }, { archiveEvidence = true }, { dockEvidence = true }, { witnessEvidence = true }, { finalDeduction = true }, { chapterStage = 0; screen = Screen.HOME })
                 }
             }
@@ -148,6 +150,39 @@ private fun Page(content: @Composable ColumnScope.() -> Unit) {
         }
         Box(Modifier.fillMaxWidth().height(1.dp).background(Brush.horizontalGradient(listOf(Color.Transparent, Color(0xFF53616A), Color.Transparent))))
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 19.dp), content = content)
+    }
+}
+
+@Composable
+private fun PhoneLockScreen(openScene: () -> Unit) {
+    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF101C29), Color(0xFF05090F))))) {
+        Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal=25.dp, vertical=28.dp), horizontalAlignment=Alignment.CenterHorizontally) {
+            Spacer(Modifier.height(38.dp))
+            Label("DEVICE RECOVERY / MV-01", Gold)
+            Spacer(Modifier.height(22.dp))
+            Box(Modifier.size(86.dp).clip(RoundedCornerShape(26.dp)).background(Color(0xFF1B2B37)).border(1.dp, Color(0xFF536A76), RoundedCornerShape(26.dp)), Alignment.Center) {
+                Text("▣", color=Gold, fontSize=38.sp)
+            }
+            Spacer(Modifier.height(22.dp))
+            Text("MARA'S PHONE", color=Paper, fontSize=25.sp, letterSpacing=2.sp, fontWeight=FontWeight.Light)
+            Text("DEVICE ENCRYPTED  •  ACCESS DENIED", color=Color(0xFFE18A7D), fontSize=9.sp, letterSpacing=1.1.sp)
+            Spacer(Modifier.height(30.dp))
+            Text("The phone is locked. The recovery prompt references a four-digit service code written somewhere at the East Quay scene.", color=Color(0xFFC1C7C9), fontSize=14.sp, lineHeight=22.sp)
+            Spacer(Modifier.height(20.dp))
+            Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Panel).border(1.dp, Color(0xFF34434E), RoundedCornerShape(14.dp)).padding(16.dp)) {
+                Column {
+                    Label("RECOVERY HINT", Teal)
+                    Spacer(Modifier.height(7.dp))
+                    Text("“The door remembers the time the call was made.”", color=Paper, fontSize=15.sp, lineHeight=22.sp)
+                    Spacer(Modifier.height(8.dp))
+                    Text("Find the marked transfer on the service-room door frame. Its four digits are the device key.", color=Muted, fontSize=11.sp, lineHeight=17.sp)
+                }
+            }
+            Spacer(Modifier.weight(1f))
+            PrimaryAction("SEARCH EAST QUAY SCENE", "Inspect the door frame to recover Mara's device code", openScene)
+            Spacer(Modifier.height(14.dp))
+            Text("NO NETWORK  /  ENCRYPTED LOCAL STORAGE", color=Muted, fontSize=8.sp, letterSpacing=.8.sp)
+        }
     }
 }
 
@@ -1015,7 +1050,7 @@ private fun CrimeSceneScreen(step: Int, clueFound: Boolean, findings: Int, setSt
         }
         Spacer(Modifier.height(16.dp))
         val descriptions = listOf(
-            "The stairwell door hangs open. Rainwater has been tracked across the concrete, but the corridor beyond is dry. A chair faces the wall.",
+            "The stairwell door hangs open. Rainwater has been tracked across the concrete, but the corridor beyond is dry. A chair faces the wall. Beneath the latch, a transfer shim has exposed four scratched digits: 0213.",
             "A ceiling tube flickers. The chair is bolted to the floor. Scratches around one bolt suggest it was moved recently, then forced back.",
             "Fresh paint covers older lettering. The air smells faintly of ozone. Your recorder picks up a soft mechanical pulse.",
             "The room is empty. Someone cleaned around one rectangle of floor and missed the dust line beneath the door."
@@ -1036,7 +1071,7 @@ private fun CrimeSceneScreen(step: Int, clueFound: Boolean, findings: Int, setSt
         Spacer(Modifier.height(10.dp))
         Text("FIELD NOTE  /  TAP THE LOCATION MARKERS TO REVISIT DETAILS", color=Muted, fontSize=8.sp, letterSpacing=.6.sp)
         Spacer(Modifier.height(5.dp))
-        val findingTitles = listOf("Door-frame transfer", "Chair-bolt scoring", "Fresh paint sample", "Solvent floor residue")
+        val findingTitles = listOf("Door-frame transfer / DEVICE KEY 0213", "Chair-bolt scoring", "Fresh paint sample", "Solvent floor residue")
         val findingDetails = listOf(
             "A thin strip of blue-grey polymer is caught beneath the strike plate. It is consistent with a temporary access shim, not ordinary door wear.",
             "The bolt grooves show the chair was loosened with a six-point tool. A crescent of clean metal sits beneath older rust: the chair was moved after the room was abandoned.",
