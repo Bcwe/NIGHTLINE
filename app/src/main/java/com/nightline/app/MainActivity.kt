@@ -31,7 +31,7 @@ private val Gold = Color(0xFFC6A36A)
 private val Muted = Color(0xFF8995A3)
 private val Paper = Color(0xFFE9E5DC)
 private val Teal = Color(0xFF78A9A5)
-private enum class Screen { HOME, CASE, PHONE, EVIDENCE, PEOPLE }
+private enum class Screen { HOME, CASE, PHONE, EVIDENCE, PEOPLE, SCENE }
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -56,6 +56,8 @@ private fun NightlineApp() {
     var suspect by remember { mutableStateOf("AVA REED") }
     var interviewStep by remember { mutableStateOf(0) }
     var nextLead by remember { mutableStateOf(false) }
+    var sceneStep by remember { mutableIntStateOf(0) }
+    var sceneClue by remember { mutableStateOf(false) }
     val count = 1 + (if (photoFound) 1 else 0) + (if (callFound) 1 else 0)
     Surface(Modifier.fillMaxSize(), color = Ink) {
         Column(Modifier.fillMaxSize()) {
@@ -272,7 +274,7 @@ private fun BottomBar(screen: Screen, onSelect: (Screen) -> Unit) {
         NavItem("CASE", Screen.CASE, screen, onSelect)
         NavItem("PHONE", Screen.PHONE, screen, onSelect)
         NavItem("EVIDENCE", Screen.EVIDENCE, screen, onSelect)
-        NavItem("PEOPLE", Screen.PEOPLE, screen, onSelect)
+        NavItem("PEOPLE", Screen.PEOPLE, screen, onSelect)\n        NavItem("SCENE", Screen.SCENE, screen, onSelect)
     }
 }
 
