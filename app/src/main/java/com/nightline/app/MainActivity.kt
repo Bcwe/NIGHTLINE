@@ -5,6 +5,7 @@ import android.speech.tts.TextToSpeech
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -25,6 +26,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.detectDragGestures
 import android.media.AudioManager
@@ -33,6 +35,7 @@ import android.os.Handler
 import android.os.Looper
 import kotlin.random.Random
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -1459,80 +1462,20 @@ private fun PortraitCard(name: String, role: String, initials: String, tint: Col
 
 @Composable
 private fun IllustratedPortrait(initials: String, tint: Color) {
-    Canvas(Modifier.size(width = 124.dp, height = 142.dp)) {
-        val w = size.width
-        val h = size.height
-        val isAva = initials == "AR"
-        val isMara = initials == "MV"
-        val isLena = initials == "LO"
-        val isWoman = isAva || isMara || isLena
-        val skin = if (isWoman) Color(0xFFD3A58C) else Color(0xFFB98568)
-        val hair = when(initials) { "AR" -> Color(0xFF241B20); "MV" -> Color(0xFF4A3028); "LO" -> Color(0xFF171B20); else -> Color(0xFF252C32) }
-        val coat = when(initials) { "AR" -> Color(0xFF243C42); "MV" -> Color(0xFF493C32); "LO" -> Color(0xFF343A43); else -> Color(0xFF303943) }
-        val faceX = if (isAva || isLena) .51f else .50f
-        drawRoundRect(Brush.linearGradient(listOf(tint.copy(alpha=.58f), Color(0xFF111A22), Color(0xFF080D13))), Offset(1f,1f), Size(w-2f,h-2f), androidx.compose.ui.geometry.CornerRadius(18f,18f))
-        drawCircle(tint.copy(alpha=.16f), w*.43f, Offset(w*.51f,h*.38f))
-        for (i in 0..5) drawLine(Color.White.copy(alpha=.025f), Offset(w*(.08f+i*.17f),0f), Offset(w*(.02f+i*.17f),h), 1f)
-        // shoulders, collar and neck
-        drawOval(Color.Black.copy(alpha=.32f), Offset(w*.08f,h*.67f), Size(w*.84f,h*.48f))
-        drawOval(coat, Offset(w*.10f,h*.68f), Size(w*.80f,h*.46f))
-        drawLine(tint.copy(alpha=.7f), Offset(w*.27f,h*.82f), Offset(w*.43f,h*.69f), 2f)
-        drawLine(tint.copy(alpha=.7f), Offset(w*.73f,h*.82f), Offset(w*.57f,h*.69f), 2f)
-        drawRoundRect(skin, Offset(w*.43f,h*.56f), Size(w*.14f,h*.19f), androidx.compose.ui.geometry.CornerRadius(7f,7f))
-        // hair silhouette and face
-        drawOval(hair, Offset(w*.22f,h*.12f), Size(w*.56f,h*.57f))
-        drawOval(Brush.linearGradient(listOf(Color(0xFFE4B99C),skin,Color(0xFF966B5B))), Offset(w*.29f,h*.22f), Size(w*.42f,h*.47f))
-        if (isAva) {
-            drawOval(hair, Offset(w*.20f,h*.17f), Size(w*.22f,h*.57f))
-            drawOval(hair, Offset(w*.59f,h*.15f), Size(w*.20f,h*.60f))
-            drawOval(hair, Offset(w*.27f,h*.10f), Size(w*.48f,h*.23f))
-            drawLine(Color(0xFF574047), Offset(w*.49f,h*.13f), Offset(w*.44f,h*.35f), 3f)
-        } else if (isMara) {
-            drawOval(hair, Offset(w*.18f,h*.18f), Size(w*.20f,h*.62f))
-            drawOval(hair, Offset(w*.62f,h*.17f), Size(w*.20f,h*.64f))
-            drawOval(hair, Offset(w*.25f,h*.08f), Size(w*.52f,h*.24f))
-            drawLine(Color(0xFF80604C), Offset(w*.38f,h*.13f), Offset(w*.44f,h*.32f), 2f)
-        } else if (isLena) {
-            drawOval(hair, Offset(w*.22f,h*.15f), Size(w*.18f,h*.57f))
-            drawOval(hair, Offset(w*.60f,h*.15f), Size(w*.18f,h*.57f))
-            drawOval(hair, Offset(w*.27f,h*.09f), Size(w*.48f,h*.19f))
-            drawRoundRect(hair, Offset(w*.28f,h*.19f), Size(w*.44f,h*.08f), androidx.compose.ui.geometry.CornerRadius(8f,8f))
-            drawLine(Color(0xFF59616A), Offset(w*.32f,h*.16f), Offset(w*.62f,h*.13f), 1.5f)
-        } else {
-            drawOval(hair, Offset(w*.28f,h*.11f), Size(w*.44f,h*.21f))
-            drawRoundRect(hair, Offset(w*.29f,h*.20f), Size(w*.12f,h*.19f), androidx.compose.ui.geometry.CornerRadius(5f,5f))
-            drawLine(Color(0xFF687078), Offset(w*.37f,h*.18f), Offset(w*.62f,h*.16f), 1.5f)
-        }
-        // facial structure, eyes, nose and mouth
-        drawLine(Color(0xFF74564D), Offset(w*.35f,h*.405f), Offset(w*.45f,h*.395f), 1.7f)
-        drawLine(Color(0xFF74564D), Offset(w*.55f,h*.395f), Offset(w*.65f,h*.405f), 1.7f)
-        drawOval(Color(0xFFF0D6C1).copy(alpha=.65f), Offset(w*.365f,h*.416f), Size(w*.105f,h*.047f))
-        drawOval(Color(0xFFF0D6C1).copy(alpha=.65f), Offset(w*.53f,h*.416f), Size(w*.105f,h*.047f))
-        drawCircle(Color(0xFF292426), w*.018f, Offset(w*.415f,h*.438f))
-        drawCircle(Color(0xFF292426), w*.018f, Offset(w*.585f,h*.438f))
-        drawCircle(Color.White.copy(alpha=.8f), w*.006f, Offset(w*.421f,h*.431f))
-        drawCircle(Color.White.copy(alpha=.8f), w*.006f, Offset(w*.591f,h*.431f))
-        drawLine(Color(0xFF8D6254), Offset(w*faceX,h*.45f), Offset(w*.48f,h*.54f), 1.8f)
-        drawLine(Color(0xFF80564F), Offset(w*.43f,h*.59f), Offset(w*.57f,h*.59f), 1.8f)
-        drawLine(Color.White.copy(alpha=.13f), Offset(w*.31f,h*.51f), Offset(w*.36f,h*.55f), 1f)
-        if (isMara) {
-            drawLine(Color(0xFFB58C68), Offset(w*.28f,h*.72f), Offset(w*.68f,h*.98f), 3f)
-            drawCircle(Color(0xFFC6A36A), 3f, Offset(w*.69f,h*.84f))
-        } else if (isLena) {
-            drawRoundRect(Gold.copy(alpha=.8f), Offset(w*.67f,h*.73f), Size(w*.10f,h*.13f), androidx.compose.ui.geometry.CornerRadius(2f,2f))
-            drawLine(Color(0xFF9AA7AD), Offset(w*.68f,h*.77f), Offset(w*.75f,h*.77f), 1f)
-        } else if (isAva) {
-            drawCircle(Color(0xFFC6A36A), 2.5f, Offset(w*.69f,h*.53f))
-            drawLine(Color(0xFF574047), Offset(w*.30f,h*.31f), Offset(w*.40f,h*.37f), 1.5f)
-        } else {
-            drawLine(Color(0xFF777D80).copy(alpha=.8f), Offset(w*.30f,h*.31f), Offset(w*.36f,h*.36f), 2f)
-            drawLine(Color(0xFF777D80).copy(alpha=.8f), Offset(w*.64f,h*.36f), Offset(w*.70f,h*.31f), 2f)
-            drawLine(Color(0xFF574A45).copy(alpha=.6f), Offset(w*.38f,h*.62f), Offset(w*.62f,h*.62f), 2f)
-            drawLine(Color(0xFF574A45).copy(alpha=.45f), Offset(w*.40f,h*.64f), Offset(w*.60f,h*.64f), 1f)
-        }
-        drawLine(Gold.copy(alpha=.8f), Offset(w*.12f,h*.91f), Offset(w*.88f,h*.91f), 2f)
-        drawCircle(Gold.copy(alpha=.75f), 2.2f, Offset(w*.84f,h*.12f))
+    val portrait = when (initials) {
+        "AR" -> R.drawable.portrait_ava
+        "MV" -> R.drawable.portrait_mara
+        "LO" -> R.drawable.portrait_lena
+        else -> R.drawable.portrait_elias
     }
+    Image(
+        painter = painterResource(id = portrait),
+        contentDescription = "Illustrated character portrait",
+        modifier = Modifier.size(width = 124.dp, height = 142.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .border(1.dp, Gold.copy(alpha = 0.35f), RoundedCornerShape(12.dp)),
+        contentScale = ContentScale.Crop
+    )
 }
 
 
