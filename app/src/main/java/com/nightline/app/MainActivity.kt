@@ -715,62 +715,81 @@ private fun PhoneDockIcon(glyph: String, label: String, onClick: () -> Unit) {
 @Composable
 private fun CaseScreen(count: Int, unlocked: Boolean, phone: () -> Unit, evidence: () -> Unit, people: () -> Unit) {
     Page {
-        Label("ACTIVE CASE  /  001  /  BLACKWATER CITY", Gold)
-        Spacer(Modifier.height(8.dp))
-        Text("The Girl Who\nCalled at 2:13", color = Paper, fontSize = 31.sp, lineHeight = 37.sp, fontWeight = FontWeight.Medium)
-        Spacer(Modifier.height(7.dp))
-        Label("MISSING PERSON • MARA VOSS • DAY 03", Muted)
-        Spacer(Modifier.height(17.dp))
-        Box(Modifier.fillMaxWidth().height(190.dp).clip(RoundedCornerShape(16.dp)).background(Brush.verticalGradient(listOf(Color(0xFF40535E), Color(0xFF17232D), Color(0xFF080D13))))) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Label("NIGHTLINE INTELLIGENCE  /  ACTIVE FILE", Gold)
+                Spacer(Modifier.height(5.dp))
+                Text("CASE 001", color=Paper, fontSize=29.sp, fontWeight=FontWeight.Light, letterSpacing=1.4.sp)
+                Text("THE GIRL WHO CALLED AT 2:13", color=Muted, fontSize=9.sp, letterSpacing=1.1.sp)
+            }
+            Box(Modifier.size(48.dp).clip(CircleShape).background(Color(0xFF172A32)).border(1.dp,Gold.copy(alpha=.55f),CircleShape),Alignment.Center) {
+                Text("NL",color=Gold,fontSize=14.sp,fontWeight=FontWeight.Bold,letterSpacing=1.sp)
+            }
+        }
+        Spacer(Modifier.height(15.dp))
+        Box(Modifier.fillMaxWidth().height(194.dp).clip(RoundedCornerShape(16.dp)).background(Brush.verticalGradient(listOf(Color(0xFF50616A),Color(0xFF1C2B35),Color(0xFF080D13))))) {
             Canvas(Modifier.fillMaxSize()) {
                 val w=size.width; val h=size.height
-                drawRect(Brush.verticalGradient(listOf(Color(0xFF6B8088).copy(alpha=.16f), Color(0xFF070B10))))
-                for(i in 0..15) {
-                    val x=w*i/15f
-                    val bh=h*(.25f+((i*19)%8)*.045f)
-                    drawRect(Color(0xFF080E14), Offset(x,h-bh), Size(w/15f+2f,bh))
-                    for(j in 0..2) drawRect(Gold.copy(alpha=.16f), Offset(x+7f+j*13f,h-bh+12f), Size(3f,5f))
+                drawRect(Brush.verticalGradient(listOf(Color(0xFF83959A).copy(alpha=.12f),Color(0xFF070B10))))
+                for(i in 0..19) {
+                    val x=w*i/19f; val bh=h*(.24f+((i*17)%9)*.045f)
+                    drawRect(Color(0xFF070D14),Offset(x,h-bh),Size(w/19f+2f,bh))
+                    for(j in 0..3) drawRect(Gold.copy(alpha=.14f),Offset(x+5f+j*10f,h-bh+12f),Size(2.5f,4f))
                 }
-                drawRect(Color(0xFF080C11).copy(alpha=.85f), Offset(0f,h*.85f), Size(w,h*.15f))
-                for(i in 0..30) drawLine(Color(0xFF9BAFB5).copy(alpha=.12f), Offset(w*i/30f,h*.85f), Offset(w*i/30f-25f,h), 1f)
-                drawCircle(Color(0xFFB8C8C5).copy(alpha=.09f), w*.18f, Offset(w*.79f,h*.27f))
+                drawLine(Color(0xFF9AB1B8).copy(alpha=.25f),Offset(0f,h*.82f),Offset(w,h*.82f),1f)
+                for(i in 0..24) drawLine(Color(0xFF9AB1B8).copy(alpha=.10f),Offset(w*i/24f,h*.82f),Offset(w*i/24f-22f,h),1.1f)
+                drawCircle(Color(0xFFB8C8C5).copy(alpha=.08f),w*.19f,Offset(w*.78f,h*.28f))
             }
-            Column(Modifier.align(Alignment.BottomStart).padding(17.dp)) {
-                Label("LAST KNOWN SIGNAL  /  02:13 AM", Gold)
-                Spacer(Modifier.height(6.dp))
-                Text("EAST QUAY", color=Paper, fontSize=23.sp, letterSpacing=2.sp, fontWeight=FontWeight.Light)
-                Text("RAIN • LOW VISIBILITY • NO WITNESSES", color=Color(0xFFCAD2D0), fontSize=8.sp, letterSpacing=.8.sp)
+            Column(Modifier.align(Alignment.BottomStart).padding(16.dp)) {
+                Label("LAST VERIFIED LOCATION  /  02:13 AM",Gold)
+                Spacer(Modifier.height(4.dp))
+                Text("EAST QUAY",color=Paper,fontSize=25.sp,letterSpacing=2.2.sp,fontWeight=FontWeight.Light)
+                Text("BLACKWATER CITY  •  HEAVY RAIN  •  SIGNAL LOST",color=Color(0xFFD0D8D8),fontSize=8.sp,letterSpacing=.7.sp)
             }
-            Box(Modifier.align(Alignment.TopEnd).padding(12.dp).background(Color(0xCC080D12), RoundedCornerShape(6.dp)).padding(horizontal=9.dp, vertical=6.dp)) { Label("OPEN CASE", Teal) }
+            Box(Modifier.align(Alignment.TopEnd).padding(11.dp).background(Color(0xCC071018),RoundedCornerShape(6.dp)).padding(horizontal=9.dp,vertical=6.dp)) { Label("ACTIVE INVESTIGATION",Teal) }
         }
-        Spacer(Modifier.height(17.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-            Column(Modifier.weight(1f).background(Color(0xFF131F28), RoundedCornerShape(11.dp)).border(1.dp, Color(0xFF2B3B45), RoundedCornerShape(11.dp)).padding(12.dp)) {
-                Label("EVIDENCE", Muted); Spacer(Modifier.height(6.dp)); Text("$count / 3", color=Paper, fontSize=20.sp, fontWeight=FontWeight.Medium); Text("verified items", color=Teal, fontSize=9.sp)
+        Spacer(Modifier.height(14.dp))
+        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color(0xFF121F29)).border(1.dp,Color(0xFF293A45),RoundedCornerShape(12.dp)).padding(13.dp),verticalAlignment=Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Label("CASE READINESS",Muted)
+                Spacer(Modifier.height(5.dp))
+                Text(if(unlocked) "A new lead is waiting" else "Initial evidence review",color=Paper,fontSize=14.sp,fontWeight=FontWeight.SemiBold)
+                Text(if(unlocked) "The service corridor has been identified." else "Recover the phone records and verify the location.",color=Muted,fontSize=10.sp)
             }
-            Column(Modifier.weight(1f).background(Color(0xFF131F28), RoundedCornerShape(11.dp)).border(1.dp, Color(0xFF2B3B45), RoundedCornerShape(11.dp)).padding(12.dp)) {
-                Label("LEADS", Muted); Spacer(Modifier.height(6.dp)); Text(if(unlocked) "04" else "03", color=Paper, fontSize=20.sp, fontWeight=FontWeight.Medium); Text(if(unlocked) "new lead found" else "awaiting review", color=Gold, fontSize=9.sp)
-            }
-            Column(Modifier.weight(1f).background(Color(0xFF131F28), RoundedCornerShape(11.dp)).border(1.dp, Color(0xFF2B3B45), RoundedCornerShape(11.dp)).padding(12.dp)) {
-                Label("STATUS", Muted); Spacer(Modifier.height(6.dp)); Text("ACTIVE", color=Teal, fontSize=13.sp, fontWeight=FontWeight.Bold); Text("case file 001", color=Muted, fontSize=9.sp)
+            Text(if(unlocked) "LEAD 04" else "DAY 03",color=Gold,fontSize=10.sp,fontWeight=FontWeight.Bold)
+        }
+        Spacer(Modifier.height(12.dp))
+        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+            listOf("EVIDENCE" to "$count / 3","LEADS" to if(unlocked) "04" else "03","STATUS" to "OPEN").forEach { item ->
+                Column(Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).background(Color(0xFF111B24)).border(1.dp,Color(0xFF283640),RoundedCornerShape(10.dp)).padding(10.dp)) {
+                    Label(item.first,Muted)
+                    Spacer(Modifier.height(5.dp))
+                    Text(item.second,color=if(item.first=="STATUS") Teal else Paper,fontSize=17.sp,fontWeight=FontWeight.SemiBold)
+                }
             }
         }
-        Spacer(Modifier.height(17.dp))
-        Label("CASE BRIEF  /  CONFIDENTIAL", Gold)
-        Spacer(Modifier.height(8.dp))
-        Text("Mara Voss, 22, disappeared after leaving the East Quay library. Three nights later, her phone reconnected and delivered a message: “You were never supposed to find me.” The attached image shows a room missing from every public city plan.", color=Paper, fontSize=13.sp, lineHeight=20.sp)
         Spacer(Modifier.height(18.dp))
-        Label("INVESTIGATION ROUTE", Gold)
-        Spacer(Modifier.height(9.dp))
-        LeadRow("01", "Mara's phone", "Recover messages, calls and the damaged room photograph", phone)
-        Spacer(Modifier.height(8.dp))
-        LeadRow("02", "Evidence board", "Compare timestamps and connect the East Quay marking", evidence)
-        Spacer(Modifier.height(8.dp))
-        LeadRow("03", "Suspect interviews", "Test the roommate's account against the recovered evidence", people)
-        if (unlocked) {
-            Spacer(Modifier.height(12.dp))
-            EvidencePanel("NEW LEAD / UNLOCKED", "The service corridor", "Recovered call metadata points to a restricted access corridor beneath the East Quay exchange.")
+        Label("CASE BRIEF  /  CONFIDENTIAL",Gold)
+        Spacer(Modifier.height(7.dp))
+        Text("Mara Voss, 22, vanished after leaving the East Quay library. Three nights later, her phone reconnected long enough to deliver one message: “You were never supposed to find me.” The attached photograph shows a room absent from every public city plan.",color=Paper,fontSize=12.sp,lineHeight=19.sp)
+        Spacer(Modifier.height(18.dp))
+        Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
+            Label("INVESTIGATION WORKSPACE",Gold)
+            Spacer(Modifier.weight(1f))
+            Label("3 ACTIVE TASKS",Muted)
         }
+        Spacer(Modifier.height(9.dp))
+        LeadRow("01","DEVICE FORENSICS","Recover the deleted thread, the 02:13 call and the damaged image.",phone)
+        Spacer(Modifier.height(8.dp))
+        LeadRow("02","EVIDENCE RECONSTRUCTION","Match the wall marking to the private exchange route.",evidence)
+        Spacer(Modifier.height(8.dp))
+        LeadRow("03","WITNESS INTERVIEWS","Test Ava Reed’s account against the verified timeline.",people)
+        if(unlocked) {
+            Spacer(Modifier.height(13.dp))
+            EvidencePanel("NEW FIELD LEAD / UNLOCKED","The service corridor","Call metadata places an unregistered device beneath the East Quay exchange. The next location is not on the public floor plan.")
+        }
+        Spacer(Modifier.height(10.dp))
+        Label("NIGHTLINE PROTOCOL  •  PRESERVE ORIGINALS  •  VERIFY EVERY CLAIM",Muted)
     }
 }
 
@@ -872,6 +891,7 @@ private fun PhoneScreen(tab: String, setTab: (String) -> Unit, photoFound: Boole
 @Composable
 private fun EvidenceScreen(photoFound: Boolean, callFound: Boolean, connected: Boolean, sideTicket: Boolean, sidePatch: Boolean, seed: Int, connect: () -> Unit, interview: () -> Unit, reshuffle: () -> Unit) {
     val context = LocalContext.current
+    var selectedClue by remember { mutableIntStateOf(-1) }
     val order = remember(seed) { (0..3).shuffled(Random(seed)) }
     val links = remember(seed) { mutableStateListOf<Pair<Int,Int>>() }
     var dragSource by remember(seed) { mutableIntStateOf(-1) }
@@ -962,8 +982,22 @@ private fun EvidenceScreen(photoFound: Boolean, callFound: Boolean, connected: B
                 }
             }
         }
+        Spacer(Modifier.height(10.dp))
+        Label("INSPECT THE ORIGINALS",Gold)
+        Spacer(Modifier.height(7.dp))
+        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+            labels.forEachIndexed { index, clue ->
+                Box(Modifier.weight(1f).clip(RoundedCornerShape(8.dp)).background(if(selectedClue==index) Color(0xFF31434A) else Color(0xFF17232D)).border(1.dp,if(selectedClue==index) Gold else Color(0xFF34434D),RoundedCornerShape(8.dp)).clickable { selectedClue=index }.padding(vertical=10.dp),Alignment.Center) {
+                    Text("E-00${index+1}",color=if(selectedClue==index) Paper else Muted,fontSize=9.sp,fontWeight=FontWeight.Bold)
+                }
+            }
+        }
+        if(selectedClue>=0) {
+            Spacer(Modifier.height(8.dp))
+            EvidencePanel("ORIGINAL RECORD  /  E-00${selectedClue+1}",labels[selectedClue],details[selectedClue])
+        }
         Spacer(Modifier.height(9.dp))
-        Text("The card positions are shuffled when the board is reset. Both connections must be correct.", color=Muted, fontSize=10.sp, lineHeight=15.sp)
+        Text("The card positions are shuffled when the board is reset. Inspect each original, then connect the two independent evidence pairs.", color=Muted, fontSize=10.sp, lineHeight=15.sp)
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
             SecondaryAction("SHUFFLE BOARD", reshuffle)
             SecondaryAction("CLEAR LINES") { links.clear() }
