@@ -100,7 +100,7 @@ private fun NightlineApp() {
             Box(Modifier.weight(1f)) {
                 when (screen) {
                     Screen.HOME -> HomeScreen({ screen = Screen.INTRO }, { screen = Screen.PHONE }, { screen = Screen.EVIDENCE }) { selectedApp = it; screen = Screen.APP }
-                    Screen.INTRO -> StoryIntroductionScreen({ screen = Screen.CHAPTER }, { screen = Screen.HOME })
+                    Screen.INTRO -> StoryIntroductionScreen({ screen = Screen.HOME }, { screen = Screen.HOME })
                     Screen.APP -> PhoneAppScreen(selectedApp, { screen = Screen.HOME }, { screen = Screen.PHONE }, { screen = Screen.EVIDENCE }, { screen = Screen.CHAPTER }, { screen = Screen.SCENE }, avaMessageChoice, { avaMessageChoice = it }, { selectedApp = it })
                     Screen.CASE -> CaseScreen(count, nextLead, { screen = Screen.PHONE }, { screen = Screen.EVIDENCE }, { screen = Screen.PEOPLE })
                     Screen.PHONE -> PhoneScreen(phoneTab, { phoneTab = it }, photoFound, callFound, deletedRecovered, voiceMemoReviewed, { photoFound = true }, { callFound = true }, { deletedRecovered = true }, { voiceMemoReviewed = true })
@@ -859,9 +859,10 @@ private fun IllustratedPortrait(initials: String, tint: Color) {
         val w = size.width
         val h = size.height
         val isAva = initials == "AR"
-        val skin = if (isAva) Color(0xFFD3A58C) else Color(0xFFB98568)
-        val hair = if (isAva) Color(0xFF241B20) else Color(0xFF252C32)
-        val coat = if (isAva) Color(0xFF243C42) else Color(0xFF303943)
+        val isMara = initials == "MV"
+        val skin = if (isAva || isMara) Color(0xFFD3A58C) else Color(0xFFB98568)
+        val hair = if (isAva) Color(0xFF241B20) else if (isMara) Color(0xFF4A3028) else Color(0xFF252C32)
+        val coat = if (isAva) Color(0xFF243C42) else if (isMara) Color(0xFF493C32) else Color(0xFF303943)
         val faceX = if (isAva) .51f else .50f
         drawRoundRect(Brush.linearGradient(listOf(tint.copy(alpha=.58f), Color(0xFF111A22), Color(0xFF080D13))), Offset(1f,1f), Size(w-2f,h-2f), androidx.compose.ui.geometry.CornerRadius(18f,18f))
         drawCircle(tint.copy(alpha=.16f), w*.43f, Offset(w*.51f,h*.38f))
@@ -905,56 +906,102 @@ private fun IllustratedPortrait(initials: String, tint: Color) {
 @Composable
 private fun StoryIntroductionScreen(begin: () -> Unit, back: () -> Unit) {
     var page by remember { mutableIntStateOf(0) }
-    val headings = listOf("BLACKWATER NEVER SLEEPS", "A MESSAGE WITH NO SENDER", "SOMEONE IS WATCHING")
-    val chapters = listOf(
-        "Blackwater City, 02:13 AM. Rain has swallowed the waterfront. For six months, people have vanished from the streets around East Quay. The police call them unrelated cases. The families know better.",
-        "Three nights ago, Mara Voss, twenty-two, disappeared. No ransom. No witnesses. No body. Tonight, a message arrives on your private line. It contains five words: “You were never supposed to find me.” An image is attached—a room you have never seen, with a clock stopped at 02:13.",
-        "You are an independent investigator. The official case has gone cold, but the image carries a detail the police missed: a reflection in the dark window. Someone stood behind Mara when the photograph was taken. Before you can call it in, your phone lights up again. UNKNOWN NUMBER: “Leave this alone.”"
-    )
+    val total = 6
     Page {
-        Label("NIGHTLINE ORIGINAL STORY  /  PROLOGUE", Gold)
-        Spacer(Modifier.height(14.dp))
-        Box(Modifier.fillMaxWidth().height(190.dp).clip(RoundedCornerShape(16.dp)).background(Brush.verticalGradient(listOf(Color(0xFF253744), Color(0xFF101923), Color(0xFF070B10))))) {
+        Label("NIGHTLINE ORIGINAL  /  CINEMATIC PROLOGUE", Gold)
+        Spacer(Modifier.height(12.dp))
+        Box(Modifier.fillMaxWidth().height(174.dp).clip(RoundedCornerShape(16.dp)).background(Brush.verticalGradient(listOf(Color(0xFF253744), Color(0xFF101923), Color(0xFF070B10))))) {
             Canvas(Modifier.fillMaxSize()) {
-                val w = size.width
-                val h = size.height
-                drawCircle(Color(0xFFB78E61).copy(alpha = .10f), w * .32f, Offset(w * .76f, h * .18f))
-                for (i in 0..10) {
-                    val x = w * (i / 10f)
-                    val buildingH = h * (.28f + ((i * 37) % 55) / 100f)
-                    drawRect(Color(0xFF0A1119), Offset(x, h - buildingH), Size(w * .075f, buildingH))
-                    for (j in 0..2) drawRect(Gold.copy(alpha = if ((i + j) % 3 == 0) .48f else .10f), Offset(x + w * .018f, h - buildingH + h * (.05f + j * .07f)), Size(w * .012f, h * .025f))
-                }
-                drawLine(Color(0xFF91A4AD).copy(alpha = .35f), Offset(0f, h * .82f), Offset(w, h * .82f), 1f)
-                for (i in 0..22) drawLine(Color(0xFFB7C4CA).copy(alpha = .13f), Offset(w * (i / 22f), h * .08f), Offset(w * (i / 22f - .08f), h * .76f), 1f)
+                val w=size.width; val h=size.height
+                drawCircle(Color(0xFFB78E61).copy(alpha=.12f),w*.31f,Offset(w*.76f,h*.18f))
+                for(i in 0..12){ val x=w*(i/12f); val bh=h*(.25f+((i*29)%55)/100f); drawRect(Color(0xFF09111A),Offset(x,h-bh),Size(w*.07f,bh)); for(j in 0..2) drawRect(Gold.copy(alpha=if((i+j)%4==0).42f else .10f),Offset(x+w*.018f,h-bh+h*(.06f+j*.08f)),Size(w*.012f,h*.025f)) }
+                drawLine(Color(0xFF8299A5).copy(alpha=.3f),Offset(0f,h*.82f),Offset(w,h*.82f),1f)
+                for(i in 0..24) drawLine(Color(0xFFB7C4CA).copy(alpha=.12f),Offset(w*(i/24f),h*.06f),Offset(w*(i/24f-.07f),h*.76f),1f)
             }
-            Column(Modifier.align(Alignment.BottomStart).padding(16.dp)) {
+            Column(Modifier.align(Alignment.BottomStart).padding(15.dp)) {
                 Label("BLACKWATER CITY  /  02:13 AM", Gold)
-                Text("EVERY DISAPPEARANCE LEAVES A SHADOW.", color = Paper, fontSize = 12.sp, letterSpacing = 1.1.sp, fontWeight = FontWeight.Bold)
+                Text("EVERY DISAPPEARANCE LEAVES A SHADOW.",color=Paper,fontSize=11.sp,letterSpacing=1.sp,fontWeight=FontWeight.Bold)
             }
         }
-        Spacer(Modifier.height(22.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            repeat(3) { index -> Box(Modifier.weight(1f).height(3.dp).background(if (index <= page) Gold else Raised, CircleShape)) }
+        Spacer(Modifier.height(16.dp))
+        Row(horizontalArrangement=Arrangement.spacedBy(5.dp)){ repeat(total){i->Box(Modifier.weight(1f).height(3.dp).background(if(i<=page)Gold else Raised,CircleShape))} }
+        Spacer(Modifier.height(15.dp))
+        when(page){
+            0 -> {
+                Label("PROLOGUE  /  01 — THE CITY",Teal)
+                Text("BLACKWATER NEVER SLEEPS",color=Paper,fontSize=25.sp,lineHeight=30.sp,fontWeight=FontWeight.Light,letterSpacing=1.sp)
+                Spacer(Modifier.height(10.dp))
+                Text("For six months, people have vanished around the waterfront. No pattern the police will admit to. No connection the newspapers can prove. But every missing-person report circles the same place: East Quay.",color=Color(0xFFC1C7C9),fontSize=14.sp,lineHeight=23.sp)
+                Spacer(Modifier.height(12.dp))
+                EvidencePanel("POLICE RADIO / TRANSCRIPT","Dispatch, 01:58 AM","“Unit 4, another call from the East Quay district. Same report. A witness says the street was empty… then someone was simply gone.”")
+                Text("Rain keeps falling. The city keeps its secrets.",color=Muted,fontSize=12.sp)
+            }
+            1 -> {
+                Label("PERSON OF INTEREST  /  MISSING",Gold)
+                PortraitCard("MARA VOSS","22  /  MISSING PERSON  /  CASE 001","MV",Color(0xFF725B66))
+                Spacer(Modifier.height(12.dp))
+                Text("MARA VOSS",color=Paper,fontSize=22.sp,fontWeight=FontWeight.Light,letterSpacing=1.4.sp)
+                Text("A photography student who documented abandoned buildings and places scheduled for demolition. She disappeared three nights ago. Her camera was found—but its memory card was removed.",color=Color(0xFFC1C7C9),fontSize=13.sp,lineHeight=21.sp)
+                Spacer(Modifier.height(10.dp))
+                EvidencePanel("LAST RECORDED MESSAGE  /  23:41","Draft never sent","“If anything happens, don't trust the people who say I left willingly.”")
+            }
+            2 -> {
+                Label("CHARACTER INTRODUCTION  /  WITNESS",Gold)
+                PortraitCard("AVA REED","24  /  ROOMMATE & CLOSE FRIEND","AR",Color(0xFF35535A))
+                Spacer(Modifier.height(12.dp))
+                Text("AVA REED",color=Paper,fontSize=22.sp,fontWeight=FontWeight.Light,letterSpacing=1.4.sp)
+                Text("Mara's roommate. She says Mara left the apartment alone before midnight. She has not answered the police since the second interview.",color=Color(0xFFC1C7C9),fontSize=13.sp,lineHeight=21.sp)
+                Spacer(Modifier.height(10.dp))
+                EvidencePanel("RECOVERED VOICE NOTE / AVA","A message recorded, not sent","“Mara… you said nobody knew about the side entrance. So why was the light already on?”")
+                Label("HER STORY MAY NOT BE THE WHOLE STORY.",Teal)
+            }
+            3 -> {
+                Label("CHARACTER INTRODUCTION  /  SECURITY",Gold)
+                PortraitCard("ELIAS WARD","41  /  EAST QUAY NIGHT SECURITY","EW",Color(0xFF46515B))
+                Spacer(Modifier.height(12.dp))
+                Text("ELIAS WARD",color=Paper,fontSize=22.sp,fontWeight=FontWeight.Light,letterSpacing=1.4.sp)
+                Text("Former port authority officer. Now responsible for the East Quay archive and service levels. His shift log says the building was locked all night.",color=Color(0xFFC1C7C9),fontSize=13.sp,lineHeight=21.sp)
+                Spacer(Modifier.height(10.dp))
+                EvidencePanel("SECURITY LOG / 23:08","Manual override recorded","The log shows an access override under a supervisor code. Elias says the system has been offline for months.")
+                Label("THE RECORDS DISAGREE WITH HIM.",Teal)
+            }
+            4 -> {
+                Label("YOUR ROLE  /  THE INVESTIGATOR",Gold)
+                Box(Modifier.fillMaxWidth().background(Panel,RoundedCornerShape(14.dp)).padding(16.dp)){
+                    Column {
+                        Label("INDEPENDENT INVESTIGATOR  /  BLACKWATER",Teal)
+                        Text("You are not police. You are the person families call when official reports stop making sense.",color=Paper,fontSize=18.sp,lineHeight=25.sp,fontWeight=FontWeight.Light)
+                        Spacer(Modifier.height(10.dp))
+                        Text("You knew Mara only through the photographs she sent while researching the waterfront. One of them showed a door that should not exist on any East Quay blueprint.",color=Muted,fontSize=13.sp,lineHeight=21.sp)
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
+                EvidencePanel("INCOMING MESSAGE / PRIVATE LINE","Unknown sender","“You were never supposed to find me.”")
+                EvidencePanel("ATTACHMENT / IMAGE_0213.JPG","A room you do not recognise","A stopped clock. A reflection in the glass. A second figure standing behind the camera.")
+            }
+            else -> {
+                Label("INCOMING CALL  /  UNKNOWN NUMBER",Color(0xFFE18A7D))
+                Box(Modifier.fillMaxWidth().background(Color(0xFF151B22),RoundedCornerShape(16.dp)).padding(18.dp),contentAlignment=Alignment.Center){
+                    Column(horizontalAlignment=Alignment.CenterHorizontally){
+                        Box(Modifier.size(76.dp).background(Color(0xFF27323B),CircleShape),contentAlignment=Alignment.Center){Text("?",color=Gold,fontSize=38.sp,fontWeight=FontWeight.Light)}
+                        Spacer(Modifier.height(10.dp))
+                        Text("UNKNOWN CALLER",color=Paper,fontSize=18.sp,letterSpacing=2.sp)
+                        Text("PRIVATE NUMBER  /  SIGNAL UNSTABLE",color=Muted,fontSize=9.sp,letterSpacing=1.sp)
+                    }
+                }
+                Spacer(Modifier.height(14.dp))
+                EvidencePanel("CALL CONNECTED / 00:04","Distorted voice","“You have the photograph. Good. Now listen carefully: if you go to East Quay, do not use the front entrance.”")
+                EvidencePanel("CALL DISCONNECTED","A final warning","“And don't let Elias know you're coming.”")
+                Text("The line goes dead. Your phone unlocks. One new case file is waiting.",color=Color(0xFFC1C7C9),fontSize=13.sp,lineHeight=21.sp)
+            }
         }
-        Spacer(Modifier.height(20.dp))
-        Label("PROLOGUE  /  0" + (page + 1), Teal)
+        Spacer(Modifier.height(16.dp))
+        if(page<total-1) PrimaryAction("CONTINUE","Continue the prologue") { page++ }
+        else PrimaryAction("UNLOCK INVESTIGATOR PHONE","Enter NIGHTLINE and begin exploring the case",begin)
         Spacer(Modifier.height(8.dp))
-        Text(headings[page], color = Paper, fontSize = 25.sp, lineHeight = 31.sp, fontWeight = FontWeight.Light, letterSpacing = 1.2.sp)
-        Spacer(Modifier.height(14.dp))
-        Text(chapters[page], color = Color(0xFFC1C7C9), fontSize = 15.sp, lineHeight = 25.sp)
-        Spacer(Modifier.height(22.dp))
-        if (page < 2) {
-            PrimaryAction("CONTINUE", "Read the next part of the prologue") { page += 1 }
-        } else {
-            EvidencePanel("INCOMING CASE / 001", "The Girl Who Called at 2:13", "Your private line is still open. The first evidence is waiting on the phone.")
-            Spacer(Modifier.height(10.dp))
-            PrimaryAction("OPEN CASE 001", "Begin the investigation", begin)
-        }
+        SecondaryAction(if(page==0)"BACK TO TITLE" else "PREVIOUS SCENE"){ if(page==0) back() else page-- }
         Spacer(Modifier.height(8.dp))
-        SecondaryAction(if (page == 0) "BACK TO TITLE" else "PREVIOUS PAGE") { if (page == 0) back() else page -= 1 }
-        Spacer(Modifier.height(8.dp))
-        Text("A FICTIONAL BLACKWATER CITY INVESTIGATION", color = Muted, fontSize = 8.sp, letterSpacing = 1.1.sp)
+        Text("SCENE "+(page+1)+" OF "+total+"   •   CASE 001: THE GIRL WHO CALLED AT 2:13",color=Muted,fontSize=8.sp,letterSpacing=.7.sp)
     }
 }
 
