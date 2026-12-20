@@ -284,11 +284,30 @@ private fun PeopleScreen(suspect: String, setSuspect: (String) -> Unit, step: In
         ChoiceCard("03", "Present the East Quay evidence", if (connected) "Use your verified deduction." else "Requires a confirmed evidence connection.") { if (connected) choose(3) }
         if (step > 0) {
             Spacer(Modifier.height(16.dp))
-            EvidencePanel("RECORDED RESPONSE", if (step >= 3 && connected) "A contradiction surfaced" else "Interview note",
-                if (suspect == "AVA REED" && step >= 2 && connected) "Ava's expression changes. “E.Q. was never a public exchange. Mara found the access door behind the old archive. She said someone was using it after closing.”"
-                else if (suspect == "ELIAS WARD" && step >= 2 && connected) "Elias stops mid-sentence. “S-4 was sealed, not decommissioned. The key was signed out under a name I don't recognise.”"
-                else if (suspect == "AVA REED") "“Mara was exhausted. She kept saying there was someone in the building, but I thought it was stress. I should have listened.”"
-                else "“That exchange was shut down. Nobody should be routing calls through it.”")
+            EvidencePanel(
+                if (step == 3 && connected) "CONFRONTATION / STATEMENT SHIFT" else "RECORDED RESPONSE / BRANCH " + step,
+                when {
+                    step == 1 && suspect == "AVA REED" -> "Ava chooses to talk"
+                    step == 1 -> "Elias gives a careful answer"
+                    step == 2 && connected -> "The timeline does not hold"
+                    step == 2 -> "A detail is still missing"
+                    else -> "A contradiction surfaced"
+                },
+                when {
+                    suspect == "AVA REED" && step == 1 -> "You lower your voice and let the silence sit. Ava finally looks up: “Mara called me from the archive. She sounded terrified. I told her to come home, but she said someone was waiting outside.”"
+                    suspect == "AVA REED" && step == 2 && connected -> "You place the E.Q. marking beside her timeline. Ava's expression changes. “E.Q. was never a public exchange. Mara found the access door behind the old archive. Someone was using it after closing.”"
+                    suspect == "AVA REED" && step == 2 -> "Ava repeats the timeline, but leaves out the final call. The missing call record may be the only way to test her account."
+                    suspect == "AVA REED" -> "You show her the recovered fragments. “I knew about the lower level,” she whispers. “I didn't know what they were doing down there.”"
+                    suspect == "ELIAS WARD" && step == 1 -> "Elias folds his hands. “I was on the night shift. The archive alarm tripped twice, but central told me to log it as a sensor fault.”"
+                    suspect == "ELIAS WARD" && step == 2 && connected -> "You point to S-4. Elias stops mid-sentence. “It was sealed, not decommissioned. The key was signed out under a name I don't recognise.”"
+                    suspect == "ELIAS WARD" && step == 2 -> "He insists the exchange was shut down. His answer is rehearsed. You need a physical link to the room before pressing harder."
+                    else -> "You lay out the restored message fragments. Elias looks away. “That entrance should have been bricked up years ago. Someone had the plans changed.”"
+                }
+            )
+            if (step == 3) {
+                Spacer(Modifier.height(10.dp))
+                EvidencePanel("CASE CONSEQUENCE", if (suspect == "AVA REED") "Ava has given you a name to investigate" else "A key audit has surfaced", if (suspect == "AVA REED") "Ava's cooperation opens a lead toward the archive's after-hours access list. Her statement is now part of the case record." else "Elias's admission points to an unauthorised key checkout. The next step is to identify who signed for S-4.")
+            }
         }
     }
 }
