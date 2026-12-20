@@ -53,7 +53,7 @@ private val Gold = Color(0xFFC6A36A)
 private val Muted = Color(0xFF8995A3)
 private val Paper = Color(0xFFE9E5DC)
 private val Teal = Color(0xFF78A9A5)
-private enum class Screen { HOME, APP, INTRO, CASE, PHONE, EVIDENCE, PEOPLE, SCENE, CHAPTER, RECAP, CHAPTER_TWO, CHAPTER_THREE, CHAPTER_FOUR, CHAPTER_FIVE, CHAPTER_SIX, CHAPTER_SEVEN, CHAPTER_EIGHT, CHAPTER_NINE, CHAPTER_TEN, CHAPTER_ELEVEN }
+private enum class Screen { HOME, APP, INTRO, CASE, PHONE, EVIDENCE, PEOPLE, SCENE, CHAPTER, RECAP, CHAPTER_TWO, CHAPTER_THREE, CHAPTER_FOUR, CHAPTER_FIVE, CHAPTER_SIX, CHAPTER_SEVEN, CHAPTER_EIGHT, CHAPTER_NINE, CHAPTER_TEN, CHAPTER_ELEVEN, CHAPTER_TWELVE }
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -143,13 +143,18 @@ private fun NightlineApp() {
     var imaniHandoverChoice by remember { mutableStateOf(save.getString("imaniHandoverChoice", "") ?: "") }
     var guardChoice by remember { mutableStateOf(save.getString("guardChoice", "") ?: "") }
     var lowerLevelChoice by remember { mutableStateOf(save.getString("lowerLevelChoice", "") ?: "") }
+    var chapterTwelveStage by remember { mutableIntStateOf(save.getInt("chapterTwelveStage", 0)) }
+    var originEvidence by remember { mutableIntStateOf(save.getInt("originEvidence", 0)) }
+    var archiveChoice by remember { mutableStateOf(save.getString("archiveChoice", "") ?: "") }
+    var lenaOriginChoice by remember { mutableStateOf(save.getString("lenaOriginChoice", "") ?: "") }
+    var protocolChoice by remember { mutableStateOf(save.getString("protocolChoice", "") ?: "") }
     var chapterTwoStage by remember { mutableIntStateOf(save.getInt("chapterTwoStage", 0)) }
     var dispatchBoard by remember { mutableStateOf(save.getBoolean("dispatchBoard", false)) }
     var lockerLedger by remember { mutableStateOf(save.getBoolean("lockerLedger", false)) }
     var yardCctv by remember { mutableStateOf(save.getBoolean("yardCctv", false)) }
     var nikoBranch by remember { mutableStateOf(save.getString("nikoBranch", "") ?: "") }
     var chapterTwoEnding by remember { mutableStateOf(save.getBoolean("chapterTwoEnding", false)) }
-    LaunchedEffect(chapterElevenStage, handoverEvidence, imaniHandoverChoice, guardChoice, lowerLevelChoice, chapterTenStage, hospitalEvidence, nurseChoice, patientTwoChoice, chapterNineStage, stationEvidence, engineerChoice, singerChoice, chapterEightStage, clinicEvidence, imaniChoice, patientChoice, chapterSevenStage, riverEvidence, anikaChoice, omarChoice, chapterSixStage, homeEvidence, danielChoice, maraTraceChoice, chapterFiveStage, civicEvidence, naomiChoice, seleneChoice, chapterFourStage, courierChoice, priyaChoice, storageEvidence, chapterFourEnding, juneChoice, tomasChoice, chapterThreeStage, reportPage, terminalAudio, visitorLog, lenaBranch, chapterThreeEnding, chapterTwoStage, dispatchBoard, lockerLedger, yardCctv, nikoBranch, chapterTwoEnding, phoneUnlocked, phoneCodeFound, sideTicket, sidePatch, boardSeed, phoneTab, deletedRecovered, voiceMemoReviewed, photoFound, callFound, connected, suspect, interviewStep, nextLead, sceneStep, sceneClue, sceneFindings, chapterStage, chapterBranch, archiveEvidence, dockEvidence, witnessEvidence, finalDeduction, alternateDeduction, avaMessageChoice, lenaMessageChoice, eliasMessageChoice) {
+    LaunchedEffect(chapterTwelveStage, originEvidence, archiveChoice, lenaOriginChoice, protocolChoice, chapterElevenStage, handoverEvidence, imaniHandoverChoice, guardChoice, lowerLevelChoice, chapterTenStage, hospitalEvidence, nurseChoice, patientTwoChoice, chapterNineStage, stationEvidence, engineerChoice, singerChoice, chapterEightStage, clinicEvidence, imaniChoice, patientChoice, chapterSevenStage, riverEvidence, anikaChoice, omarChoice, chapterSixStage, homeEvidence, danielChoice, maraTraceChoice, chapterFiveStage, civicEvidence, naomiChoice, seleneChoice, chapterFourStage, courierChoice, priyaChoice, storageEvidence, chapterFourEnding, juneChoice, tomasChoice, chapterThreeStage, reportPage, terminalAudio, visitorLog, lenaBranch, chapterThreeEnding, chapterTwoStage, dispatchBoard, lockerLedger, yardCctv, nikoBranch, chapterTwoEnding, phoneUnlocked, phoneCodeFound, sideTicket, sidePatch, boardSeed, phoneTab, deletedRecovered, voiceMemoReviewed, photoFound, callFound, connected, suspect, interviewStep, nextLead, sceneStep, sceneClue, sceneFindings, chapterStage, chapterBranch, archiveEvidence, dockEvidence, witnessEvidence, finalDeduction, alternateDeduction, avaMessageChoice, lenaMessageChoice, eliasMessageChoice) {
         save.edit()
             .putBoolean("phoneUnlocked", phoneUnlocked)
             .putBoolean("phoneCodeFound", phoneCodeFound)
@@ -171,6 +176,7 @@ private fun NightlineApp() {
             .putInt("chapterSevenStage", chapterSevenStage).putInt("riverEvidence", riverEvidence).putString("anikaChoice", anikaChoice).putString("omarChoice", omarChoice)
             .putInt("chapterTenStage", chapterTenStage).putInt("hospitalEvidence", hospitalEvidence).putString("nurseChoice", nurseChoice).putString("patientTwoChoice", patientTwoChoice)
             .putInt("chapterElevenStage", chapterElevenStage).putInt("handoverEvidence", handoverEvidence).putString("imaniHandoverChoice", imaniHandoverChoice).putString("guardChoice", guardChoice).putString("lowerLevelChoice", lowerLevelChoice)
+            .putInt("chapterTwelveStage", chapterTwelveStage).putInt("originEvidence", originEvidence).putString("archiveChoice", archiveChoice).putString("lenaOriginChoice", lenaOriginChoice).putString("protocolChoice", protocolChoice)
             .putInt("chapterNineStage", chapterNineStage).putInt("stationEvidence", stationEvidence).putString("engineerChoice", engineerChoice).putString("singerChoice", singerChoice)
             .putInt("chapterEightStage", chapterEightStage).putInt("clinicEvidence", clinicEvidence).putString("imaniChoice", imaniChoice).putString("patientChoice", patientChoice)
             .putInt("chapterSixStage", chapterSixStage).putInt("homeEvidence", homeEvidence).putString("danielChoice", danielChoice).putString("maraTraceChoice", maraTraceChoice)
@@ -210,7 +216,8 @@ private fun NightlineApp() {
                     Screen.CHAPTER_EIGHT -> ChapterEightScreen(chapterEightStage, clinicEvidence, imaniChoice, patientChoice, anikaChoice, omarChoice, { chapterEightStage = it }, { clinicEvidence = clinicEvidence or (1 shl it) }, { imaniChoice = it }, { patientChoice = it }, { screen = Screen.HOME }, { screen = Screen.CHAPTER_NINE })
                     Screen.CHAPTER_NINE -> ChapterNineScreen(chapterNineStage, stationEvidence, engineerChoice, singerChoice, patientChoice, imaniChoice, { chapterNineStage = it }, { stationEvidence = stationEvidence or (1 shl it) }, { engineerChoice = it }, { singerChoice = it }, { screen = Screen.HOME }, { screen = Screen.CHAPTER_TEN })
                     Screen.CHAPTER_TEN -> ChapterTenScreen(chapterTenStage, hospitalEvidence, nurseChoice, patientTwoChoice, singerChoice, patientChoice, { chapterTenStage = it }, { hospitalEvidence = hospitalEvidence or (1 shl it) }, { nurseChoice = it }, { patientTwoChoice = it }, { screen = Screen.HOME }, { screen = Screen.CHAPTER_ELEVEN })
-                    Screen.CHAPTER_ELEVEN -> ChapterElevenScreen(chapterElevenStage, handoverEvidence, imaniHandoverChoice, guardChoice, lowerLevelChoice, nurseChoice, patientTwoChoice, { chapterElevenStage = it }, { handoverEvidence = handoverEvidence or (1 shl it) }, { imaniHandoverChoice = it }, { guardChoice = it }, { lowerLevelChoice = it }, { screen = Screen.HOME })
+                    Screen.CHAPTER_ELEVEN -> ChapterElevenScreen(chapterElevenStage, handoverEvidence, imaniHandoverChoice, guardChoice, lowerLevelChoice, nurseChoice, patientTwoChoice, { chapterElevenStage = it }, { handoverEvidence = handoverEvidence or (1 shl it) }, { imaniHandoverChoice = it }, { guardChoice = it }, { lowerLevelChoice = it }, { screen = Screen.HOME }, { screen = Screen.CHAPTER_TWELVE })
+                    Screen.CHAPTER_TWELVE -> ChapterTwelveScreen(chapterTwelveStage, originEvidence, archiveChoice, lenaOriginChoice, protocolChoice, imaniHandoverChoice, guardChoice, lowerLevelChoice, { chapterTwelveStage = it }, { originEvidence = originEvidence or (1 shl it) }, { archiveChoice = it }, { lenaOriginChoice = it }, { protocolChoice = it }, { screen = Screen.HOME })
                 }
             }
             if (screen != Screen.HOME && screen != Screen.APP && screen != Screen.INTRO) BottomBar(screen) { screen = it }
@@ -2575,7 +2582,7 @@ private fun ChapterTenScreen(
 private fun ChapterElevenScreen(
  stage:Int, evidence:Int, imani:String, guard:String, lower:String,
  nurse:String, patient:String, setStage:(Int)->Unit, collect:(Int)->Unit,
- setImani:(String)->Unit, setGuard:(String)->Unit, setLower:(String)->Unit, home:()->Unit
+ setImani:(String)->Unit, setGuard:(String)->Unit, setLower:(String)->Unit, home:()->Unit, nextChapter:()->Unit
 ) {
  Page {
   Label("NIGHTLINE ORIGINAL / CASE 011",Gold)
@@ -2688,7 +2695,121 @@ private fun ChapterElevenScreen(
     EvidencePanel("LOWER LEVEL / CONSEQUENCE",if(lower=="PRESERVED")"Physical evidence preserved" else "Hidden directory recovered",if(lower=="PRESERVED")"The consent file and biometric history remain intact." else "RETURN_TO_ORIGIN was recovered, but the sensor history was corrupted.")
     EvidencePanel("NEXT LEAD / CHAPTER 012","THE RETURN PROTOCOL","The hidden directory contains a single instruction: “If Subject Zero remembers, return them to the first address.” Beneath it is a photograph of the investigator standing outside the East Quay building—taken tomorrow.")
     Label("CHAPTER COMPLETE",Teal)
-    PrimaryAction("RETURN TO NIGHTLINE","Chapter 011 progress saved on this device",home)
+    PrimaryAction("CONTINUE TO CHAPTER 012","THE RETURN PROTOCOL / East Quay",nextChapter)
+   }
+  }
+ }
+}
+
+
+@Composable
+private fun ChapterTwelveScreen(
+ stage:Int, evidence:Int, archive:String, lena:String, protocol:String,
+ imani:String, guard:String, lower:String, setStage:(Int)->Unit, collect:(Int)->Unit,
+ setArchive:(String)->Unit, setLena:(String)->Unit, setProtocol:(String)->Unit, home:()->Unit
+) {
+ Page {
+  Label("NIGHTLINE ORIGINAL / CASE 012",Gold)
+  Spacer(Modifier.height(7.dp))
+  Text("THE RETURN PROTOCOL",color=Paper,fontSize=27.sp,letterSpacing=1.sp)
+  Text("CHAPTER 012 / EAST QUAY — ORIGINAL SITE",color=Teal,fontSize=9.sp)
+  Spacer(Modifier.height(12.dp))
+  Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(5.dp)) {
+   (0..6).forEach { n -> Box(Modifier.weight(1f).height(3.dp).background(if(stage>=n) Gold else Raised,CircleShape)) }
+  }
+  Spacer(Modifier.height(14.dp))
+  when(stage) {
+   0 -> {
+    Label("05:12 AM / EAST QUAY",Gold)
+    Text("The first address is not where the story began. It is where someone decided it would.",color=Paper,fontSize=22.sp,lineHeight=28.sp)
+    Text("The photograph from the hidden directory shows you outside the old East Quay building. The date is tomorrow. A chained service gate, an idling delivery van and an intercom that knows your name are waiting.",color=Muted,fontSize=13.sp,lineHeight=20.sp)
+    EvidencePanel(if(evidence and 1 != 0)"E-40 / RECOVERED" else "PERIMETER / SERVICE GATE","The chain was cut from inside",if(evidence and 1 != 0)"The cut faces inward. Its adhesive residue matches the hospital wristband seal." else "One link has been cut recently, but the cut end faces inward.")
+    if(evidence and 1 == 0) PrimaryAction("INSPECT THE CUT LINK","Photograph direction and residue",{collect(0)})
+    EvidencePanel(if(evidence and 2 != 0)"E-41 / RECOVERED" else "PERIMETER / DELIVERY VAN","The running vehicle",if(evidence and 2 != 0)"The route sheet records a delivery here every six years, signed with your initials." else "The cabin is empty. A route sheet is folded beneath the wiper.")
+    if(evidence and 2 == 0) PrimaryAction("RECOVER THE ROUTE SHEET","Preserve driver and route details",{collect(1)})
+    EvidencePanel(if(evidence and 4 != 0)"E-42 / RECOVERED" else "PERIMETER / INTERCOM","The voice in the speaker",if(evidence and 4 != 0)"The intercom buffer is labelled SUBJECT ZERO and matches your archived voice sample." else "The intercom repeats a name and a short sequence. The voice sounds familiar.")
+    if(evidence and 4 == 0) PrimaryAction("EXPORT THE INTERCOM BUFFER","Compare the voice sample",{collect(2)})
+    PrimaryAction("ENTER THE BUILDING","The service corridor light switches on",{setStage(1)})
+   }
+   1 -> {
+    Label("INTERIOR / SERVICE CORRIDOR",Gold)
+    Text("Dust everywhere except for one path leading downstairs.",color=Paper,fontSize=22.sp)
+    EvidencePanel("WALL OF KEYS","A hook marked with tomorrow's date","The outline is clean, as if a key was removed moments ago.")
+    EvidencePanel("MAINTENANCE CONSOLE","A building that never lost power","The utility meter shows continuous consumption for six years. The generator is newer than the closure notice.")
+    EvidencePanel("CARRY-FORWARD / SUBJECT ZERO","The consent file",if(lower=="PRESERVED")"The preserved consent file aligns with this building's first recorded power cycle." else "The recovered RETURN_TO_ORIGIN directory checksum matches this console.")
+    PrimaryAction("OPEN THE ORIGINAL ARCHIVE","A terminal requests a witness credential",{setStage(2)})
+   }
+   2 -> {
+    Label("ARCHIVE / SUBJECT ZERO RECORD",Gold)
+    Text("The file is not a medical record. It is a history of decisions.",color=Paper,fontSize=22.sp)
+    EvidencePanel(if(evidence and 8 != 0)"E-43 / RECOVERED" else "ARCHIVE / TIMELINE","The original sequence",if(evidence and 8 != 0)"Six years of staged transfers. Your file begins at the start; Mara's appears near the end." else "A damaged timeline lists transfers, interviews and returns.")
+    if(evidence and 8 == 0) PrimaryAction("RESTORE THE TIMELINE","Recover the original event order",{collect(3)})
+    EvidencePanel(if(evidence and 16 != 0)"E-44 / RECOVERED" else "ARCHIVE / VOICE FILE","The first instruction",if(evidence and 16 != 0)"Your younger voice says: “If I ask who Mara is, do not let me leave.”" else "A recording predates the Mara Voss case.")
+    if(evidence and 16 == 0) PrimaryAction("PLAY THE FIRST INSTRUCTION","Preserve source and date",{collect(4)})
+    if(archive.isBlank()) {
+     ChoiceCard("A","Restore the timeline first.","You authorised the first transfer, but the motive is missing.") { setArchive("TIMELINE") }
+     Spacer(Modifier.height(8.dp))
+     ChoiceCard("B","Play the voice file first.","Your younger voice warns that the timeline may have been altered.") { setArchive("VOICE") }
+    } else {
+     EvidencePanel("ARCHIVE DECISION / "+archive,"The first reliable account",if(archive=="TIMELINE")"The timeline puts you at the centre of the original transfer chain." else "The voice warns that the official chronology was edited.")
+     PrimaryAction("OPEN THE OBSERVATION GALLERY","A live monitor shows an occupied room",{setStage(3)})
+    }
+   }
+   3 -> {
+    Label("OBSERVATION GALLERY / LIVE FEED",Gold)
+    Text("One room is occupied. The camera says it is empty.",color=Paper,fontSize=22.sp)
+    EvidencePanel("CAMERA 01 / ROOM 09","The silver blanket","A figure sits beneath the silver thermal blanket from St. Agnes. A crescent scar on the visible hand matches your old case photograph.")
+    EvidencePanel("CAMERA 02 / ROOM 17","The empty bed","The monitor waveform changes when you speak. This time, it is not a loop.")
+    EvidencePanel("CAMERA 03 / EAST QUAY","A second observer","A figure stands behind the camera operator's chair. The feed cuts when you look directly at it.")
+    PrimaryAction("TRACE THE LIVE FEED","The signal leads to the interview room",{setStage(4)})
+   }
+   4 -> {
+    Label("INTERVIEW / OBSERVATION ROOM",Gold)
+    Text("LENA ORTIZ",color=Paper,fontSize=27.sp)
+    PortraitCard("LENA ORTIZ","FORMER MAJOR CRIMES DETECTIVE","LO",Color(0xFF6B5966))
+    EvidencePanel("OPENING STATEMENT","“You asked me to keep you from remembering.”","Lena says you came to her six years ago after a procedure at East Quay. You asked her to build a case around Mara Voss, but never explained why.")
+    if(lena.isBlank()) {
+     ChoiceCard("A","Show her the first instruction and ask her to verify the voice.","Lena confirms the voice is yours. You asked her to become the external witness.") { setLena("VOICE") }
+     Spacer(Modifier.height(8.dp))
+     ChoiceCard("B","Confront her with the access history.","Lena admits she returned tonight to stop someone activating the final protocol.") { setLena("ACCESS") }
+     Spacer(Modifier.height(8.dp))
+     ChoiceCard("C","Ask why Mara was brought into the case.","Mara found Subject Zero and volunteered to help recover the missing years.") { setLena("MARA") }
+    } else {
+     EvidencePanel("LENA'S ACCOUNT / "+lena,"What she kept from you",when(lena){"VOICE"->"You asked Lena to make the investigation feel real enough that you would follow it.";"ACCESS"->"Lena returned to prevent activation, but does not know who holds final authority.";else->"Mara discovered the original file and chose to help recover the missing years."})
+     PrimaryAction("ACCESS THE PROTOCOL CHAMBER","The final sequence awaits authorisation",{setStage(5)})
+    }
+   }
+   5 -> {
+    Label("PROTOCOL CHAMBER / MANUAL OVERRIDE",Gold)
+    Text("Three controls. One asks what you want to remember.",color=Paper,fontSize=22.sp)
+    EvidencePanel(if(evidence and 32 != 0)"E-45 / RECOVERED" else "CONTROL A / CONSENT","Original authorisation",if(evidence and 32 != 0)"Consent was recorded, withdrawn, then recorded again without a second signature." else "The terminal holds an original authorisation and a later withdrawal.")
+    if(evidence and 32 == 0) PrimaryAction("EXPORT THE CONSENT LOG","Preserve both entries",{collect(5)})
+    EvidencePanel(if(evidence and 64 != 0)"E-46 / RECOVERED" else "CONTROL B / MEMORY","The missing six years",if(evidence and 64 != 0)"Six years are marked WITHHELD, not erased." else "The local index lists six years of memory entries as WITHHELD.")
+    if(evidence and 64 == 0) PrimaryAction("RESTORE THE MEMORY INDEX","Recover withheld metadata",{collect(6)})
+    EvidencePanel("CONTROL C / RETURN","Subject Zero recognised","The terminal waits for a live response.")
+    if(protocol.isBlank()) {
+     ChoiceCard("A","Preserve the evidence and refuse activation.","The archive remains available for independent review.") { setProtocol("REFUSE") }
+     Spacer(Modifier.height(8.dp))
+     ChoiceCard("B","Activate the return protocol.","A sealed memory file opens, but access history begins deleting.") { setProtocol("ACTIVATE") }
+     Spacer(Modifier.height(8.dp))
+     ChoiceCard("C","Ask Lena to authorise it instead.","Lena reveals a second authorisation token hidden in her badge.") { setProtocol("LENA") }
+    } else {
+     EvidencePanel("PROTOCOL DECISION / "+protocol,"Immediate consequence",when(protocol){"REFUSE"->"The archive is preserved, but withheld memories remain inaccessible.";"ACTIVATE"->"The sealed file opens while access history erases itself.";else->"Lena's second token exposes another authorisation path."})
+     PrimaryAction("BUILD THE FINAL TIMELINE","Compare consent, voice and witness accounts",{setStage(6)})
+    }
+   }
+   else -> {
+    Label("FINAL RECONSTRUCTION / THE FIRST CASE",Gold)
+    Text("Mara was not the beginning. She was the person who tried to bring you back.",color=Paper,fontSize=23.sp,lineHeight=29.sp)
+    EvidencePanel(if(evidence and 8 != 0)"VERIFIED" else "INCOMPLETE","Original timeline",if(evidence and 8 != 0)"The archive records a six-year chain beginning with Subject Zero." else "The original transfer sequence remains incomplete.")
+    EvidencePanel(if(evidence and 16 != 0)"VERIFIED" else "INCOMPLETE","First instruction",if(evidence and 16 != 0)"Your younger voice requested a controlled investigation." else "The original instruction has not been preserved.")
+    EvidencePanel(if(evidence and 32 != 0)"VERIFIED" else "INCOMPLETE","Consent history",if(evidence and 32 != 0)"Consent was withdrawn and re-entered without a second signature." else "The consent history remains incomplete.")
+    EvidencePanel("LENA ORTIZ / CONSEQUENCE",lena.ifBlank{"No statement"},when(lena){"VOICE"->"Lena confirms you asked her to act as an external witness.";"ACCESS"->"Lena admits returning to stop the protocol."; "MARA"->"Mara found Subject Zero and volunteered to help.";else->"Lena's account remains incomplete."})
+    EvidencePanel("ARCHIVE / CONSEQUENCE",archive.ifBlank{"No archive choice"},if(archive=="TIMELINE")"You are central to the original transfer chain." else "Your own voice warns the chronology may be false.")
+    EvidencePanel("PROTOCOL / CONSEQUENCE",protocol.ifBlank{"No activation decision"},when(protocol){"REFUSE"->"The archive is preserved.";"ACTIVATE"->"A sealed memory file opened, at the cost of access history.";else->"Lena disclosed a second authorisation token."})
+    EvidencePanel("NEXT LEAD / CHAPTER 013","THE WITNESS ROOM","The restored index lists one active location, reserved under Mara Voss's name for tonight. Her note reads: “Bring the person who remembers me.”")
+    Label("CHAPTER COMPLETE",Teal)
+    PrimaryAction("RETURN TO NIGHTLINE","Chapter 012 progress saved on this device",home)
    }
   }
  }
