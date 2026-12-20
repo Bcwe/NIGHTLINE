@@ -73,13 +73,14 @@ private fun NightlineApp() {
     var nextLead by remember { mutableStateOf(save.getBoolean("nextLead", false)) }
     var sceneStep by remember { mutableIntStateOf(save.getInt("sceneStep", 0)) }
     var sceneClue by remember { mutableStateOf(save.getBoolean("sceneClue", false)) }
+    var sceneFindings by remember { mutableIntStateOf(save.getInt("sceneFindings", 0)) }
     var chapterStage by remember { mutableIntStateOf(save.getInt("chapterStage", 0)) }
     var chapterBranch by remember { mutableStateOf(save.getString("chapterBranch", "") ?: "") }
     var archiveEvidence by remember { mutableStateOf(save.getBoolean("archiveEvidence", false)) }
     var dockEvidence by remember { mutableStateOf(save.getBoolean("dockEvidence", false)) }
     var witnessEvidence by remember { mutableStateOf(save.getBoolean("witnessEvidence", false)) }
     var finalDeduction by remember { mutableStateOf(save.getBoolean("finalDeduction", false)) }
-    LaunchedEffect(phoneTab, deletedRecovered, voiceMemoReviewed, photoFound, callFound, connected, suspect, interviewStep, nextLead, sceneStep, sceneClue, chapterStage, chapterBranch, archiveEvidence, dockEvidence, witnessEvidence, finalDeduction, avaMessageChoice, lenaMessageChoice, eliasMessageChoice) {
+    LaunchedEffect(phoneTab, deletedRecovered, voiceMemoReviewed, photoFound, callFound, connected, suspect, interviewStep, nextLead, sceneStep, sceneClue, sceneFindings, chapterStage, chapterBranch, archiveEvidence, dockEvidence, witnessEvidence, finalDeduction, avaMessageChoice, lenaMessageChoice, eliasMessageChoice) {
         save.edit()
             .putString("phoneTab", phoneTab)
             .putBoolean("deletedRecovered", deletedRecovered)
@@ -91,7 +92,7 @@ private fun NightlineApp() {
             .putInt("interviewStep", interviewStep)
             .putBoolean("nextLead", nextLead)
             .putInt("sceneStep", sceneStep)
-            .putBoolean("sceneClue", sceneClue)
+            .putBoolean("sceneClue", sceneClue).putInt("sceneFindings", sceneFindings)
             .putInt("chapterStage", chapterStage).putString("chapterBranch", chapterBranch)
             .putBoolean("archiveEvidence", archiveEvidence).putBoolean("dockEvidence", dockEvidence)
             .putBoolean("witnessEvidence", witnessEvidence).putBoolean("finalDeduction", finalDeduction)
@@ -115,7 +116,7 @@ private fun NightlineApp() {
                         interviewStep = it
                         if (it == 3 && connected) nextLead = true
                     })
-                    Screen.SCENE -> CrimeSceneScreen(sceneStep, sceneClue, { sceneStep = it }, { sceneClue = true }, { screen = Screen.EVIDENCE })
+                    Screen.SCENE -> CrimeSceneScreen(sceneStep, sceneClue, sceneFindings, { sceneStep = it }, { sceneClue = true }, { sceneFindings = sceneFindings or (1 shl sceneStep) }, { screen = Screen.EVIDENCE })
                     Screen.CHAPTER -> Chapter001Screen(chapterStage, chapterBranch, archiveEvidence, dockEvidence, witnessEvidence, finalDeduction, { chapterStage = it }, { chapterBranch = it }, { archiveEvidence = true }, { dockEvidence = true }, { witnessEvidence = true }, { finalDeduction = true }, { chapterStage = 0; screen = Screen.HOME })
                 }
             }
@@ -955,7 +956,7 @@ private fun Label(value: String, color: Color) {
 
 
 @Composable
-private fun CrimeSceneScreen(step: Int, clueFound: Boolean, setStep: (Int) -> Unit, preserve: () -> Unit, evidence: () -> Unit) {
+private fun CrimeSceneScreen(step: Int, clueFound: Boolean, findings: Int, setStep: (Int) -> Unit, preserve: () -> Unit, recordFinding: () -> Unit, evidence: () -> Unit) {
     Page {
         Label("FIELD INVESTIGATION / EAST QUAY SUBLEVEL", Gold)
         Spacer(Modifier.height(5.dp))
@@ -1025,9 +1026,30 @@ private fun CrimeSceneScreen(step: Int, clueFound: Boolean, setStep: (Int) -> Un
         Spacer(Modifier.height(10.dp))
         Text("FIELD NOTE  /  TAP THE LOCATION MARKERS TO REVISIT DETAILS", color=Muted, fontSize=8.sp, letterSpacing=.6.sp)
         Spacer(Modifier.height(5.dp))
-        if (step < 3) PrimaryAction("INSPECT NEXT AREA", "Move deeper into the service room", { setStep(step + 1) })
-        else if (!clueFound) PrimaryAction("COLLECT FLOOR RESIDUE", "Bag the trace and log its position", preserve)
-        else EvidencePanel("E-005 / PRESERVED", "Industrial floor residue", "A solvent trace suggests the room was cleaned in a hurry.")
+        val findingTitles = listOf("Door-frame transfer", "Chair-bolt scoring", "Fresh paint sample", "Solvent floor residue")
+        val findingDetails = listOf(
+            "A thin strip of blue-grey polymer is caught beneath the strike plate. It is consistent with a temporary access shim, not ordinary door wear.",
+            "The bolt grooves show the chair was loosened with a six-point tool. A crescent of clean metal sits beneath older rust: the chair was moved after the room was abandoned.",
+            "The top coat is still tacky beneath the vent. Under it, the older lettering reads R-09. The room was relabelled after the corridor was sealed.",
+            "A solvent trace remains inside the concrete pores. The cleaner missed the narrow line beneath the door, suggesting the room was cleared in a hurry."
+        )
+        val selectedRecorded = (findings and (1 shl step)) != 0
+        if (selectedRecorded) {
+            EvidencePanel("FIELD FINDING / LOGGED", findingTitles[step], findingDetails[step])
+        } else {
+            EvidencePanel("UNVERIFIED OBSERVATION", findingTitles[step], "This detail is visible on the body-cam frame but has not yet been documented as evidence.")
+            PrimaryAction("DOCUMENT THIS FINDING", "Add the selected detail to the case record", recordFinding)
+        }
+        Spacer(Modifier.height(8.dp))
+        if (step < 3) PrimaryAction("INSPECT NEXT AREA", "Move to the next point of interest", { setStep(step + 1) })
+        if (step == 3 && !clueFound) PrimaryAction("BAG FLOOR RESIDUE", "Preserve a physical sample for the evidence board", preserve)
+        if (findings.countOneBits() == 4) {
+            Spacer(Modifier.height(10.dp))
+            EvidencePanel("SCENE RECONSTRUCTION / 4 OF 4", "R-09 was deliberately concealed", "The shimmed door, recently moved chair, painted-over R-09 marking and hurried solvent clean point to a room that was actively used after its official closure.")
+            Label("NEW LEAD: R-09  /  EAST QUAY SUBLEVEL", Teal)
+        } else {
+            Label("SCENE RECORD  /  "+findings.countOneBits()+" OF 4 DETAILS DOCUMENTED", Muted)
+        }
         Spacer(Modifier.height(12.dp))
         SecondaryAction("RETURN TO EVIDENCE BOARD", evidence)
     }
