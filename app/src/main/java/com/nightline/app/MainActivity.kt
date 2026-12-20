@@ -53,7 +53,7 @@ private val Gold = Color(0xFFC6A36A)
 private val Muted = Color(0xFF8995A3)
 private val Paper = Color(0xFFE9E5DC)
 private val Teal = Color(0xFF78A9A5)
-private enum class Screen { HOME, APP, INTRO, CASE, PHONE, EVIDENCE, PEOPLE, SCENE, CHAPTER, RECAP, CHAPTER_TWO, CHAPTER_THREE, CHAPTER_FOUR }
+private enum class Screen { HOME, APP, INTRO, CASE, PHONE, EVIDENCE, PEOPLE, SCENE, CHAPTER, RECAP, CHAPTER_TWO, CHAPTER_THREE, CHAPTER_FOUR, CHAPTER_FIVE }
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -114,13 +114,17 @@ private fun NightlineApp() {
     var priyaChoice by remember { mutableStateOf(save.getString("priyaChoice", "") ?: "") }
     var storageEvidence by remember { mutableIntStateOf(save.getInt("storageEvidence", 0)) }
     var chapterFourEnding by remember { mutableStateOf(save.getBoolean("chapterFourEnding", false)) }
+    var chapterFiveStage by remember { mutableIntStateOf(save.getInt("chapterFiveStage", 0)) }
+    var civicEvidence by remember { mutableIntStateOf(save.getInt("civicEvidence", 0)) }
+    var naomiChoice by remember { mutableStateOf(save.getString("naomiChoice", "") ?: "") }
+    var seleneChoice by remember { mutableStateOf(save.getString("seleneChoice", "") ?: "") }
     var chapterTwoStage by remember { mutableIntStateOf(save.getInt("chapterTwoStage", 0)) }
     var dispatchBoard by remember { mutableStateOf(save.getBoolean("dispatchBoard", false)) }
     var lockerLedger by remember { mutableStateOf(save.getBoolean("lockerLedger", false)) }
     var yardCctv by remember { mutableStateOf(save.getBoolean("yardCctv", false)) }
     var nikoBranch by remember { mutableStateOf(save.getString("nikoBranch", "") ?: "") }
     var chapterTwoEnding by remember { mutableStateOf(save.getBoolean("chapterTwoEnding", false)) }
-    LaunchedEffect(chapterFourStage, courierChoice, priyaChoice, storageEvidence, chapterFourEnding, juneChoice, tomasChoice, chapterThreeStage, reportPage, terminalAudio, visitorLog, lenaBranch, chapterThreeEnding, chapterTwoStage, dispatchBoard, lockerLedger, yardCctv, nikoBranch, chapterTwoEnding, phoneUnlocked, phoneCodeFound, sideTicket, sidePatch, boardSeed, phoneTab, deletedRecovered, voiceMemoReviewed, photoFound, callFound, connected, suspect, interviewStep, nextLead, sceneStep, sceneClue, sceneFindings, chapterStage, chapterBranch, archiveEvidence, dockEvidence, witnessEvidence, finalDeduction, alternateDeduction, avaMessageChoice, lenaMessageChoice, eliasMessageChoice) {
+    LaunchedEffect(chapterFiveStage, civicEvidence, naomiChoice, seleneChoice, chapterFourStage, courierChoice, priyaChoice, storageEvidence, chapterFourEnding, juneChoice, tomasChoice, chapterThreeStage, reportPage, terminalAudio, visitorLog, lenaBranch, chapterThreeEnding, chapterTwoStage, dispatchBoard, lockerLedger, yardCctv, nikoBranch, chapterTwoEnding, phoneUnlocked, phoneCodeFound, sideTicket, sidePatch, boardSeed, phoneTab, deletedRecovered, voiceMemoReviewed, photoFound, callFound, connected, suspect, interviewStep, nextLead, sceneStep, sceneClue, sceneFindings, chapterStage, chapterBranch, archiveEvidence, dockEvidence, witnessEvidence, finalDeduction, alternateDeduction, avaMessageChoice, lenaMessageChoice, eliasMessageChoice) {
         save.edit()
             .putBoolean("phoneUnlocked", phoneUnlocked)
             .putBoolean("phoneCodeFound", phoneCodeFound)
@@ -139,6 +143,7 @@ private fun NightlineApp() {
             .putInt("chapterStage", chapterStage).putString("chapterBranch", chapterBranch)
             .putBoolean("archiveEvidence", archiveEvidence).putBoolean("dockEvidence", dockEvidence)
             .putBoolean("witnessEvidence", witnessEvidence).putBoolean("finalDeduction", finalDeduction).putBoolean("alternateDeduction", alternateDeduction)
+            .putInt("chapterFiveStage", chapterFiveStage).putInt("civicEvidence", civicEvidence).putString("naomiChoice", naomiChoice).putString("seleneChoice", seleneChoice)
             .putInt("chapterFourStage", chapterFourStage).putString("courierChoice", courierChoice).putString("priyaChoice", priyaChoice).putInt("storageEvidence", storageEvidence).putBoolean("chapterFourEnding", chapterFourEnding)
             .putString("juneChoice", juneChoice).putString("tomasChoice", tomasChoice).putInt("chapterThreeStage", chapterThreeStage).putBoolean("reportPage", reportPage).putBoolean("terminalAudio", terminalAudio).putBoolean("visitorLog", visitorLog).putString("lenaBranch", lenaBranch).putBoolean("chapterThreeEnding", chapterThreeEnding)
             .putInt("chapterTwoStage", chapterTwoStage).putBoolean("dispatchBoard", dispatchBoard).putBoolean("lockerLedger", lockerLedger).putBoolean("yardCctv", yardCctv).putString("nikoBranch", nikoBranch).putBoolean("chapterTwoEnding", chapterTwoEnding)
@@ -167,7 +172,8 @@ private fun NightlineApp() {
                     Screen.RECAP -> ChapterOneRecapScreen(chapterBranch, archiveEvidence, dockEvidence, witnessEvidence, sideTicket, sidePatch, alternateDeduction, photoFound, callFound, deletedRecovered, voiceMemoReviewed) { screen = Screen.CHAPTER_TWO }
                     Screen.CHAPTER_TWO -> ChapterTwoScreen(chapterTwoStage, dispatchBoard, lockerLedger, yardCctv, nikoBranch, chapterTwoEnding, alternateDeduction, sideTicket, sidePatch, chapterBranch, { chapterTwoStage = it }, { dispatchBoard = true }, { lockerLedger = true }, { yardCctv = true }, { nikoBranch = it }, { chapterTwoEnding = true; chapterTwoStage = 3 }, { screen = Screen.HOME }, { screen = Screen.CHAPTER_THREE })
                     Screen.CHAPTER_THREE -> ChapterThreeScreen(chapterThreeStage, reportPage, terminalAudio, visitorLog, lenaBranch, chapterThreeEnding, alternateDeduction, dispatchBoard, lockerLedger, yardCctv, nikoBranch, juneChoice, tomasChoice, { chapterThreeStage = it }, { reportPage = true }, { terminalAudio = true }, { visitorLog = true }, { lenaBranch = it }, { juneChoice = it }, { tomasChoice = it }, { chapterThreeEnding = true; chapterThreeStage = 5 }, { screen = Screen.HOME }, { screen = Screen.CHAPTER_FOUR })
-                    Screen.CHAPTER_FOUR -> ChapterFourScreen(chapterFourStage, storageEvidence, courierChoice, priyaChoice, alternateDeduction, juneChoice, tomasChoice, { chapterFourStage = it }, { storageEvidence = storageEvidence or (1 shl it) }, { courierChoice = it }, { priyaChoice = it }, { chapterFourEnding = true; chapterFourStage = 4 }, { screen = Screen.HOME })
+                    Screen.CHAPTER_FOUR -> ChapterFourScreen(chapterFourStage, storageEvidence, courierChoice, priyaChoice, alternateDeduction, juneChoice, tomasChoice, { chapterFourStage = it }, { storageEvidence = storageEvidence or (1 shl it) }, { courierChoice = it }, { priyaChoice = it }, { chapterFourEnding = true; chapterFourStage = 4 }, { screen = Screen.HOME }, { screen = Screen.CHAPTER_FIVE })
+                    Screen.CHAPTER_FIVE -> ChapterFiveScreen(chapterFiveStage, civicEvidence, naomiChoice, seleneChoice, courierChoice, priyaChoice, { chapterFiveStage = it }, { civicEvidence = civicEvidence or (1 shl it) }, { naomiChoice = it }, { seleneChoice = it }, { chapterFiveStage = 4 }, { screen = Screen.HOME })
                 }
             }
             if (screen != Screen.HOME && screen != Screen.APP && screen != Screen.INTRO) BottomBar(screen) { screen = it }
@@ -1986,9 +1992,87 @@ private fun ChapterFourScreen(stage:Int, evidence:Int, courier:String, priya:Str
     EvidencePanel("PRIYA NAIR / CONSEQUENCE",if(priya=="PROTECTED")"Witness secured" else "Approval code recovered",if(priya=="PROTECTED")"Priya agrees to testify about the screening office and its hidden approval chain." else "The VARGA-0 code is preserved, but Priya will not appear in the official record.")
     EvidencePanel("NEXT LEAD / CHAPTER 005","THE CIVIC OFFICE","A message arrives from an unknown number: 'Stop looking for the director. You have already spoken to her.' Attached is a photograph of the investigator's first interview room.")
     Label("CHAPTER COMPLETE",Teal)
-    PrimaryAction("RETURN TO NIGHTLINE","Chapter 004 progress saved on this device",home)
+    PrimaryAction("ENTER THE CIVIC OFFICE","Follow the message • Chapter 005",nextChapter)
    }
   }
  }
 }
 
+
+
+@Composable
+private fun ChapterFiveScreen(stage:Int, evidence:Int, naomi:String, selene:String, courier:String, priya:String,
+ setStage:(Int)->Unit, collect:(Int)->Unit, setNaomi:(String)->Unit, setSelene:(String)->Unit, close:()->Unit, home:()->Unit) {
+ Page {
+  Label("NIGHTLINE ORIGINAL / CASE 005",Gold); Spacer(Modifier.height(7.dp))
+  Text("THE CIVIC OFFICE",color=Paper,fontSize=29.sp,letterSpacing=1.3.sp)
+  Text("CHAPTER 005 / OFFICE OF CIVIC CONTINUITY",color=Teal,fontSize=9.sp,letterSpacing=1.sp)
+  Spacer(Modifier.height(12.dp))
+  Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(5.dp)){(0..4).forEach{n->Box(Modifier.weight(1f).height(3.dp).background(if(stage>=n)Gold else Raised,CircleShape))}}
+  Spacer(Modifier.height(14.dp))
+  when(stage) {
+   0 -> {
+    Label("09:03 AM / GOVERNMENT QUARTER",Gold)
+    Text("The building has no public director.",color=Paper,fontSize=22.sp)
+    Text("The Office of Civic Continuity occupies three floors above a public complaints bureau. Its website lists no staff, no director and no telephone number. Yet the lobby receptionist recognises your face before you show your badge. A camera follows you past the security desk.",color=Muted,fontSize=13.sp,lineHeight=20.sp)
+    EvidencePanel(if(evidence and 1 != 0)"E-15 / RECOVERED" else "SEARCH / PUBLIC COMPLAINTS DESK","The appointment ledger",if(evidence and 1 != 0)"Your interview with Lena Ortiz was entered here under a different case number. The appointment was booked two days before Mara vanished." else "A paper appointment book has been left open. Your own initials appear beside a meeting you never scheduled.")
+    if(evidence and 1 == 0) PrimaryAction("PHOTOGRAPH THE LEDGER","Record the appointment entry",{collect(0)})
+    EvidencePanel(if(evidence and 2 != 0)"E-16 / RECOVERED" else "SEARCH / SECURITY CONTROL","The camera retention order",if(evidence and 2 != 0)"The lobby footage was ordered preserved by a director's office, but the order predates the incident by three days." else "A security operator has overwritten the public feed but missed the local retention log.")
+    if(evidence and 2 == 0) PrimaryAction("RECOVER RETENTION LOG","Copy the local camera order",{collect(1)})
+    EvidencePanel(if(evidence and 4 != 0)"E-17 / RECOVERED" else "SEARCH / SEALED MAILROOM","The returned envelope",if(evidence and 4 != 0)"The envelope contains the original photograph of your desk. Its print code belongs to the Civic Office." else "A sealed envelope addressed to the investigator sits in a locked return tray.")
+    if(evidence and 4 == 0) PrimaryAction("OPEN RETURNED ENVELOPE","Recover the print code and sender mark",{collect(2)})
+    Spacer(Modifier.height(10.dp)); PrimaryAction("QUESTION THE RECEPTIONIST","Naomi Cross • administrative coordinator",{setStage(1)})
+   }
+   1 -> {
+    Label("WITNESS INTERVIEW / ADMINISTRATION",Gold)
+    Text("NAOMI CROSS",color=Paper,fontSize=27.sp,letterSpacing=1.5.sp)
+    PortraitCard("NAOMI CROSS","27 / ADMINISTRATIVE COORDINATOR","NC",Color(0xFF4B5964))
+    EvidencePanel("OPENING STATEMENT","“I only book the rooms. I don't know what happens inside them.”","Naomi says the Office does not conduct investigations. She claims the appointment ledger is a routine scheduling record. Her hands shake when you mention Lena Ortiz.")
+    if(evidence and 1 != 0) EvidencePanel("LEDGER CONTRADICTION","A meeting before the disappearance","The appointment was created before the case existed. Naomi says the entry was copied from a standing instruction.")
+    if(naomi.isBlank()){
+     ChoiceCard("A","Keep Naomi out of the report and ask who issued the instruction.","She offers to identify the office that sent the booking request."){setNaomi("PROTECTED")}
+     Spacer(Modifier.height(8.dp)); ChoiceCard("B","Tell her the ledger makes her an accessory.","She admits she changed the appointment name but refuses to identify the requester."){setNaomi("CONFRONTED")}
+    } else {
+     EvidencePanel("NAOMI'S FOLLOW-UP / "+naomi,if(naomi=="PROTECTED")"A cooperating staff witness" else "A pressured admission",if(naomi=="PROTECTED")"Naomi says the instruction came from the director's private calendar. The calendar owner was listed as L. Ortiz." else "Naomi admits changing the booking label from 'Director' to 'External Review'. She says the requester used Lena Ortiz's voice authorisation.")
+     PrimaryAction("REQUEST THE DIRECTOR'S INTERVIEW","Dr. Selene Varga • identity screening contractor",{setStage(2)})
+    }
+   }
+   2 -> {
+    Label("FORMAL INTERVIEW / CIVIC CONTINUITY",Gold)
+    Text("DR. SELENE VARGA",color=Paper,fontSize=27.sp,letterSpacing=1.4.sp)
+    PortraitCard("DR. SELENE VARGA","44 / IDENTITY SCREENING / CONTRACTOR","SV",Color(0xFF5A4D61))
+    EvidencePanel("OPENING STATEMENT","“You are not here because of Mara Voss.”","Varga says she advises the office on identity protection and witness relocation. She denies directing NIGHT WINDOW. She knows the investigator's old interview room, the questions asked there and a detail never entered into the official transcript.")
+    if(evidence and 4 != 0) EvidencePanel("PRINT CODE CONTRADICTION","The photograph came from this office","The image of your desk was printed on the Civic Office's secure machine. Varga says the print room is shared by several departments.")
+    if(courier=="PROTECTED") EvidencePanel("IVO SERRANO / SOURCE CONFIRMATION","The courier named Varga","Ivo's protected statement places Varga on the sealed delivery route.")
+    if(priya=="PROTECTED") EvidencePanel("PRIYA NAIR / OFFICE AUTHORITY","The approval chain","Priya's testimony independently links the screening office to the Office of Civic Continuity.")
+    if(selene.isBlank()){
+     ChoiceCard("A","Show her the ledger and ask why she booked your interview.","She offers a carefully worded explanation, but confirms she knew your identity before the case opened."){setSelene("DOCUMENTS")}
+     Spacer(Modifier.height(8.dp)); ChoiceCard("B","Play the recovered audio and accuse her of directing NIGHT WINDOW.","She refuses to answer and invokes a sealed witness-protection order."){setSelene("AUDIO")}
+    } else {
+     EvidencePanel("VARGA'S RESPONSE / "+selene,if(selene=="DOCUMENTS")"The paper trail exposed" else "The sealed order invoked",if(selene=="DOCUMENTS")"Varga admits she arranged a preliminary interview, but says the director approved it. She insists the director's name is already in your case file." else "Varga confirms the voice on the recording belongs to a senior official. She says the order was signed by someone you trusted.")
+     PrimaryAction("RECONSTRUCT THE OFFICE","Compare the ledger, camera order and witness statements",{setStage(3)})
+    }
+   }
+   3 -> {
+    Label("CASE RECONSTRUCTION / AUTHORITY CHAIN",Gold)
+    Text("The director was in the room with you.",color=Paper,fontSize=22.sp)
+    EvidencePanel(if(evidence and 1 != 0)"VERIFIED" else "MISSING","Appointment ledger","The interview with Lena Ortiz was scheduled before Mara's disappearance, under an alternate case number.")
+    EvidencePanel(if(evidence and 2 != 0)"VERIFIED" else "MISSING","Camera retention order","The office preserved footage of the investigator before the investigation officially began.")
+    EvidencePanel(if(evidence and 4 != 0)"VERIFIED" else "MISSING","Returned envelope","The photograph of the investigator's desk was printed inside the Civic Office.")
+    EvidencePanel("NAOMI CROSS / "+if(naomi=="PROTECTED")"COOPERATING WITNESS" else "PARTIAL ADMISSION","The booking instruction",if(naomi=="PROTECTED")"Naomi traces the appointment to L. Ortiz's private calendar." else "Naomi confirms the booking was relabelled but will not testify to who requested it.")
+    EvidencePanel("DR. SELENE VARGA / "+if(selene=="DOCUMENTS")"DOCUMENTED ADMISSION" else "SEALED ORDER","The screening contractor",if(selene=="DOCUMENTS")"Varga admits arranging the preliminary interview and points to the director's authorisation." else "Varga confirms a senior official signed the order, but refuses to identify them.")
+    EvidencePanel("CARRY-FORWARD / STORAGE 6B","The courier and clerk",if(courier=="PROTECTED" && priya=="PROTECTED")"Ivo and Priya both remain protected. Their accounts independently support the screening chain." else "The courier or clerk account is incomplete. The office's approval chain remains partly concealed.")
+    Spacer(Modifier.height(12.dp)); PrimaryAction("SEAL CHAPTER 005","Preserve the office records and both witness statements",close)
+   }
+   else -> {
+    Label("CHAPTER 005 / CASE FILE SEALED",Gold)
+    Text("YOU HAVE ALREADY INTERVIEWED THE DIRECTOR.",color=Paper,fontSize=24.sp,lineHeight=30.sp)
+    EvidencePanel("INVESTIGATION RESULT","L. ORTIZ / DIRECTOR'S AUTHORITY",if(evidence==7)"The ledger, retention order and returned envelope prove the office monitored the investigator before Mara vanished. Naomi's account points to L. Ortiz's private calendar; Varga confirms the director approved the preliminary interview." else "The office monitored the investigator before the case opened. Missing records leave the director's authorisation chain incomplete.")
+    EvidencePanel("THE REVELATION","Lena Ortiz was not simply a detective","The appointment ledger identifies L. Ortiz as the authority who commissioned the investigator's first interview. Her police role gave NIGHT WINDOW access to every case file—and every witness.")
+    EvidencePanel("WITNESS CONSEQUENCES","Naomi Cross • Dr. Selene Varga",if(naomi=="PROTECTED" && selene=="DOCUMENTS")"Both witnesses have supplied a traceable account. Their statements may expose the director's private calendar." else "At least one witness withheld evidence. The office's involvement is established, but the director's chain of command remains contested.")
+    EvidencePanel("NEXT LEAD / CHAPTER 006","THE FIRST INTERVIEW","A recovered calendar entry lists one final appointment: Mara Voss, three days before she disappeared. The location is not an office. It is your own home.")
+    Label("CHAPTER COMPLETE",Teal); PrimaryAction("RETURN TO NIGHTLINE","Chapter 005 progress saved on this device",home)
+   }
+  }
+ }
+}
