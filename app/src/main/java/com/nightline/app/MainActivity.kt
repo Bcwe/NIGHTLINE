@@ -141,80 +141,87 @@ private fun Page(content: @Composable ColumnScope.() -> Unit) {
 
 @Composable
 private fun HomeScreen(start: () -> Unit, phone: () -> Unit, evidence: () -> Unit) {
-    Page {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Label("BLACKWATER CITY  /  PRIVATE CASEWORK", Teal)
-                Spacer(Modifier.height(5.dp))
-                Text("NIGHTLINE", color = Paper, fontSize = 27.sp, letterSpacing = 5.sp, fontWeight = FontWeight.Light)
+    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF07182A), Color(0xFF06111F), Color(0xFF02070E))))) {
+        Canvas(Modifier.fillMaxSize()) {
+            val w = size.width
+            val h = size.height
+            drawCircle(Color(0xFF27465B).copy(alpha = .18f), w * .42f, Offset(w * .52f, h * .73f))
+            for (i in 0..12) {
+                val x = w * i / 12f
+                val bh = h * (.12f + ((i * 29) % 8) * .026f)
+                drawRect(Color(0xFF030912), Offset(x, h - bh), Size(w / 12f + 2f, bh))
+                for (j in 0..3) drawRect(Color(0xFFB7A17B).copy(alpha = .12f), Offset(x + 7f + j * 12f, h - bh + 10f), Size(3f, 4f))
             }
-            Box(Modifier.size(38.dp).border(1.dp, Color(0xFF394955), CircleShape), Alignment.Center) {
-                Text("NV", color = Gold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            drawRect(Color(0xFF02070D).copy(alpha = .86f), Offset(0f, h * .86f), Size(w, h * .14f))
+            for (i in 0..18) drawLine(Color(0xFF597184).copy(alpha = .12f), Offset(w * i / 18f, h * .86f), Offset(w * i / 18f - 26f, h), 1f)
+        }
+        Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 22.dp, vertical = 12.dp)) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text("◈", color = Color(0xFFB7C5CE), fontSize = 13.sp)
+                Spacer(Modifier.weight(1f))
+                Text("MARA'S PHONE", color = Color(0xFFD8E0E5), fontSize = 10.sp, letterSpacing = 1.4.sp, fontWeight = FontWeight.Medium)
+                Spacer(Modifier.weight(1f))
+                Text("◉  ▰", color = Color(0xFFB7C5CE), fontSize = 11.sp)
             }
-        }
-        Spacer(Modifier.height(22.dp))
-        Row(Modifier.fillMaxWidth().background(Color(0xFF101A22), RoundedCornerShape(12.dp)).border(1.dp, Color(0xFF273743), RoundedCornerShape(12.dp)).padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(7.dp).background(Teal, CircleShape))
-            Spacer(Modifier.width(9.dp))
-            Label("SECURE SESSION  •  DEVICE ENCRYPTED", Teal)
-            Spacer(Modifier.weight(1f))
-            Label("ONLINE", Muted)
-        }
-        Spacer(Modifier.height(20.dp))
-        Box(Modifier.fillMaxWidth().height(285.dp).clip(RoundedCornerShape(20.dp)).background(Brush.verticalGradient(listOf(Color(0xFF293B47), Color(0xFF111B25), Color(0xFF080D13))))) {
-            Canvas(Modifier.fillMaxSize()) {
-                val w=size.width; val h=size.height
-                drawRect(Brush.verticalGradient(listOf(Color(0xFF40515A).copy(alpha=.15f), Color(0xFF05090D))))
-                for(i in 0..12) {
-                    val x=w*i/12f
-                    val bh=h*(.18f + ((i*37)%7)*.045f)
-                    drawRect(Color(0xFF080F16), Offset(x,h-bh), Size(w/13f+2f,bh))
-                    for(j in 0..3) drawRect(Gold.copy(alpha=.13f), Offset(x+8f+j*12f,h-bh+12f), Size(3f,4f))
+            Spacer(Modifier.height(24.dp))
+            Text("WEDNESDAY  •  11:48 PM", color = Color(0xFF9EAFBC), fontSize = 9.sp, letterSpacing = 1.4.sp)
+            Spacer(Modifier.height(4.dp))
+            Text("Mara's phone", color = Paper, fontSize = 25.sp, fontWeight = FontWeight.Light)
+            Spacer(Modifier.height(22.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(17.dp)) {
+                PhoneAppIcon("▤", "Messages", Color(0xFF159BD1), phone)
+                PhoneAppIcon("☎", "Phone", Color(0xFF159C70), phone)
+                PhoneAppIcon("▦", "Calculator", Color(0xFF68413A), evidence)
+                PhoneAppIcon("◉", "Browser", Color(0xFF303B45), start)
+            }
+            Spacer(Modifier.height(22.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(17.dp)) {
+                PhoneAppIcon("▰", "Notes", Color(0xFFC79E37), evidence)
+                PhoneAppIcon("▣", "Archive", Color(0xFF45616C), start)
+                PhoneAppIcon("✣", "Sidetrails", Color(0xFF5C626A), { start() })
+                PhoneAppIcon("⚙", "Settings", Color(0xFF35404A), evidence)
+            }
+            Spacer(Modifier.height(24.dp))
+            Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(17.dp)).background(Color(0xB90A1724)).border(1.dp, Color(0xFF53616D).copy(alpha = .35f), RoundedCornerShape(17.dp)).clickable { phone() }.padding(15.dp)) {
+                Column {
+                    Label("LOCK-SCREEN ALERT  /  11:42 PM", Gold)
+                    Spacer(Modifier.height(6.dp))
+                    Text("Unknown number", color = Paper, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    Text("You were never supposed to find me.", color = Color(0xFFD4DDE1), fontSize = 12.sp, lineHeight = 17.sp)
                 }
-                drawRect(Color(0xFF070B10).copy(alpha=.8f), Offset(0f,h*.83f), Size(w,h*.17f))
-                for(i in 0..24) drawLine(Color(0xFF8AA2A8).copy(alpha=.12f), Offset(w*i/24f,h*.84f), Offset(w*i/24f-35f,h), 1f)
             }
-            Column(Modifier.align(Alignment.BottomStart).padding(20.dp)) {
-                Label("CASE 001  /  MISSING PERSON", Gold)
-                Spacer(Modifier.height(9.dp))
-                Text("THE GIRL WHO\nCALLED AT 2:13", color=Paper, fontSize=29.sp, lineHeight=34.sp, fontWeight=FontWeight.Medium)
-                Spacer(Modifier.height(8.dp))
-                Text("MARA VOSS  •  LAST SIGNAL 02:13 AM", color=Color(0xFFC4D0D2), fontSize=10.sp, letterSpacing=1.sp)
+            Spacer(Modifier.weight(1f))
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Color(0xB90D1C29)).padding(horizontal = 14.dp, vertical = 12.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+                PhoneDockIcon("▤", "Messages", phone)
+                PhoneDockIcon("☎", "Calls", phone)
+                PhoneDockIcon("▧", "Gallery", evidence)
+                PhoneDockIcon("▣", "Case", start)
             }
-            Box(Modifier.align(Alignment.TopEnd).padding(15.dp).background(Color(0xAA080D12), RoundedCornerShape(8.dp)).padding(horizontal=10.dp, vertical=7.dp)) {
-                Label("NEW EVIDENCE", Teal)
-            }
+            Spacer(Modifier.height(10.dp))
+            Text("DEVICE ID  MV-01     •     NETWORK  OFFLINE", color = Color(0xFF718491), fontSize = 8.sp, letterSpacing = .8.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
         }
-        Spacer(Modifier.height(18.dp))
-        Text("Three nights ago, Mara vanished.", color=Paper, fontSize=18.sp, fontWeight=FontWeight.Medium)
-        Spacer(Modifier.height(6.dp))
-        Text("Tonight, her phone came back online. The message contains a photograph of a room that does not appear on any city plan.", color=Muted, fontSize=13.sp, lineHeight=20.sp)
-        Spacer(Modifier.height(20.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.spacedBy(9.dp)) {
-            Column(Modifier.weight(1f).background(Panel, RoundedCornerShape(12.dp)).padding(13.dp)) {
-                Label("LAST KNOWN", Muted); Spacer(Modifier.height(7.dp))
-                Text("EAST QUAY", color=Paper, fontSize=13.sp, fontWeight=FontWeight.Bold)
-                Text("23:08 • ARCHIVE", color=Gold, fontSize=9.sp)
-            }
-            Column(Modifier.weight(1f).background(Panel, RoundedCornerShape(12.dp)).padding(13.dp)) {
-                Label("OPEN LEADS", Muted); Spacer(Modifier.height(7.dp))
-                Text("03 ACTIVE", color=Paper, fontSize=13.sp, fontWeight=FontWeight.Bold)
-                Text("1 UNVERIFIED", color=Teal, fontSize=9.sp)
-            }
+    }
+}
+
+@Composable
+private fun PhoneAppIcon(glyph: String, label: String, tint: Color, onClick: () -> Unit) {
+    Column(Modifier.weight(1f).clickable { onClick() }, horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(14.dp)).background(Brush.verticalGradient(listOf(tint, tint.copy(alpha = .78f)))).border(1.dp, Color.White.copy(alpha = .16f), RoundedCornerShape(14.dp)), Alignment.Center) {
+            Text(glyph, color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.Light)
         }
-        Spacer(Modifier.height(20.dp))
-        PrimaryAction("RESUME INVESTIGATION", "Enter Case 001 • progress saved", start)
-        Spacer(Modifier.height(10.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.spacedBy(9.dp)) {
-            Box(Modifier.weight(1f).background(Raised, RoundedCornerShape(11.dp)).clickable { phone() }.padding(15.dp)) {
-                Column { Text("▣", color=Gold, fontSize=19.sp); Spacer(Modifier.height(7.dp)); Text("MARA'S PHONE", color=Paper, fontSize=10.sp, fontWeight=FontWeight.Bold) }
-            }
-            Box(Modifier.weight(1f).background(Raised, RoundedCornerShape(11.dp)).clickable { evidence() }.padding(15.dp)) {
-                Column { Text("⌕", color=Gold, fontSize=22.sp); Spacer(Modifier.height(4.dp)); Text("EVIDENCE FILE", color=Paper, fontSize=10.sp, fontWeight=FontWeight.Bold) }
-            }
+        Spacer(Modifier.height(7.dp))
+        Text(label, color = Color(0xFFE0E5E9), fontSize = 10.sp, maxLines = 1)
+    }
+}
+
+@Composable
+private fun PhoneDockIcon(glyph: String, label: String, onClick: () -> Unit) {
+    Column(Modifier.clickable { onClick() }, horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.size(38.dp).clip(RoundedCornerShape(11.dp)).background(Color(0xFF263847)), Alignment.Center) {
+            Text(glyph, color = Color(0xFFE5D5B6), fontSize = 20.sp)
         }
-        Spacer(Modifier.height(18.dp))
-        Label("EVERY DISAPPEARANCE LEAVES A SHADOW.", Muted)
+        Spacer(Modifier.height(4.dp))
+        Text(label, color = Color(0xFFB9C5CC), fontSize = 8.sp)
     }
 }
 
@@ -539,20 +546,6 @@ private fun LeadRow(number: String, title: String, detail: String, onClick: () -
             Text(detail, color = Muted, fontSize = 10.sp, lineHeight = 15.sp)
         }
         Text("›", color = Gold, fontSize = 23.sp)
-    }
-}
-
-@Composable
-private fun LeadRow(number: String, title: String, detail: String, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().clickable { onClick() }.padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(number, color = Gold, fontSize = 12.sp)
-        Spacer(Modifier.width(14.dp))
-        Column(Modifier.weight(1f)) {
-            Text(title, color = Paper, fontSize = 14.sp, fontWeight = FontWeight.Medium)
-            Spacer(Modifier.height(3.dp))
-            Text(detail, color = Muted, fontSize = 11.sp)
-        }
-        Text("›", color = Gold, fontSize = 24.sp)
     }
 }
 
