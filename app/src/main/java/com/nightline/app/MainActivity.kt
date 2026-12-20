@@ -1,6 +1,8 @@
 package com.nightline.app
 
 import android.os.Bundle
+import android.media.MediaPlayer
+import android.net.Uri
 import android.speech.tts.TextToSpeech
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -1000,6 +1002,8 @@ private fun VoiceNarration(script: String) {
     var ready by remember { mutableStateOf(false) }
     var speaking by remember { mutableStateOf(false) }
     val engine = remember { arrayOfNulls<TextToSpeech>(1) }
+    val player = remember { arrayOfNulls<MediaPlayer>(1) }
+    val cloudConfigured = BuildConfig.VOICE_API_URL.isNotBlank()
     DisposableEffect(context) {
         val speaker = TextToSpeech(context) { status ->
             if (status == TextToSpeech.SUCCESS) {
@@ -1011,6 +1015,8 @@ private fun VoiceNarration(script: String) {
         }
         engine[0] = speaker
         onDispose {
+            player[0]?.runCatching { stop(); release() }
+            player[0] = null
             engine[0]?.stop()
             engine[0]?.shutdown()
             engine[0] = null
@@ -1020,16 +1026,49 @@ private fun VoiceNarration(script: String) {
     }
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Color(0xFF15232D)).border(1.dp, Color(0xFF52616A).copy(alpha=.5f), RoundedCornerShape(10.dp)).clickable {
         val speaker = engine[0]
-        if (speaker != null && ready) {
-            if (speaking) { speaker.stop(); speaking = false }
-            else { speaker.speak(script, TextToSpeech.QUEUE_FLUSH, null, "nightline-narration"); speaking = true }
+        if (speaking) {
+            player[0]?.runCatching { stop(); release() }
+            player[0] = null
+            speaker?.stop()
+            speaking = false
+        } else if (speaker != null && ready) {
+            if (cloudConfigured) {
+                try {
+                    val audioPlayer = MediaPlayer()
+                    player[0] = audioPlayer
+                    audioPlayer.setOnPreparedListener { it.start(); speaking = true }
+                    audioPlayer.setOnCompletionListener {
+                        it.release()
+                        player[0] = null
+                        speaking = false
+                    }
+                    audioPlayer.setOnErrorListener { failed, _, _ ->
+                        failed.release()
+                        player[0] = null
+                        speaker.speak(script, TextToSpeech.QUEUE_FLUSH, null, "nightline-device-fallback")
+                        speaking = true
+                        true
+                    }
+                    val audioUrl = BuildConfig.VOICE_API_URL.trimEnd('/') + "/api/narrate?text=" + Uri.encode(script)
+                    audioPlayer.setDataSource(context, Uri.parse(audioUrl))
+                    audioPlayer.prepareAsync()
+                } catch (_: Exception) {
+                    player[0]?.runCatching { release() }
+                    player[0] = null
+                    speaker.speak(script, TextToSpeech.QUEUE_FLUSH, null, "nightline-device-fallback")
+                    speaking = true
+                }
+            } else {
+                speaker.speak(script, TextToSpeech.QUEUE_FLUSH, null, "nightline-device-narration")
+                speaking = true
+            }
         }
     }.padding(horizontal = 13.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(if (speaking) "■" else "▶", color = Gold, fontSize = 14.sp)
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
             Text(if (speaking) "STOP NARRATION" else "PLAY SCENE NARRATION", color = Paper, fontSize = 10.sp, letterSpacing = 1.sp, fontWeight = FontWeight.Bold)
-            Text(if (ready) "DEVICE VOICE • ENGLISH" else "INITIALISING VOICE ENGINE…", color = Muted, fontSize = 8.sp)
+            Text(if (cloudConfigured) "AI NARRATOR • ENGLISH" else "DEVICE VOICE • ENGLISH", color = Muted, fontSize = 8.sp)
         }
         Text(if (ready) "AUDIO" else "…", color = Teal, fontSize = 8.sp)
     }
