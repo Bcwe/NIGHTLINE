@@ -1682,7 +1682,7 @@ private fun ChapterTwoScreen(stage:Int, board:Boolean, ledger:Boolean, cctv:Bool
     Text("NIKO VALE",color=Paper,fontSize=28.sp,letterSpacing=2.sp)
     Text("38  /  NIGHT DISPATCH SUPERVISOR  /  NORTHLINE LOGISTICS",color=Teal,fontSize=8.sp,letterSpacing=.8.sp)
     Box(Modifier.fillMaxWidth().height(112.dp).clip(RoundedCornerShape(13.dp)).background(Brush.horizontalGradient(listOf(Color(0xFF26343B),Color(0xFF111820),Color(0xFF080C11))))) {
-     Canvas(Modifier.fillMaxSize()) { val w=size.width; val h=size.height; drawCircle(Color(0xFF9AADB0).copy(alpha=.12f),h*.36f,Offset(w*.78f,h*.38f)); drawOval(Color(0xFF0B1117),androidx.compose.ui.geometry.Rect(w*.67f,h*.25f,w*.88f,h*1.18f)); drawOval(Color(0xFF9A8170),androidx.compose.ui.geometry.Rect(w*.735f,h*.08f,w*.825f,h*.58f)); drawRect(Color(0xFF080D12),Offset(w*.70f,h*.27f),Size(w*.16f,h*.06f)); drawLine(Gold.copy(alpha=.35f),Offset(w*.05f,h*.82f),Offset(w*.95f,h*.82f),1f) }
+     Canvas(Modifier.fillMaxSize()) { val w=size.width; val h=size.height; drawCircle(Color(0xFF9AADB0).copy(alpha=.12f),h*.36f,Offset(w*.78f,h*.38f)); drawOval(Color(0xFF0B1117),Offset(w*.67f,h*.25f),Size(w*.21f,h*.93f)); drawOval(Color(0xFF9A8170),Offset(w*.735f,h*.08f),Size(w*.09f,h*.50f)); drawRect(Color(0xFF080D12),Offset(w*.70f,h*.27f),Size(w*.16f,h*.06f)); drawLine(Gold.copy(alpha=.35f),Offset(w*.05f,h*.82f),Offset(w*.95f,h*.82f),1f) }
      Column(Modifier.align(Alignment.BottomStart).padding(11.dp)) { Text("N.V.",color=Gold,fontSize=13.sp,fontWeight=FontWeight.Bold); Text("He watches the evidence, not your face.",color=Paper,fontSize=9.sp) }
     }
     Spacer(Modifier.height(12.dp))
