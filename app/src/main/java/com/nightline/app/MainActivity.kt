@@ -1669,7 +1669,7 @@ private fun ChapterOneRecapScreen(branch:String, archive:Boolean, dock:Boolean, 
 
 @Composable
 private fun ChapterThreeScreen(stage:Int, report:Boolean, audio:Boolean, visitor:Boolean, branch:String, ending:Boolean, alternate:Boolean, board:Boolean, ledger:Boolean, cctv:Boolean, nikoBranch:String, june:String, tomas:String,
- setStage:(Int)->Unit, getReport:()->Unit, getAudio:()->Unit, getVisitor:()->Unit, setBranch:(String)->Unit, setJune:(String)->Unit, setTomas:(String)->Unit, closeCase:()->Unit, home:()->Unit) {
+ setStage:(Int)->Unit, getReport:()->Unit, getAudio:()->Unit, getVisitor:()->Unit, setBranch:(String)->Unit, setJune:(String)->Unit, setTomas:(String)->Unit, closeCase:()->Unit, home:()->Unit, nextChapter:()->Unit) {
  Page {
   Label("NIGHTLINE ORIGINAL / CASE 003", Gold); Spacer(Modifier.height(7.dp))
   Text("THE OBSERVER", color=Paper, fontSize=29.sp, letterSpacing=1.4.sp)
