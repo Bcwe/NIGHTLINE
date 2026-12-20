@@ -53,7 +53,7 @@ private val Gold = Color(0xFFC6A36A)
 private val Muted = Color(0xFF8995A3)
 private val Paper = Color(0xFFE9E5DC)
 private val Teal = Color(0xFF78A9A5)
-private enum class Screen { HOME, APP, INTRO, CASE, PHONE, EVIDENCE, PEOPLE, SCENE, CHAPTER, RECAP, CHAPTER_TWO, CHAPTER_THREE, CHAPTER_FOUR, CHAPTER_FIVE, CHAPTER_SIX }
+private enum class Screen { HOME, APP, INTRO, CASE, PHONE, EVIDENCE, PEOPLE, SCENE, CHAPTER, RECAP, CHAPTER_TWO, CHAPTER_THREE, CHAPTER_FOUR, CHAPTER_FIVE, CHAPTER_SIX, CHAPTER_SEVEN }
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -122,13 +122,17 @@ private fun NightlineApp() {
     var homeEvidence by remember { mutableIntStateOf(save.getInt("homeEvidence", 0)) }
     var danielChoice by remember { mutableStateOf(save.getString("danielChoice", "") ?: "") }
     var maraTraceChoice by remember { mutableStateOf(save.getString("maraTraceChoice", "") ?: "") }
+    var chapterSevenStage by remember { mutableIntStateOf(save.getInt("chapterSevenStage", 0)) }
+    var riverEvidence by remember { mutableIntStateOf(save.getInt("riverEvidence", 0)) }
+    var anikaChoice by remember { mutableStateOf(save.getString("anikaChoice", "") ?: "") }
+    var omarChoice by remember { mutableStateOf(save.getString("omarChoice", "") ?: "") }
     var chapterTwoStage by remember { mutableIntStateOf(save.getInt("chapterTwoStage", 0)) }
     var dispatchBoard by remember { mutableStateOf(save.getBoolean("dispatchBoard", false)) }
     var lockerLedger by remember { mutableStateOf(save.getBoolean("lockerLedger", false)) }
     var yardCctv by remember { mutableStateOf(save.getBoolean("yardCctv", false)) }
     var nikoBranch by remember { mutableStateOf(save.getString("nikoBranch", "") ?: "") }
     var chapterTwoEnding by remember { mutableStateOf(save.getBoolean("chapterTwoEnding", false)) }
-    LaunchedEffect(chapterSixStage, homeEvidence, danielChoice, maraTraceChoice, chapterFiveStage, civicEvidence, naomiChoice, seleneChoice, chapterFourStage, courierChoice, priyaChoice, storageEvidence, chapterFourEnding, juneChoice, tomasChoice, chapterThreeStage, reportPage, terminalAudio, visitorLog, lenaBranch, chapterThreeEnding, chapterTwoStage, dispatchBoard, lockerLedger, yardCctv, nikoBranch, chapterTwoEnding, phoneUnlocked, phoneCodeFound, sideTicket, sidePatch, boardSeed, phoneTab, deletedRecovered, voiceMemoReviewed, photoFound, callFound, connected, suspect, interviewStep, nextLead, sceneStep, sceneClue, sceneFindings, chapterStage, chapterBranch, archiveEvidence, dockEvidence, witnessEvidence, finalDeduction, alternateDeduction, avaMessageChoice, lenaMessageChoice, eliasMessageChoice) {
+    LaunchedEffect(chapterSevenStage, riverEvidence, anikaChoice, omarChoice, chapterSixStage, homeEvidence, danielChoice, maraTraceChoice, chapterFiveStage, civicEvidence, naomiChoice, seleneChoice, chapterFourStage, courierChoice, priyaChoice, storageEvidence, chapterFourEnding, juneChoice, tomasChoice, chapterThreeStage, reportPage, terminalAudio, visitorLog, lenaBranch, chapterThreeEnding, chapterTwoStage, dispatchBoard, lockerLedger, yardCctv, nikoBranch, chapterTwoEnding, phoneUnlocked, phoneCodeFound, sideTicket, sidePatch, boardSeed, phoneTab, deletedRecovered, voiceMemoReviewed, photoFound, callFound, connected, suspect, interviewStep, nextLead, sceneStep, sceneClue, sceneFindings, chapterStage, chapterBranch, archiveEvidence, dockEvidence, witnessEvidence, finalDeduction, alternateDeduction, avaMessageChoice, lenaMessageChoice, eliasMessageChoice) {
         save.edit()
             .putBoolean("phoneUnlocked", phoneUnlocked)
             .putBoolean("phoneCodeFound", phoneCodeFound)
@@ -147,6 +151,7 @@ private fun NightlineApp() {
             .putInt("chapterStage", chapterStage).putString("chapterBranch", chapterBranch)
             .putBoolean("archiveEvidence", archiveEvidence).putBoolean("dockEvidence", dockEvidence)
             .putBoolean("witnessEvidence", witnessEvidence).putBoolean("finalDeduction", finalDeduction).putBoolean("alternateDeduction", alternateDeduction)
+            .putInt("chapterSevenStage", chapterSevenStage).putInt("riverEvidence", riverEvidence).putString("anikaChoice", anikaChoice).putString("omarChoice", omarChoice)
             .putInt("chapterSixStage", chapterSixStage).putInt("homeEvidence", homeEvidence).putString("danielChoice", danielChoice).putString("maraTraceChoice", maraTraceChoice)
             .putInt("chapterFiveStage", chapterFiveStage).putInt("civicEvidence", civicEvidence).putString("naomiChoice", naomiChoice).putString("seleneChoice", seleneChoice)
             .putInt("chapterFourStage", chapterFourStage).putString("courierChoice", courierChoice).putString("priyaChoice", priyaChoice).putInt("storageEvidence", storageEvidence).putBoolean("chapterFourEnding", chapterFourEnding)
@@ -179,7 +184,8 @@ private fun NightlineApp() {
                     Screen.CHAPTER_THREE -> ChapterThreeScreen(chapterThreeStage, reportPage, terminalAudio, visitorLog, lenaBranch, chapterThreeEnding, alternateDeduction, dispatchBoard, lockerLedger, yardCctv, nikoBranch, juneChoice, tomasChoice, { chapterThreeStage = it }, { reportPage = true }, { terminalAudio = true }, { visitorLog = true }, { lenaBranch = it }, { juneChoice = it }, { tomasChoice = it }, { chapterThreeEnding = true; chapterThreeStage = 5 }, { screen = Screen.HOME }, { screen = Screen.CHAPTER_FOUR })
                     Screen.CHAPTER_FOUR -> ChapterFourScreen(chapterFourStage, storageEvidence, courierChoice, priyaChoice, alternateDeduction, juneChoice, tomasChoice, { chapterFourStage = it }, { storageEvidence = storageEvidence or (1 shl it) }, { courierChoice = it }, { priyaChoice = it }, { chapterFourEnding = true; chapterFourStage = 4 }, { screen = Screen.HOME }, { screen = Screen.CHAPTER_FIVE })
                     Screen.CHAPTER_FIVE -> ChapterFiveScreen(chapterFiveStage, civicEvidence, naomiChoice, seleneChoice, courierChoice, priyaChoice, { chapterFiveStage = it }, { civicEvidence = civicEvidence or (1 shl it) }, { naomiChoice = it }, { seleneChoice = it }, { chapterFiveStage = 4 }, { screen = Screen.HOME }, { screen = Screen.CHAPTER_SIX })
-                    Screen.CHAPTER_SIX -> ChapterSixScreen(chapterSixStage, homeEvidence, danielChoice, maraTraceChoice, naomiChoice, seleneChoice, courierChoice, priyaChoice, alternateDeduction, { chapterSixStage = it }, { homeEvidence = homeEvidence or (1 shl it) }, { danielChoice = it }, { maraTraceChoice = it }, { screen = Screen.HOME })
+                    Screen.CHAPTER_SIX -> ChapterSixScreen(chapterSixStage, homeEvidence, danielChoice, maraTraceChoice, naomiChoice, seleneChoice, courierChoice, priyaChoice, alternateDeduction, { chapterSixStage = it }, { homeEvidence = homeEvidence or (1 shl it) }, { danielChoice = it }, { maraTraceChoice = it }, { screen = Screen.HOME }, { screen = Screen.CHAPTER_SEVEN })
+                    Screen.CHAPTER_SEVEN -> ChapterSevenScreen(chapterSevenStage, riverEvidence, anikaChoice, omarChoice, danielChoice, maraTraceChoice, naomiChoice, seleneChoice, { chapterSevenStage = it }, { riverEvidence = riverEvidence or (1 shl it) }, { anikaChoice = it }, { omarChoice = it }, { screen = Screen.HOME })
                 }
             }
             if (screen != Screen.HOME && screen != Screen.APP && screen != Screen.INTRO) BottomBar(screen) { screen = it }
@@ -2087,7 +2093,7 @@ private fun ChapterFiveScreen(stage:Int, evidence:Int, naomi:String, selene:Stri
 
 @Composable
 private fun ChapterSixScreen(stage:Int, evidence:Int, daniel:String, maraTrace:String, naomi:String, selene:String, courier:String, priya:String, alternate:Boolean,
- setStage:(Int)->Unit, collect:(Int)->Unit, setDaniel:(String)->Unit, setMaraTrace:(String)->Unit, home:()->Unit) {
+ setStage:(Int)->Unit, collect:(Int)->Unit, setDaniel:(String)->Unit, setMaraTrace:(String)->Unit, home:()->Unit, nextChapter:()->Unit) {
  Page {
   Label("NIGHTLINE ORIGINAL / CASE 006",Gold)
   Spacer(Modifier.height(7.dp))
@@ -2159,7 +2165,92 @@ private fun ChapterSixScreen(stage:Int, evidence:Int, daniel:String, maraTrace:S
     EvidencePanel("MARA'S RECORDING / CONSEQUENCE",if(maraTrace=="PRESERVED")"Original waveform preserved" else if(maraTrace=="ENHANCED")"Phrase recovered / source altered" else "Damaged audio",if(maraTrace=="PRESERVED")"The original recording can be authenticated. The second speaker remains unidentified." else "The phrase “the gates were never closed” points to a suppressed river-gate incident, but the altered source may be challenged.")
     EvidencePanel("NEXT LEAD / CHAPTER 007","THE BLUE LIGHT","The recovered audio references a river-gate incident that does not exist in the official archive. The last line is clearer now: “Ask why the flood siren was silent.”")
     Label("CHAPTER COMPLETE",Teal)
-    PrimaryAction("RETURN TO NIGHTLINE","Chapter 006 progress saved on this device",home)
+    PrimaryAction("CONTINUE TO CHAPTER 007","Investigate the silent flood siren",nextChapter)
+    Spacer(Modifier.height(8.dp)); SecondaryAction("RETURN TO NIGHTLINE",home)
+   }
+  }
+ }
+}
+
+
+@Composable
+private fun ChapterSevenScreen(stage:Int, evidence:Int, anika:String, omar:String, daniel:String, maraTrace:String, naomi:String, selene:String,
+ setStage:(Int)->Unit, collect:(Int)->Unit, setAnika:(String)->Unit, setOmar:(String)->Unit, home:()->Unit) {
+ Page {
+  Label("NIGHTLINE ORIGINAL / CASE 007",Gold)
+  Spacer(Modifier.height(7.dp))
+  Text("THE BLUE LIGHT",color=Paper,fontSize=29.sp,letterSpacing=1.4.sp)
+  Text("CHAPTER 007 / BLACKWATER RIVER GATE",color=Teal,fontSize=9.sp,letterSpacing=1.sp)
+  Spacer(Modifier.height(12.dp))
+  Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(5.dp)){(0..4).forEach{n->Box(Modifier.weight(1f).height(3.dp).background(if(stage>=n)Gold else Raised,CircleShape))}}
+  Spacer(Modifier.height(14.dp))
+  when(stage) {
+   0 -> {
+    Label("05:18 AM / FLOOD CONTROL STATION 03",Gold)
+    Text("The siren never sounded.",color=Paper,fontSize=23.sp)
+    Text("The river gate stands behind a fence of rusted mesh and warning signs. The city archive says the flood system was tested on the night Mara mentioned. The emergency siren log says it never activated. But the audio from your apartment describes a blue warning light—and a report claiming nobody crossed the gate. The river is low now. The concrete still carries a dark waterline above your head.",color=Muted,fontSize=13.sp,lineHeight=20.sp)
+    EvidencePanel(if(evidence and 1 != 0)"E-21 / RECOVERED" else "SEARCH / SIREN CABINET","The disconnected relay",if(evidence and 1 != 0)"The siren relay was physically disconnected before the recorded test. The cut is clean and the screw heads show a contractor's calibration mark." else "A maintenance cabinet has been forced open. The siren relay is present, but its signal wire has been cut and carefully capped.")
+    if(evidence and 1 == 0) PrimaryAction("DOCUMENT THE RELAY","Photograph the disconnected signal wire",{collect(0)})
+    EvidencePanel(if(evidence and 2 != 0)"E-22 / RECOVERED" else "SEARCH / CONTROL ROOM","The amended gate log",if(evidence and 2 != 0)"A handwritten correction removes one crossing from the official record. The correction was entered under a system account assigned to the Civic Office." else "A paper log survives beneath a newer digital printout. The page has been amended in two different inks.")
+    if(evidence and 2 == 0) PrimaryAction("COMPARE BOTH LOGS","Recover the original crossing entry",{collect(1)})
+    EvidencePanel(if(evidence and 4 != 0)"E-23 / RECOVERED" else "SEARCH / WEST BANK","The blue indicator lens",if(evidence and 4 != 0)"The cracked lens contains a fragment of blue industrial resin matching the residue from the second cup at the investigator's apartment." else "A blue warning lens lies in the mud below the western service ladder. It was removed, not shattered by the flood.")
+    if(evidence and 4 == 0) PrimaryAction("RECOVER THE BLUE LENS","Bag the resin fragment",{collect(2)})
+    EvidencePanel("CARRY-FORWARD / APARTMENT","The voice note and key log",if(daniel=="PROTECTED" && maraTrace=="PRESERVED")"Daniel's protected key register ties L.O. to the apartment. Mara's original recording is intact and can be compared with the station's archived test audio." else "The apartment visit is established, but the key log or original recording is compromised. The river station may provide independent corroboration.")
+    PrimaryAction("INTERVIEW THE FORMER OPERATOR","Anika Sayegh • flood systems engineer",{setStage(1)})
+   }
+   1 -> {
+    Label("TECHNICAL INTERVIEW / FLOOD CONTROL",Gold)
+    Text("ANIKA SAYEGH",color=Paper,fontSize=27.sp,letterSpacing=1.5.sp)
+    PortraitCard("ANIKA SAYEGH","36 / FORMER FLOOD SYSTEMS ENGINEER","AS",Color(0xFF45636A))
+    EvidencePanel("OPENING STATEMENT","“That siren was not broken. It was silenced.”","Anika designed the station's emergency relay. She says the city ordered a routine test, but someone arrived with a private calibration key. She resigned after the test report was rewritten. She refuses to say who gave the order.")
+    if(evidence and 1 != 0) EvidencePanel("RELAY SIGNATURE","Contractor calibration mark","Anika recognises the mark as a private service code used by contractors retained by Civic Continuity.")
+    if(evidence and 2 != 0) EvidencePanel("LOG DISCREPANCY","A crossing removed from the record","Anika says the handwritten entry is the only surviving record of a person crossing during the blackout.")
+    if(anika.isBlank()) {
+     ChoiceCard("A","Show her the original report and promise source protection.","Anika agrees to identify the operator who held the calibration key."){setAnika("PROTECTED")}
+     Spacer(Modifier.height(8.dp))
+     ChoiceCard("B","Accuse her of rewriting the report herself.","She admits she signed the amended test sheet, but says the signature was obtained under threat."){setAnika("CONFRONTED")}
+    } else {
+     EvidencePanel("ANIKA'S FOLLOW-UP / "+anika,if(anika=="PROTECTED")"Protected technical source" else "Coerced signatory",if(anika=="PROTECTED")"Anika names a night operator called M. Hale. The calibration key was checked out under a Civic Continuity service account." else "Anika confirms her signature is genuine, but says the crossing count was changed after she signed. She will not identify M. Hale.")
+     PrimaryAction("FIND THE NIGHT WATCHMAN","Omar Bell • former river rescue diver",{setStage(2)})
+    }
+   }
+   2 -> {
+    Label("WITNESS INTERVIEW / WEST BANK",Gold)
+    Text("OMAR BELL",color=Paper,fontSize=27.sp,letterSpacing=1.5.sp)
+    PortraitCard("OMAR BELL","48 / FORMER RIVER RESCUE DIVER","OB",Color(0xFF62564B))
+    EvidencePanel("OPENING STATEMENT","“I pulled someone out. The report says I didn't.”","Omar was on the rescue roster that night. The official report lists no rescue and no crossing. He says he carried a woman from the western bank to the service road, but the face was hidden by a foil blanket. He remembers a blue light moving under the water.")
+    if(evidence and 4 != 0) EvidencePanel("BLUE LENS / MATERIAL MATCH","Resin from the warning assembly","The blue lens carries the same industrial resin found on the cup at the investigator's home. Omar says the light was attached to a portable unit, not the fixed gate.")
+    if(anika=="PROTECTED") EvidencePanel("ANIKA'S ACCOUNT","M. Hale / service key","Anika's protected statement identifies a night operator who could disable the siren and amend the test log.")
+    if(omar.isBlank()) {
+     ChoiceCard("A","Show him Mara's voice note and ask him to identify the rescued woman.","Omar says he can identify the blanket and the person who signed the transport sheet."){setOmar("TRUSTED")}
+     Spacer(Modifier.height(8.dp))
+     ChoiceCard("B","Tell him the rescue never happened and challenge his account.","He admits he removed a page from the rescue ledger to protect someone still alive."){setOmar("PRESSED")}
+    } else {
+     EvidencePanel("OMAR'S FOLLOW-UP / "+omar,if(omar=="TRUSTED")"Cooperating eyewitness" else "Witness under pressure",if(omar=="TRUSTED")"Omar remembers a silver emergency blanket marked with a hand-drawn crescent. The transport sheet was signed by L. Ortiz." else "Omar admits removing the rescue page. He says the person he carried asked him to erase her name, but he will not say why.")
+     PrimaryAction("RECONSTRUCT THE BLACKOUT","Compare the physical evidence and witness accounts",{setStage(3)})
+    }
+   }
+   3 -> {
+    Label("CASE RECONSTRUCTION / THE MISSING CROSSING",Gold)
+    Text("Someone crossed while the city was looking away.",color=Paper,fontSize=22.sp,lineHeight=28.sp)
+    EvidencePanel(if(evidence and 1 != 0)"VERIFIED" else "INCOMPLETE","Disconnected siren relay","The emergency warning was disabled before the test. "+if(evidence and 1 != 0)"The contractor calibration mark links the relay to Civic Continuity." else "The physical relay has not been documented.")
+    EvidencePanel(if(evidence and 2 != 0)"VERIFIED" else "INCOMPLETE","Amended gate log","A crossing was removed from the official record. "+if(evidence and 2 != 0)"The amended account belongs to a Civic Continuity service login." else "The original crossing entry remains unverified.")
+    EvidencePanel(if(evidence and 4 != 0)"VERIFIED" else "INCOMPLETE","Blue indicator lens","The portable warning light was removed from the west bank. "+if(evidence and 4 != 0)"Its resin matches the apartment residue." else "The material link has not been established.")
+    EvidencePanel("ANIKA SAYEGH / "+if(anika=="PROTECTED")"PROTECTED SOURCE" else "COERCED SIGNATORY","The calibration key",if(anika=="PROTECTED")"Anika identifies M. Hale and the private service account." else "Anika confirms the report was altered after her signature.")
+    EvidencePanel("OMAR BELL / "+if(omar=="TRUSTED")"COOPERATING EYEWITNESS" else "PARTIAL ADMISSION","The rescue that never happened",if(omar=="TRUSTED")"Omar remembers the silver blanket and says L. Ortiz signed the transport sheet." else "Omar admits removing a rescue page, but the rescued person's identity remains hidden.")
+    EvidencePanel("APARTMENT LINK / MARA VOSS","The second cup and voice note",if(evidence and 4 != 0 && alternate)"The resin and contractor route connect the apartment to the river station. The blue light was portable, and someone carried it between locations." else "The apartment and river station may share a contractor, but the physical chain is incomplete.")
+    Spacer(Modifier.height(12.dp))
+    PrimaryAction("SEAL CHAPTER 007","Preserve the missing crossing and rescue testimony",{setStage(4)})
+   }
+   else -> {
+    Label("CHAPTER 007 / CASE FILE SEALED",Gold)
+    Text("THE CITY ERASED A RESCUE.",color=Paper,fontSize=24.sp,lineHeight=30.sp)
+    EvidencePanel("INVESTIGATION RESULT","The silent flood siren",if(evidence==7)"The disconnected relay, amended gate log and recovered lens establish a deliberate blackout. A crossing and rescue were removed from the official record." else "The station's records were altered and the siren was disabled. Missing physical evidence leaves the crossing chain partly unresolved.")
+    EvidencePanel("ANIKA SAYEGH / CONSEQUENCE",if(anika=="PROTECTED")"Technical source protected" else "Signature challenged",if(anika=="PROTECTED")"Anika identifies M. Hale and the Civic Continuity service account." else "Anika confirms the report was changed after she signed it, but withholds the operator's identity.")
+    EvidencePanel("OMAR BELL / CONSEQUENCE",if(omar=="TRUSTED")"Rescue witness secured" else "Missing page admitted",if(omar=="TRUSTED")"Omar remembers a silver blanket and L. Ortiz's signature on the transport sheet." else "Omar admits removing the rescue page. The rescued person's identity remains concealed.")
+    EvidencePanel("NEXT LEAD / CHAPTER 008","THE SILVER BLANKET","A transport receipt is recovered from the river station archive. The destination is a private clinic that closed six years ago. The patient name is blacked out—but the emergency contact is listed as the investigator.")
+    Label("CHAPTER COMPLETE",Teal)
+    PrimaryAction("RETURN TO NIGHTLINE","Chapter 007 progress saved on this device",home)
    }
   }
  }
