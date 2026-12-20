@@ -205,7 +205,7 @@ private fun HomeScreen(start: () -> Unit, phone: () -> Unit, evidence: () -> Uni
 
 @Composable
 private fun PhoneAppIcon(glyph: String, label: String, tint: Color, onClick: () -> Unit) {
-    Column(Modifier.weight(1f).clickable { onClick() }, horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.width(64.dp).clickable { onClick() }, horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(14.dp)).background(Brush.verticalGradient(listOf(tint, tint.copy(alpha = .78f)))).border(1.dp, Color.White.copy(alpha = .16f), RoundedCornerShape(14.dp)), Alignment.Center) {
             Text(glyph, color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.Light)
         }
