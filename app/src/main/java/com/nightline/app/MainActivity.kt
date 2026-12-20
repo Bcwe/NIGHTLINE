@@ -53,7 +53,7 @@ private val Gold = Color(0xFFC6A36A)
 private val Muted = Color(0xFF8995A3)
 private val Paper = Color(0xFFE9E5DC)
 private val Teal = Color(0xFF78A9A5)
-private enum class Screen { HOME, APP, INTRO, CASE, PHONE, EVIDENCE, PEOPLE, SCENE, CHAPTER, RECAP, CHAPTER_TWO, CHAPTER_THREE, CHAPTER_FOUR, CHAPTER_FIVE }
+private enum class Screen { HOME, APP, INTRO, CASE, PHONE, EVIDENCE, PEOPLE, SCENE, CHAPTER, RECAP, CHAPTER_TWO, CHAPTER_THREE, CHAPTER_FOUR, CHAPTER_FIVE, CHAPTER_SIX }
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -118,13 +118,17 @@ private fun NightlineApp() {
     var civicEvidence by remember { mutableIntStateOf(save.getInt("civicEvidence", 0)) }
     var naomiChoice by remember { mutableStateOf(save.getString("naomiChoice", "") ?: "") }
     var seleneChoice by remember { mutableStateOf(save.getString("seleneChoice", "") ?: "") }
+    var chapterSixStage by remember { mutableIntStateOf(save.getInt("chapterSixStage", 0)) }
+    var homeEvidence by remember { mutableIntStateOf(save.getInt("homeEvidence", 0)) }
+    var danielChoice by remember { mutableStateOf(save.getString("danielChoice", "") ?: "") }
+    var maraTraceChoice by remember { mutableStateOf(save.getString("maraTraceChoice", "") ?: "") }
     var chapterTwoStage by remember { mutableIntStateOf(save.getInt("chapterTwoStage", 0)) }
     var dispatchBoard by remember { mutableStateOf(save.getBoolean("dispatchBoard", false)) }
     var lockerLedger by remember { mutableStateOf(save.getBoolean("lockerLedger", false)) }
     var yardCctv by remember { mutableStateOf(save.getBoolean("yardCctv", false)) }
     var nikoBranch by remember { mutableStateOf(save.getString("nikoBranch", "") ?: "") }
     var chapterTwoEnding by remember { mutableStateOf(save.getBoolean("chapterTwoEnding", false)) }
-    LaunchedEffect(chapterFiveStage, civicEvidence, naomiChoice, seleneChoice, chapterFourStage, courierChoice, priyaChoice, storageEvidence, chapterFourEnding, juneChoice, tomasChoice, chapterThreeStage, reportPage, terminalAudio, visitorLog, lenaBranch, chapterThreeEnding, chapterTwoStage, dispatchBoard, lockerLedger, yardCctv, nikoBranch, chapterTwoEnding, phoneUnlocked, phoneCodeFound, sideTicket, sidePatch, boardSeed, phoneTab, deletedRecovered, voiceMemoReviewed, photoFound, callFound, connected, suspect, interviewStep, nextLead, sceneStep, sceneClue, sceneFindings, chapterStage, chapterBranch, archiveEvidence, dockEvidence, witnessEvidence, finalDeduction, alternateDeduction, avaMessageChoice, lenaMessageChoice, eliasMessageChoice) {
+    LaunchedEffect(chapterSixStage, homeEvidence, danielChoice, maraTraceChoice, chapterFiveStage, civicEvidence, naomiChoice, seleneChoice, chapterFourStage, courierChoice, priyaChoice, storageEvidence, chapterFourEnding, juneChoice, tomasChoice, chapterThreeStage, reportPage, terminalAudio, visitorLog, lenaBranch, chapterThreeEnding, chapterTwoStage, dispatchBoard, lockerLedger, yardCctv, nikoBranch, chapterTwoEnding, phoneUnlocked, phoneCodeFound, sideTicket, sidePatch, boardSeed, phoneTab, deletedRecovered, voiceMemoReviewed, photoFound, callFound, connected, suspect, interviewStep, nextLead, sceneStep, sceneClue, sceneFindings, chapterStage, chapterBranch, archiveEvidence, dockEvidence, witnessEvidence, finalDeduction, alternateDeduction, avaMessageChoice, lenaMessageChoice, eliasMessageChoice) {
         save.edit()
             .putBoolean("phoneUnlocked", phoneUnlocked)
             .putBoolean("phoneCodeFound", phoneCodeFound)
@@ -143,6 +147,7 @@ private fun NightlineApp() {
             .putInt("chapterStage", chapterStage).putString("chapterBranch", chapterBranch)
             .putBoolean("archiveEvidence", archiveEvidence).putBoolean("dockEvidence", dockEvidence)
             .putBoolean("witnessEvidence", witnessEvidence).putBoolean("finalDeduction", finalDeduction).putBoolean("alternateDeduction", alternateDeduction)
+            .putInt("chapterSixStage", chapterSixStage).putInt("homeEvidence", homeEvidence).putString("danielChoice", danielChoice).putString("maraTraceChoice", maraTraceChoice)
             .putInt("chapterFiveStage", chapterFiveStage).putInt("civicEvidence", civicEvidence).putString("naomiChoice", naomiChoice).putString("seleneChoice", seleneChoice)
             .putInt("chapterFourStage", chapterFourStage).putString("courierChoice", courierChoice).putString("priyaChoice", priyaChoice).putInt("storageEvidence", storageEvidence).putBoolean("chapterFourEnding", chapterFourEnding)
             .putString("juneChoice", juneChoice).putString("tomasChoice", tomasChoice).putInt("chapterThreeStage", chapterThreeStage).putBoolean("reportPage", reportPage).putBoolean("terminalAudio", terminalAudio).putBoolean("visitorLog", visitorLog).putString("lenaBranch", lenaBranch).putBoolean("chapterThreeEnding", chapterThreeEnding)
@@ -173,7 +178,8 @@ private fun NightlineApp() {
                     Screen.CHAPTER_TWO -> ChapterTwoScreen(chapterTwoStage, dispatchBoard, lockerLedger, yardCctv, nikoBranch, chapterTwoEnding, alternateDeduction, sideTicket, sidePatch, chapterBranch, { chapterTwoStage = it }, { dispatchBoard = true }, { lockerLedger = true }, { yardCctv = true }, { nikoBranch = it }, { chapterTwoEnding = true; chapterTwoStage = 3 }, { screen = Screen.HOME }, { screen = Screen.CHAPTER_THREE })
                     Screen.CHAPTER_THREE -> ChapterThreeScreen(chapterThreeStage, reportPage, terminalAudio, visitorLog, lenaBranch, chapterThreeEnding, alternateDeduction, dispatchBoard, lockerLedger, yardCctv, nikoBranch, juneChoice, tomasChoice, { chapterThreeStage = it }, { reportPage = true }, { terminalAudio = true }, { visitorLog = true }, { lenaBranch = it }, { juneChoice = it }, { tomasChoice = it }, { chapterThreeEnding = true; chapterThreeStage = 5 }, { screen = Screen.HOME }, { screen = Screen.CHAPTER_FOUR })
                     Screen.CHAPTER_FOUR -> ChapterFourScreen(chapterFourStage, storageEvidence, courierChoice, priyaChoice, alternateDeduction, juneChoice, tomasChoice, { chapterFourStage = it }, { storageEvidence = storageEvidence or (1 shl it) }, { courierChoice = it }, { priyaChoice = it }, { chapterFourEnding = true; chapterFourStage = 4 }, { screen = Screen.HOME }, { screen = Screen.CHAPTER_FIVE })
-                    Screen.CHAPTER_FIVE -> ChapterFiveScreen(chapterFiveStage, civicEvidence, naomiChoice, seleneChoice, courierChoice, priyaChoice, { chapterFiveStage = it }, { civicEvidence = civicEvidence or (1 shl it) }, { naomiChoice = it }, { seleneChoice = it }, { chapterFiveStage = 4 }, { screen = Screen.HOME })
+                    Screen.CHAPTER_FIVE -> ChapterFiveScreen(chapterFiveStage, civicEvidence, naomiChoice, seleneChoice, courierChoice, priyaChoice, { chapterFiveStage = it }, { civicEvidence = civicEvidence or (1 shl it) }, { naomiChoice = it }, { seleneChoice = it }, { chapterFiveStage = 4 }, { screen = Screen.HOME }, { screen = Screen.CHAPTER_SIX })
+                    Screen.CHAPTER_SIX -> ChapterSixScreen(chapterSixStage, homeEvidence, danielChoice, maraTraceChoice, naomiChoice, seleneChoice, courierChoice, priyaChoice, alternateDeduction, { chapterSixStage = it }, { homeEvidence = homeEvidence or (1 shl it) }, { danielChoice = it }, { maraTraceChoice = it }, { screen = Screen.HOME })
                 }
             }
             if (screen != Screen.HOME && screen != Screen.APP && screen != Screen.INTRO) BottomBar(screen) { screen = it }
@@ -2002,7 +2008,7 @@ private fun ChapterFourScreen(stage:Int, evidence:Int, courier:String, priya:Str
 
 @Composable
 private fun ChapterFiveScreen(stage:Int, evidence:Int, naomi:String, selene:String, courier:String, priya:String,
- setStage:(Int)->Unit, collect:(Int)->Unit, setNaomi:(String)->Unit, setSelene:(String)->Unit, close:()->Unit, home:()->Unit) {
+ setStage:(Int)->Unit, collect:(Int)->Unit, setNaomi:(String)->Unit, setSelene:(String)->Unit, close:()->Unit, home:()->Unit, nextChapter:()->Unit) {
  Page {
   Label("NIGHTLINE ORIGINAL / CASE 005",Gold); Spacer(Modifier.height(7.dp))
   Text("THE CIVIC OFFICE",color=Paper,fontSize=29.sp,letterSpacing=1.3.sp)
@@ -2071,7 +2077,8 @@ private fun ChapterFiveScreen(stage:Int, evidence:Int, naomi:String, selene:Stri
     EvidencePanel("THE REVELATION","Lena Ortiz was not simply a detective","The appointment ledger identifies L. Ortiz as the authority who commissioned the investigator's first interview. Her police role gave NIGHT WINDOW access to every case file—and every witness.")
     EvidencePanel("WITNESS CONSEQUENCES","Naomi Cross • Dr. Selene Varga",if(naomi=="PROTECTED" && selene=="DOCUMENTS")"Both witnesses have supplied a traceable account. Their statements may expose the director's private calendar." else "At least one witness withheld evidence. The office's involvement is established, but the director's chain of command remains contested.")
     EvidencePanel("NEXT LEAD / CHAPTER 006","THE FIRST INTERVIEW","A recovered calendar entry lists one final appointment: Mara Voss, three days before she disappeared. The location is not an office. It is your own home.")
-    Label("CHAPTER COMPLETE",Teal); PrimaryAction("RETURN TO NIGHTLINE","Chapter 005 progress saved on this device",home)
+    Label("CHAPTER COMPLETE",Teal); PrimaryAction("CONTINUE TO CHAPTER 006","Follow the appointment to the investigator's home",nextChapter)
+    Spacer(Modifier.height(8.dp)); SecondaryAction("RETURN TO NIGHTLINE",home)
    }
   }
  }
