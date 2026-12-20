@@ -53,7 +53,7 @@ private val Gold = Color(0xFFC6A36A)
 private val Muted = Color(0xFF8995A3)
 private val Paper = Color(0xFFE9E5DC)
 private val Teal = Color(0xFF78A9A5)
-private enum class Screen { HOME, APP, INTRO, CASE, PHONE, EVIDENCE, PEOPLE, SCENE, CHAPTER, RECAP, CHAPTER_TWO, CHAPTER_THREE, CHAPTER_FOUR, CHAPTER_FIVE, CHAPTER_SIX, CHAPTER_SEVEN, CHAPTER_EIGHT }
+private enum class Screen { HOME, APP, INTRO, CASE, PHONE, EVIDENCE, PEOPLE, SCENE, CHAPTER, RECAP, CHAPTER_TWO, CHAPTER_THREE, CHAPTER_FOUR, CHAPTER_FIVE, CHAPTER_SIX, CHAPTER_SEVEN, CHAPTER_EIGHT, CHAPTER_NINE }
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -130,13 +130,17 @@ private fun NightlineApp() {
     var clinicEvidence by remember { mutableIntStateOf(save.getInt("clinicEvidence", 0)) }
     var imaniChoice by remember { mutableStateOf(save.getString("imaniChoice", "") ?: "") }
     var patientChoice by remember { mutableStateOf(save.getString("patientChoice", "") ?: "") }
+    var chapterNineStage by remember { mutableIntStateOf(save.getInt("chapterNineStage", 0)) }
+    var stationEvidence by remember { mutableIntStateOf(save.getInt("stationEvidence", 0)) }
+    var engineerChoice by remember { mutableStateOf(save.getString("engineerChoice", "") ?: "") }
+    var singerChoice by remember { mutableStateOf(save.getString("singerChoice", "") ?: "") }
     var chapterTwoStage by remember { mutableIntStateOf(save.getInt("chapterTwoStage", 0)) }
     var dispatchBoard by remember { mutableStateOf(save.getBoolean("dispatchBoard", false)) }
     var lockerLedger by remember { mutableStateOf(save.getBoolean("lockerLedger", false)) }
     var yardCctv by remember { mutableStateOf(save.getBoolean("yardCctv", false)) }
     var nikoBranch by remember { mutableStateOf(save.getString("nikoBranch", "") ?: "") }
     var chapterTwoEnding by remember { mutableStateOf(save.getBoolean("chapterTwoEnding", false)) }
-    LaunchedEffect(chapterEightStage, clinicEvidence, imaniChoice, patientChoice, chapterSevenStage, riverEvidence, anikaChoice, omarChoice, chapterSixStage, homeEvidence, danielChoice, maraTraceChoice, chapterFiveStage, civicEvidence, naomiChoice, seleneChoice, chapterFourStage, courierChoice, priyaChoice, storageEvidence, chapterFourEnding, juneChoice, tomasChoice, chapterThreeStage, reportPage, terminalAudio, visitorLog, lenaBranch, chapterThreeEnding, chapterTwoStage, dispatchBoard, lockerLedger, yardCctv, nikoBranch, chapterTwoEnding, phoneUnlocked, phoneCodeFound, sideTicket, sidePatch, boardSeed, phoneTab, deletedRecovered, voiceMemoReviewed, photoFound, callFound, connected, suspect, interviewStep, nextLead, sceneStep, sceneClue, sceneFindings, chapterStage, chapterBranch, archiveEvidence, dockEvidence, witnessEvidence, finalDeduction, alternateDeduction, avaMessageChoice, lenaMessageChoice, eliasMessageChoice) {
+    LaunchedEffect(chapterNineStage, stationEvidence, engineerChoice, singerChoice, chapterEightStage, clinicEvidence, imaniChoice, patientChoice, chapterSevenStage, riverEvidence, anikaChoice, omarChoice, chapterSixStage, homeEvidence, danielChoice, maraTraceChoice, chapterFiveStage, civicEvidence, naomiChoice, seleneChoice, chapterFourStage, courierChoice, priyaChoice, storageEvidence, chapterFourEnding, juneChoice, tomasChoice, chapterThreeStage, reportPage, terminalAudio, visitorLog, lenaBranch, chapterThreeEnding, chapterTwoStage, dispatchBoard, lockerLedger, yardCctv, nikoBranch, chapterTwoEnding, phoneUnlocked, phoneCodeFound, sideTicket, sidePatch, boardSeed, phoneTab, deletedRecovered, voiceMemoReviewed, photoFound, callFound, connected, suspect, interviewStep, nextLead, sceneStep, sceneClue, sceneFindings, chapterStage, chapterBranch, archiveEvidence, dockEvidence, witnessEvidence, finalDeduction, alternateDeduction, avaMessageChoice, lenaMessageChoice, eliasMessageChoice) {
         save.edit()
             .putBoolean("phoneUnlocked", phoneUnlocked)
             .putBoolean("phoneCodeFound", phoneCodeFound)
@@ -156,6 +160,7 @@ private fun NightlineApp() {
             .putBoolean("archiveEvidence", archiveEvidence).putBoolean("dockEvidence", dockEvidence)
             .putBoolean("witnessEvidence", witnessEvidence).putBoolean("finalDeduction", finalDeduction).putBoolean("alternateDeduction", alternateDeduction)
             .putInt("chapterSevenStage", chapterSevenStage).putInt("riverEvidence", riverEvidence).putString("anikaChoice", anikaChoice).putString("omarChoice", omarChoice)
+            .putInt("chapterNineStage", chapterNineStage).putInt("stationEvidence", stationEvidence).putString("engineerChoice", engineerChoice).putString("singerChoice", singerChoice)
             .putInt("chapterEightStage", chapterEightStage).putInt("clinicEvidence", clinicEvidence).putString("imaniChoice", imaniChoice).putString("patientChoice", patientChoice)
             .putInt("chapterSixStage", chapterSixStage).putInt("homeEvidence", homeEvidence).putString("danielChoice", danielChoice).putString("maraTraceChoice", maraTraceChoice)
             .putInt("chapterFiveStage", chapterFiveStage).putInt("civicEvidence", civicEvidence).putString("naomiChoice", naomiChoice).putString("seleneChoice", seleneChoice)
@@ -191,7 +196,8 @@ private fun NightlineApp() {
                     Screen.CHAPTER_FIVE -> ChapterFiveScreen(chapterFiveStage, civicEvidence, naomiChoice, seleneChoice, courierChoice, priyaChoice, { chapterFiveStage = it }, { civicEvidence = civicEvidence or (1 shl it) }, { naomiChoice = it }, { seleneChoice = it }, { chapterFiveStage = 4 }, { screen = Screen.HOME }, { screen = Screen.CHAPTER_SIX })
                     Screen.CHAPTER_SIX -> ChapterSixScreen(chapterSixStage, homeEvidence, danielChoice, maraTraceChoice, naomiChoice, seleneChoice, courierChoice, priyaChoice, alternateDeduction, { chapterSixStage = it }, { homeEvidence = homeEvidence or (1 shl it) }, { danielChoice = it }, { maraTraceChoice = it }, { screen = Screen.HOME }, { screen = Screen.CHAPTER_SEVEN })
                     Screen.CHAPTER_SEVEN -> ChapterSevenScreen(chapterSevenStage, riverEvidence, anikaChoice, omarChoice, danielChoice, maraTraceChoice, naomiChoice, seleneChoice, alternateDeduction, { chapterSevenStage = it }, { riverEvidence = riverEvidence or (1 shl it) }, { anikaChoice = it }, { omarChoice = it }, { screen = Screen.HOME }, { screen = Screen.CHAPTER_EIGHT })
-                    Screen.CHAPTER_EIGHT -> ChapterEightScreen(chapterEightStage, clinicEvidence, imaniChoice, patientChoice, anikaChoice, omarChoice, { chapterEightStage = it }, { clinicEvidence = clinicEvidence or (1 shl it) }, { imaniChoice = it }, { patientChoice = it }, { screen = Screen.HOME })
+                    Screen.CHAPTER_EIGHT -> ChapterEightScreen(chapterEightStage, clinicEvidence, imaniChoice, patientChoice, anikaChoice, omarChoice, { chapterEightStage = it }, { clinicEvidence = clinicEvidence or (1 shl it) }, { imaniChoice = it }, { patientChoice = it }, { screen = Screen.HOME }, { screen = Screen.CHAPTER_NINE })
+                    Screen.CHAPTER_NINE -> ChapterNineScreen(chapterNineStage, stationEvidence, engineerChoice, singerChoice, patientChoice, imaniChoice, { chapterNineStage = it }, { stationEvidence = stationEvidence or (1 shl it) }, { engineerChoice = it }, { singerChoice = it }, { screen = Screen.HOME })
                 }
             }
             if (screen != Screen.HOME && screen != Screen.APP && screen != Screen.INTRO) BottomBar(screen) { screen = it }
@@ -2268,7 +2274,7 @@ private fun ChapterSevenScreen(stage:Int, evidence:Int, anika:String, omar:Strin
 @Composable
 private fun ChapterEightScreen(
  stage:Int, evidence:Int, imani:String, patient:String, anika:String, omar:String,
- setStage:(Int)->Unit, collect:(Int)->Unit, setImani:(String)->Unit, setPatient:(String)->Unit, home:()->Unit
+ setStage:(Int)->Unit, collect:(Int)->Unit, setImani:(String)->Unit, setPatient:(String)->Unit, home:()->Unit, nextChapter:()->Unit
 ) {
  Page {
   Label("NIGHTLINE ORIGINAL / CASE 008",Gold)
@@ -2354,7 +2360,104 @@ private fun ChapterEightScreen(
     EvidencePanel("PATIENT / CONSEQUENCE",when(patient){"PLAYED"->"A recording of your own voice warns you not to remember Room 09.";"PRESERVED"->"The cassette remains intact. A note suggests your memory was altered.";"CALLED"->"The hidden phone rang with the caller ID NIGHTLINE.";else->"The patient record remains incomplete."},"The patient's identity remains sealed, but the evidence points to a deliberate attempt to erase your memory.")
     EvidencePanel("NEXT LEAD / CHAPTER 009","THE SECOND VOICE","The cassette contains a second voice saying Mara's name. A waveform printout carries a timestamp from the night before her disappearance—and a location: the old Blackwater radio station.")
     Label("CHAPTER COMPLETE",Teal)
-    PrimaryAction("RETURN TO NIGHTLINE","Chapter 008 progress saved on this device",home)
+    PrimaryAction("CONTINUE TO CHAPTER 009","THE SECOND VOICE / Blackwater radio station",nextChapter)
+    Spacer(Modifier.height(8.dp))
+    SecondaryAction("RETURN TO NIGHTLINE",home)
+   }
+  }
+ }
+}
+
+
+@Composable
+private fun ChapterNineScreen(
+ stage:Int, evidence:Int, engineer:String, singer:String, patient:String, imani:String,
+ setStage:(Int)->Unit, collect:(Int)->Unit, setEngineer:(String)->Unit, setSinger:(String)->Unit, home:()->Unit
+) {
+ Page {
+  Label("NIGHTLINE ORIGINAL / CASE 009",Gold)
+  Spacer(Modifier.height(7.dp))
+  Text("THE SECOND VOICE",color=Paper,fontSize=29.sp,letterSpacing=1.2.sp)
+  Text("CHAPTER 009 / BLACKWATER RADIO",color=Teal,fontSize=9.sp,letterSpacing=1.sp)
+  Spacer(Modifier.height(12.dp))
+  Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(5.dp)) {
+   (0..5).forEach { n -> Box(Modifier.weight(1f).height(3.dp).background(if(stage>=n) Gold else Raised,CircleShape)) }
+  }
+  Spacer(Modifier.height(14.dp))
+  when(stage) {
+   0 -> {
+    Label("01:17 AM / OLD BROADCAST HILL",Gold)
+    Text("The station has been off-air for eleven years. The transmitter is warm.",color=Paper,fontSize=22.sp,lineHeight=27.sp)
+    Text("A rusted chain hangs loose across the entrance. Inside, the corridor smells of wet carpet and hot dust. The cassette waveform from Room 09 points here. A red ON AIR lamp glows above a studio door, though the building has no electricity on its public meter. Somewhere beyond the glass, a microphone clicks on.",color=Muted,fontSize=13.sp,lineHeight=20.sp)
+    EvidencePanel(if(evidence and 1 != 0)"E-27 / RECOVERED" else "SEARCH / TRANSMITTER ROOM","The warm relay housing",if(evidence and 1 != 0)"The relay was powered from a concealed battery bank. Its service tag bears the same Civic Continuity contractor code found at the river gate." else "A transmitter relay is warm despite the disconnected mains. A concealed battery bank is still feeding the broadcast line.")
+    if(evidence and 1 == 0) PrimaryAction("TRACE THE POWER FEED","Find the hidden transmitter supply",{collect(0)})
+    EvidencePanel(if(evidence and 2 != 0)"E-28 / RECOVERED" else "SEARCH / EDITING BOOTH","The two-track master tape",if(evidence and 2 != 0)"The master tape contains two voices recorded separately, then aligned. The second track was added six years after the original recording." else "A two-track master reel sits inside a locked editing deck. The label has been replaced, but the reel hubs show different wear.")
+    if(evidence and 2 == 0) PrimaryAction("PRESERVE THE MASTER REEL","Recover the uncompressed source",{collect(1)})
+    EvidencePanel(if(evidence and 4 != 0)"E-29 / RECOVERED" else "SEARCH / TRANSMISSION LOG","The overnight transmission sheet",if(evidence and 4 != 0)"A handwritten entry records a live transmission at 02:13. The operator's initials are crossed out and replaced with M.V." else "A paper transmission sheet records an overnight live broadcast. The operator's name has been scraped away.")
+    if(evidence and 4 == 0) PrimaryAction("PHOTOGRAPH THE TRANSMISSION LOG","Preserve the original handwriting",{collect(2)})
+    EvidencePanel("ROOM 09 CONNECTION","The warning recorded by your voice",if(patient=="PLAYED")"You heard your own voice warning you not to remember Room 09. The second voice said Mara's name." else "The cassette was preserved or the hidden phone was called. Either way, the second voice is now the strongest lead.")
+    PrimaryAction("ENTER THE LIVE STUDIO","Someone is waiting behind the glass",{setStage(1)})
+   }
+   1 -> {
+    Label("INTERVIEW / STUDIO CONTROL",Gold)
+    Text("JONAH PIKE",color=Paper,fontSize=27.sp,letterSpacing=1.3.sp)
+    PortraitCard("JONAH PIKE","41 / FORMER TRANSMISSION ENGINEER","JP",Color(0xFF536D70))
+    EvidencePanel("OPENING STATEMENT","“I kept the station alive. I never put anyone on air.”","Jonah says the transmitter has been used for short bursts since the station closed. He claims he maintained it for emergency services. He denies knowing why the Room 09 recording contains a second voice.")
+    if(evidence and 1 != 0) EvidencePanel("POWER ROUTE","Concealed battery bank","The contractor code on the relay matches a maintenance account Jonah says he was ordered not to question.")
+    if(engineer.isBlank()) {
+     ChoiceCard("A","Show him the contractor code and offer witness protection.","Jonah admits he received sealed maintenance orders and identifies the person who delivered them.")
+     { setEngineer("PROTECTED") }
+     Spacer(Modifier.height(8.dp))
+     ChoiceCard("B","Accuse him of running an illegal broadcast.","Jonah admits transmitting a signal, but says the recording was already on the reel when he arrived.")
+     { setEngineer("CONFRONTED") }
+    } else {
+     EvidencePanel("JONAH'S ACCOUNT / "+engineer,"The transmitter's hidden purpose",if(engineer=="PROTECTED")"Jonah names a courier called Sera Quinn. She delivered a sealed instruction packet and asked him to keep one studio channel open at 02:13." else "Jonah admits the signal was transmitted, but refuses to identify the person who supplied the master reel. He says the second voice was added later.")
+     PrimaryAction("QUESTION THE ARCHIVE VOLUNTEER","Sera Quinn • former overnight presenter",{setStage(2)})
+    }
+   }
+   2 -> {
+    Label("INTERVIEW / ARCHIVE BOOTH",Gold)
+    Text("SERA QUINN",color=Paper,fontSize=27.sp,letterSpacing=1.3.sp)
+    PortraitCard("SERA QUINN","33 / FORMER OVERNIGHT PRESENTER","SQ",Color(0xFF795B4E))
+    EvidencePanel("OPENING STATEMENT","“That voice is not a recording. It is a reply.”","Sera says the station received a call during the original broadcast. The caller knew the investigator's name and asked for Mara. Sera insists the second voice was captured live, not overdubbed.")
+    if(evidence and 2 != 0) EvidencePanel("MASTER REEL","Two separately recorded tracks","The reel shows the second voice was recorded on a different date. Sera says the alignment was deliberate: someone wanted the two voices to sound simultaneous.")
+    if(singer.isBlank()) {
+     ChoiceCard("A","Play the isolated second track and ask her to identify the caller.","Sera recognises a phrase Mara used in private messages, but says the speaker may be imitating her.")
+     { setSinger("TRACK") }
+     Spacer(Modifier.height(8.dp))
+     ChoiceCard("B","Show her the 02:13 transmission sheet and press for the operator.","Sera admits she was the presenter that night and signed the log under a false name.")
+     { setSinger("LOG") }
+     Spacer(Modifier.height(8.dp))
+     ChoiceCard("C","Promise to keep her identity out of the case file.","Sera reveals a hidden call archive and gives you its access phrase.")
+     { setSinger("PROTECTED") }
+    } else {
+     EvidencePanel("SERA'S ACCOUNT / "+singer,"The caller behind the second voice",when(singer) {
+      "TRACK" -> "Sera recognises Mara's phrase “leave the porch light on”. She cannot confirm the voice is Mara, but says the caller knew a detail never broadcast."
+      "LOG" -> "Sera admits she presented the 02:13 transmission under a false name. She says the live caller asked whether the investigator had remembered yet."
+      else -> "Sera gives you the access phrase: BLUE STATIC. The hidden call archive contains a recording indexed under your initials."
+     })
+     PrimaryAction("OPEN THE HIDDEN CALL ARCHIVE","Recover the call linked to your initials",{setStage(3)})
+    }
+   }
+   3 -> {
+    Label("FORENSIC PLAYBACK / CALL ARCHIVE",Gold)
+    Text("A call placed before Mara disappeared. A reply recorded six years later.",color=Paper,fontSize=21.sp,lineHeight=26.sp)
+    EvidencePanel("ARCHIVE INDEX","INVESTIGATOR / 02:13",if(evidence and 4 != 0)"The transmission sheet confirms the 02:13 slot was active. The archive index uses your initials, not a caller number." else "The archive entry is indexed under your initials. The paper transmission log has not yet been preserved.")
+    EvidencePanel("VOICE COMPARISON","Mara / unidentified second voice",if(singer=="TRACK")"The phrase matches a private message from Mara, but voice identity is not conclusive." else if(singer=="PROTECTED")"The hidden archive reveals a second recording indexed under your initials. Sera's access phrase unlocks its metadata." else "Sera admits the caller asked whether you had remembered. The caller's identity remains unverified.")
+    EvidencePanel("JONAH PIKE / TRANSMISSION",if(engineer=="PROTECTED")"Protected technical witness" else "Partial admission",if(engineer=="PROTECTED")"Jonah identifies Sera as the courier who delivered the sealed instruction packet." else "Jonah confirms an illegal transmission but withholds the source of the master reel.")
+    EvidencePanel("IMANI VALE / ROOM 09",if(imani=="PROTECTED")"Clinician protected" else "Clinician partially cooperative",if(imani=="PROTECTED")"Imani's account supports a planned transfer and a sealed recording." else "Imani confirms the patient transfer but leaves the contractor's identity unresolved.")
+    Spacer(Modifier.height(12.dp))
+    PrimaryAction("RECONSTRUCT THE TWO VOICES","Compare timing, transmission and witness accounts",{setStage(4)})
+   }
+   else -> {
+    Label("CHAPTER 009 / CASE FILE SEALED",Gold)
+    Text("THE CALL WAS WAITING FOR YOU.",color=Paper,fontSize=24.sp,lineHeight=30.sp)
+    EvidencePanel("INVESTIGATION RESULT","A voice from two different nights",if(evidence==7)"The relay, master reel and transmission sheet establish a concealed broadcast chain. The second voice was recorded separately and inserted into the original signal." else "The station was powered and used after closure. Missing evidence leaves the full broadcast chain unresolved.")
+    EvidencePanel("JONAH PIKE / CONSEQUENCE",if(engineer=="PROTECTED")"Technical witness protected" else "Operator confronted",if(engineer=="PROTECTED")"Jonah identifies Sera Quinn as the courier who kept the studio channel open." else "Jonah admits the illegal signal but does not identify who supplied the reel.")
+    EvidencePanel("SERA QUINN / CONSEQUENCE",when(singer){"TRACK"->"Mara's private phrase recognised";"LOG"->"False presenter identity admitted";"PROTECTED"->"Hidden call archive disclosed";else->"Presenter account incomplete"},"The second voice cannot yet be identified. The evidence suggests someone assembled a conversation across six years.")
+    EvidencePanel("NEXT LEAD / CHAPTER 010","THE EMPTY FREQUENCY","The call archive contains a final entry: a live response from a number disconnected six years ago. The exchange is registered to Blackwater Central Hospital. The caller left one instruction: ask the night nurse what happened to the other patient.")
+    Label("CHAPTER COMPLETE",Teal)
+    PrimaryAction("RETURN TO NIGHTLINE","Chapter 009 progress saved on this device",home)
    }
   }
  }
