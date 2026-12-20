@@ -904,7 +904,12 @@ private fun PortraitCard(name: String, role: String, initials: String, tint: Col
                 Spacer(Modifier.height(6.dp))
                 Label(role, Gold)
                 Spacer(Modifier.height(8.dp))
-                Text(if (initials == "AR") "A guarded expression. Eyes fixed just past the recorder." else "Tired eyes. A rigid jaw. He watches every movement in the room.", color = Muted, fontSize = 11.sp, lineHeight = 16.sp)
+                Text(when(initials) {
+                    "AR" -> "Dark fringe, teal work jacket, and a guarded look that never quite meets the camera."
+                    "MV" -> "Long chestnut hair, a worn photographer's coat, and the camera strap she never left behind."
+                    "LO" -> "Short black bob, charcoal police coat, and the measured stare of a detective who trusts records more than people."
+                    else -> "Weathered features, greying temples, port-authority jacket, and a jaw set by years of night shifts."
+                }, color = Muted, fontSize = 11.sp, lineHeight = 16.sp)
             }
         }
     }
@@ -968,6 +973,21 @@ private fun IllustratedPortrait(initials: String, tint: Color) {
         drawLine(Color(0xFF8D6254), Offset(w*faceX,h*.45f), Offset(w*.48f,h*.54f), 1.8f)
         drawLine(Color(0xFF80564F), Offset(w*.43f,h*.59f), Offset(w*.57f,h*.59f), 1.8f)
         drawLine(Color.White.copy(alpha=.13f), Offset(w*.31f,h*.51f), Offset(w*.36f,h*.55f), 1f)
+        if (isMara) {
+            drawLine(Color(0xFFB58C68), Offset(w*.28f,h*.72f), Offset(w*.68f,h*.98f), 3f)
+            drawCircle(Color(0xFFC6A36A), 3f, Offset(w*.69f,h*.84f))
+        } else if (isLena) {
+            drawRoundRect(Gold.copy(alpha=.8f), Offset(w*.67f,h*.73f), Size(w*.10f,h*.13f), androidx.compose.ui.geometry.CornerRadius(2f,2f))
+            drawLine(Color(0xFF9AA7AD), Offset(w*.68f,h*.77f), Offset(w*.75f,h*.77f), 1f)
+        } else if (isAva) {
+            drawCircle(Color(0xFFC6A36A), 2.5f, Offset(w*.69f,h*.53f))
+            drawLine(Color(0xFF574047), Offset(w*.30f,h*.31f), Offset(w*.40f,h*.37f), 1.5f)
+        } else {
+            drawLine(Color(0xFF777D80).copy(alpha=.8f), Offset(w*.30f,h*.31f), Offset(w*.36f,h*.36f), 2f)
+            drawLine(Color(0xFF777D80).copy(alpha=.8f), Offset(w*.64f,h*.36f), Offset(w*.70f,h*.31f), 2f)
+            drawLine(Color(0xFF574A45).copy(alpha=.6f), Offset(w*.38f,h*.62f), Offset(w*.62f,h*.62f), 2f)
+            drawLine(Color(0xFF574A45).copy(alpha=.45f), Offset(w*.40f,h*.64f), Offset(w*.60f,h*.64f), 1f)
+        }
         drawLine(Gold.copy(alpha=.8f), Offset(w*.12f,h*.91f), Offset(w*.88f,h*.91f), 2f)
         drawCircle(Gold.copy(alpha=.75f), 2.2f, Offset(w*.84f,h*.12f))
     }
