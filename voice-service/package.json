@@ -1,0 +1,12 @@
+{
+  "name": "nightline-voice-service",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Private server-side ElevenLabs narrator proxy for NIGHTLINE",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
