@@ -57,6 +57,7 @@ private fun NightlineApp() {
     val save = remember(context) { context.getSharedPreferences("nightline_case_save", android.content.Context.MODE_PRIVATE) }
     var screen by remember { mutableStateOf(Screen.HOME) }
     var selectedApp by remember { mutableStateOf("Messages") }
+    var avaMessageChoice by remember { mutableIntStateOf(save.getInt("avaMessageChoice", 0)) }
     var phoneTab by remember { mutableStateOf(save.getString("phoneTab", "MESSAGES") ?: "MESSAGES") }
     var deletedRecovered by remember { mutableStateOf(save.getBoolean("deletedRecovered", false)) }
     var voiceMemoReviewed by remember { mutableStateOf(save.getBoolean("voiceMemoReviewed", false)) }
@@ -74,7 +75,7 @@ private fun NightlineApp() {
     var dockEvidence by remember { mutableStateOf(save.getBoolean("dockEvidence", false)) }
     var witnessEvidence by remember { mutableStateOf(save.getBoolean("witnessEvidence", false)) }
     var finalDeduction by remember { mutableStateOf(save.getBoolean("finalDeduction", false)) }
-    LaunchedEffect(phoneTab, deletedRecovered, voiceMemoReviewed, photoFound, callFound, connected, suspect, interviewStep, nextLead, sceneStep, sceneClue, chapterStage, chapterBranch, archiveEvidence, dockEvidence, witnessEvidence, finalDeduction) {
+    LaunchedEffect(phoneTab, deletedRecovered, voiceMemoReviewed, photoFound, callFound, connected, suspect, interviewStep, nextLead, sceneStep, sceneClue, chapterStage, chapterBranch, archiveEvidence, dockEvidence, witnessEvidence, finalDeduction, avaMessageChoice) {
         save.edit()
             .putString("phoneTab", phoneTab)
             .putBoolean("deletedRecovered", deletedRecovered)
@@ -90,6 +91,7 @@ private fun NightlineApp() {
             .putInt("chapterStage", chapterStage).putString("chapterBranch", chapterBranch)
             .putBoolean("archiveEvidence", archiveEvidence).putBoolean("dockEvidence", dockEvidence)
             .putBoolean("witnessEvidence", witnessEvidence).putBoolean("finalDeduction", finalDeduction)
+            .putInt("avaMessageChoice", avaMessageChoice)
             .apply()
     }
     val count = 1 + (if (photoFound) 1 else 0) + (if (callFound) 1 else 0)
@@ -98,7 +100,7 @@ private fun NightlineApp() {
             Box(Modifier.weight(1f)) {
                 when (screen) {
                     Screen.HOME -> HomeScreen({ screen = Screen.CHAPTER }, { screen = Screen.PHONE }, { screen = Screen.EVIDENCE }) { selectedApp = it; screen = Screen.APP }
-                    Screen.APP -> PhoneAppScreen(selectedApp, { screen = Screen.HOME }, { screen = Screen.PHONE }, { screen = Screen.EVIDENCE }, { screen = Screen.CHAPTER }, { screen = Screen.SCENE })
+                    Screen.APP -> PhoneAppScreen(selectedApp, { screen = Screen.HOME }, { screen = Screen.PHONE }, { screen = Screen.EVIDENCE }, { screen = Screen.CHAPTER }, { screen = Screen.SCENE }, avaMessageChoice, { avaMessageChoice = it }, { selectedApp = it })
                     Screen.CASE -> CaseScreen(count, nextLead, { screen = Screen.PHONE }, { screen = Screen.EVIDENCE }, { screen = Screen.PEOPLE })
                     Screen.PHONE -> PhoneScreen(phoneTab, { phoneTab = it }, photoFound, callFound, deletedRecovered, voiceMemoReviewed, { photoFound = true }, { callFound = true }, { deletedRecovered = true }, { voiceMemoReviewed = true })
                     Screen.EVIDENCE -> EvidenceScreen(photoFound, callFound, connected, { connected = true }, { screen = Screen.PEOPLE })
@@ -224,7 +226,7 @@ private fun HomeScreen(start: () -> Unit, phone: () -> Unit, evidence: () -> Uni
 
 
 @Composable
-private fun PhoneAppScreen(app: String, back: () -> Unit, phone: () -> Unit, evidence: () -> Unit, chapter: () -> Unit, scene: () -> Unit) {
+private fun PhoneAppScreen(app: String, back: () -> Unit, phone: () -> Unit, evidence: () -> Unit, chapter: () -> Unit, scene: () -> Unit, avaChoice: Int, setAvaChoice: (Int) -> Unit, openThread: (String) -> Unit) {
     Page {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(36.dp).clip(RoundedCornerShape(11.dp)).background(Raised).clickable { back() }, Alignment.Center) {
@@ -239,12 +241,50 @@ private fun PhoneAppScreen(app: String, back: () -> Unit, phone: () -> Unit, evi
         }
         Spacer(Modifier.height(16.dp))
         when (app) {
+            "Ava Reed" -> {
+                Label("ENCRYPTED THREAD  /  LAST ACTIVE 11:36 PM", Gold)
+                Spacer(Modifier.height(10.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(42.dp).clip(CircleShape).background(Color(0xFF344B50)), Alignment.Center) {
+                        Text("AR", color = Paper, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    }
+                    Spacer(Modifier.width(10.dp))
+                    Column {
+                        Text("Ava Reed", color = Paper, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                        Text("Roommate  •  contact saved", color = Teal, fontSize = 10.sp)
+                    }
+                }
+                Spacer(Modifier.height(18.dp))
+                MessageBubble("You told the police Mara left before midnight.", "11:31 PM", true)
+                MessageBubble("I told them what I remembered.", "11:32 PM", false)
+                MessageBubble("The apartment trace says someone came back. There were two cups.", "11:33 PM", true)
+                MessageBubble("You don't understand what was happening in that flat.", "11:34 PM", false)
+                if (avaChoice == 0) {
+                    MessageBubble("Please. Don't make me say it here.", "11:36 PM", false)
+                    Spacer(Modifier.height(14.dp))
+                    Label("CHOOSE YOUR RESPONSE", Gold)
+                    Spacer(Modifier.height(8.dp))
+                    ChoiceCard("A", "I can protect you. Tell me about the second entrance.", "Offer safety before asking for the truth.") { setAvaChoice(1) }
+                    Spacer(Modifier.height(8.dp))
+                    ChoiceCard("B", "I have the evidence. Your timeline is over.", "Apply pressure and risk shutting the conversation down.") { setAvaChoice(2) }
+                } else if (avaChoice == 1) {
+                    MessageBubble("I can protect you. Tell me about the second entrance.", "11:37 PM", true)
+                    MessageBubble("The side door. I let Mara in that night. But someone was already downstairs. I heard the generator before I saw him.", "11:38 PM", false)
+                    EvidencePanel("NEW LEAD / AVA'S MESSAGE", "The generator was already running", "Ava confirms the side entrance and places an unknown person inside the building before Mara arrived. Her account can be used to protect her as a witness.")
+                    PrimaryAction("ADD AVA'S STATEMENT TO CASE", "Preserve the cooperative account", chapter)
+                } else {
+                    MessageBubble("I have the evidence. Your timeline is over.", "11:37 PM", true)
+                    MessageBubble("Then you already decided what happened. I have nothing else to say.", "11:38 PM", false)
+                    EvidencePanel("THREAD LOCKED / PRESSURE APPLIED", "Ava stopped responding", "The message history is preserved, but the identity of the person already inside remains unconfirmed. You will need another route to identify them.")
+                    PrimaryAction("REVIEW THE CASE", "Continue with the evidence already recovered", chapter)
+                }
+            }
             "Messages" -> {
                 EvidencePanel("MESSAGES / 14 THREADS", "Last conversation: Unknown", "A message arrived at 11:42 PM, three nights after Mara disappeared.")
                 Spacer(Modifier.height(10.dp))
                 PrimaryAction("OPEN MESSAGE THREAD", "Read the conversation and inspect its timestamps", phone)
                 Spacer(Modifier.height(10.dp))
-                ChoiceCard("01", "Ava Reed  •  8 messages", "“You said you were alone. I know that isn't true.”", phone)
+                ChoiceCard("01", "Ava Reed  •  8 messages", "“You said you were alone. I know that isn't true.”") { openThread("Ava Reed") }
                 Spacer(Modifier.height(8.dp))
                 ChoiceCard("02", "Unknown number  •  1 message", "“You were never supposed to find me.”", phone)
                 Spacer(Modifier.height(8.dp))
