@@ -259,10 +259,10 @@ private fun PeopleScreen(suspect: String, setSuspect: (String) -> Unit, step: In
         Spacer(Modifier.height(8.dp))
         ChoiceCard("02", if (suspect == "AVA REED") "Challenge her timeline" else "Challenge the shutdown claim", "Press for a detail they may have omitted.") { choose(2) }
         Spacer(Modifier.height(8.dp))
-        ChoiceCard("03", "Present the East Quay evidence", if (connected) "Use your verified deduction." else "Requires a confirmed evidence connection.") { if (connected) choose(2) }
+        ChoiceCard("03", "Present the East Quay evidence", if (connected) "Use your verified deduction." else "Requires a confirmed evidence connection.") { if (connected) choose(3) }
         if (step > 0) {
             Spacer(Modifier.height(16.dp))
-            EvidencePanel("RECORDED RESPONSE", if (step >= 2 && connected) "A contradiction surfaced" else "Interview note",
+            EvidencePanel("RECORDED RESPONSE", if (step >= 3 && connected) "A contradiction surfaced" else "Interview note",
                 if (suspect == "AVA REED" && step >= 2 && connected) "Ava's expression changes. “E.Q. was never a public exchange. Mara found the access door behind the old archive. She said someone was using it after closing.”"
                 else if (suspect == "ELIAS WARD" && step >= 2 && connected) "Elias stops mid-sentence. “S-4 was sealed, not decommissioned. The key was signed out under a name I don't recognise.”"
                 else if (suspect == "AVA REED") "“Mara was exhausted. She kept saying there was someone in the building, but I thought it was stress. I should have listened.”"
