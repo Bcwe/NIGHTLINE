@@ -90,6 +90,8 @@ private fun NightlineApp() {
     var connected by remember { mutableStateOf(save.getBoolean("connected", false)) }
     var suspect by remember { mutableStateOf(save.getString("suspect", "AVA REED") ?: "AVA REED") }
     var interviewStep by remember { mutableIntStateOf(save.getInt("interviewStep", 0)) }
+    var avaInterviewStyle by remember { mutableStateOf(save.getString("avaInterviewStyle", "") ?: "") }
+    var eliasInterviewStyle by remember { mutableStateOf(save.getString("eliasInterviewStyle", "") ?: "") }
     var nextLead by remember { mutableStateOf(save.getBoolean("nextLead", false)) }
     var sceneStep by remember { mutableIntStateOf(save.getInt("sceneStep", 0)) }
     var sceneClue by remember { mutableStateOf(save.getBoolean("sceneClue", false)) }
@@ -154,7 +156,7 @@ private fun NightlineApp() {
     var yardCctv by remember { mutableStateOf(save.getBoolean("yardCctv", false)) }
     var nikoBranch by remember { mutableStateOf(save.getString("nikoBranch", "") ?: "") }
     var chapterTwoEnding by remember { mutableStateOf(save.getBoolean("chapterTwoEnding", false)) }
-    LaunchedEffect(chapterTwelveStage, originEvidence, archiveChoice, lenaOriginChoice, protocolChoice, chapterElevenStage, handoverEvidence, imaniHandoverChoice, guardChoice, lowerLevelChoice, chapterTenStage, hospitalEvidence, nurseChoice, patientTwoChoice, chapterNineStage, stationEvidence, engineerChoice, singerChoice, chapterEightStage, clinicEvidence, imaniChoice, patientChoice, chapterSevenStage, riverEvidence, anikaChoice, omarChoice, chapterSixStage, homeEvidence, danielChoice, maraTraceChoice, chapterFiveStage, civicEvidence, naomiChoice, seleneChoice, chapterFourStage, courierChoice, priyaChoice, storageEvidence, chapterFourEnding, juneChoice, tomasChoice, chapterThreeStage, reportPage, terminalAudio, visitorLog, lenaBranch, chapterThreeEnding, chapterTwoStage, dispatchBoard, lockerLedger, yardCctv, nikoBranch, chapterTwoEnding, phoneUnlocked, phoneCodeFound, sideTicket, sidePatch, boardSeed, phoneTab, deletedRecovered, voiceMemoReviewed, photoFound, callFound, connected, suspect, interviewStep, nextLead, sceneStep, sceneClue, sceneFindings, chapterStage, chapterBranch, archiveEvidence, dockEvidence, witnessEvidence, finalDeduction, alternateDeduction, avaMessageChoice, lenaMessageChoice, eliasMessageChoice) {
+    LaunchedEffect(chapterTwelveStage, originEvidence, archiveChoice, lenaOriginChoice, protocolChoice, chapterElevenStage, handoverEvidence, imaniHandoverChoice, guardChoice, lowerLevelChoice, chapterTenStage, hospitalEvidence, nurseChoice, patientTwoChoice, chapterNineStage, stationEvidence, engineerChoice, singerChoice, chapterEightStage, clinicEvidence, imaniChoice, patientChoice, chapterSevenStage, riverEvidence, anikaChoice, omarChoice, chapterSixStage, homeEvidence, danielChoice, maraTraceChoice, chapterFiveStage, civicEvidence, naomiChoice, seleneChoice, chapterFourStage, courierChoice, priyaChoice, storageEvidence, chapterFourEnding, juneChoice, tomasChoice, chapterThreeStage, reportPage, terminalAudio, visitorLog, lenaBranch, chapterThreeEnding, chapterTwoStage, dispatchBoard, lockerLedger, yardCctv, nikoBranch, chapterTwoEnding, phoneUnlocked, phoneCodeFound, sideTicket, sidePatch, boardSeed, phoneTab, deletedRecovered, voiceMemoReviewed, photoFound, callFound, connected, suspect, interviewStep, avaInterviewStyle, eliasInterviewStyle, nextLead, sceneStep, sceneClue, sceneFindings, chapterStage, chapterBranch, archiveEvidence, dockEvidence, witnessEvidence, finalDeduction, alternateDeduction, avaMessageChoice, lenaMessageChoice, eliasMessageChoice) {
         save.edit()
             .putBoolean("phoneUnlocked", phoneUnlocked)
             .putBoolean("phoneCodeFound", phoneCodeFound)
@@ -167,6 +169,7 @@ private fun NightlineApp() {
             .putBoolean("connected", connected)
             .putString("suspect", suspect)
             .putInt("interviewStep", interviewStep)
+            .putString("avaInterviewStyle", avaInterviewStyle).putString("eliasInterviewStyle", eliasInterviewStyle)
             .putBoolean("nextLead", nextLead)
             .putInt("sceneStep", sceneStep)
             .putBoolean("sceneClue", sceneClue).putInt("sceneFindings", sceneFindings)
@@ -200,9 +203,11 @@ private fun NightlineApp() {
                     Screen.CASE -> CaseScreen(count, nextLead, { screen = Screen.PHONE }, { screen = Screen.EVIDENCE }, { screen = Screen.PEOPLE })
                     Screen.PHONE -> PhoneScreen(phoneTab, { phoneTab = it }, photoFound, callFound, deletedRecovered, voiceMemoReviewed, { photoFound = true }, { callFound = true }, { deletedRecovered = true }, { voiceMemoReviewed = true })
                     Screen.EVIDENCE -> EvidenceScreen(photoFound, callFound, connected, sideTicket, sidePatch, boardSeed, { connected = true }, { screen = Screen.PEOPLE }, { boardSeed = Random.nextInt() })
-                    Screen.PEOPLE -> PeopleScreen(suspect, { suspect = it; interviewStep = 0 }, interviewStep, connected, sideTicket, sidePatch, {
-                        interviewStep = it
-                        if (it == 3 && connected) nextLead = true
+                    Screen.PEOPLE -> PeopleScreen(suspect, { suspect = it; interviewStep = 0 }, interviewStep, connected, sideTicket, sidePatch, avaInterviewStyle, eliasInterviewStyle, {
+                        if (it == 6) { avaInterviewStyle = "PROTECT"; interviewStep = 6 }
+                        else if (it == 7) { eliasInterviewStyle = "PRESS"; interviewStep = 7 }
+                        else interviewStep = it
+                        if ((it == 3 && connected) || (it == 6 && suspect == "AVA REED") || (it == 7 && suspect == "ELIAS WARD")) nextLead = true
                     })
                     Screen.SCENE -> CrimeSceneScreen(sceneStep, sceneClue, sceneFindings, sideTicket, sidePatch, { sceneStep = it }, { sceneClue = true }, { sceneFindings = sceneFindings or (1 shl sceneStep); if (sceneStep == 0) phoneCodeFound = true }, { sideTicket = true }, { sidePatch = true }, { screen = Screen.EVIDENCE })
                     Screen.CHAPTER -> Chapter001Screen(chapterStage, chapterBranch, archiveEvidence, dockEvidence, witnessEvidence, finalDeduction, sideTicket, sidePatch, alternateDeduction, { chapterStage = it }, { chapterBranch = it }, { archiveEvidence = true }, { dockEvidence = true }, { witnessEvidence = true }, { finalDeduction = true }, { alternateDeduction = true; finalDeduction = true }, { chapterStage = 0; screen = Screen.RECAP })
@@ -1046,7 +1051,7 @@ private fun EvidencePhotoArtwork() {
 }
 
 @Composable
-private fun PeopleScreen(suspect: String, setSuspect: (String) -> Unit, step: Int, connected: Boolean, sideTicket: Boolean, sidePatch: Boolean, choose: (Int) -> Unit) {
+private fun PeopleScreen(suspect: String, setSuspect: (String) -> Unit, step: Int, connected: Boolean, sideTicket: Boolean, sidePatch: Boolean, avaStyle: String, eliasStyle: String, choose: (Int) -> Unit) {
     Page {
         Label("INTERVIEW ROOM  /  CASE 001", Gold)
         Spacer(Modifier.height(8.dp))
@@ -1079,6 +1084,14 @@ private fun PeopleScreen(suspect: String, setSuspect: (String) -> Unit, step: In
             Spacer(Modifier.height(8.dp))
             ChoiceCard("05", if (suspect == "AVA REED") "Ask who cleaned the sublevel floor" else "Challenge Elias with the solvent trace", "OPTIONAL EVIDENCE • The residue matches East Quay maintenance stock.") { choose(5) }
         }
+        if (suspect == "AVA REED" && (connected || sideTicket || sidePatch)) {
+            Spacer(Modifier.height(8.dp))
+            ChoiceCard("06", "Offer Ava a protected statement", "CHANGE APPROACH • Give her a reason to identify who was waiting outside.") { choose(6) }
+        }
+        if (suspect == "ELIAS WARD" && (connected || sideTicket || sidePatch)) {
+            Spacer(Modifier.height(8.dp))
+            ChoiceCard("07", "Put Elias's shift record under pressure", "CHANGE APPROACH • Ask him to choose between the official log and his own record.") { choose(7) }
+        }
         if (step > 0) {
             Spacer(Modifier.height(16.dp))
             EvidencePanel(
@@ -1090,6 +1103,8 @@ private fun PeopleScreen(suspect: String, setSuspect: (String) -> Unit, step: In
                     step == 2 -> "A detail is still missing"
                     step == 4 -> "The 00:26 ticket changes the timeline"
                     step == 5 -> "The cleaning record points inside the sublevel"
+                    step == 6 -> "Ava agrees to a protected statement"
+                    step == 7 -> "Elias's official account begins to fracture"
                     else -> "A contradiction surfaced"
                 },
                 when {
@@ -1104,14 +1119,16 @@ private fun PeopleScreen(suspect: String, setSuspect: (String) -> Unit, step: In
                     suspect == "ELIAS WARD" && step == 4 -> "The ticket time lands between his two radio checks. Elias rubs his jaw. “That shuttle was logged empty. If someone rode it, they were moved off the manifest. I was told not to check the passenger count.”"
                     suspect == "ELIAS WARD" && step == 5 -> "You place the lab note beside the maintenance inventory. Elias goes quiet. “That solvent was issued to R-09 only. The order came from a contractor, not port staff. The name is on the sealed supply ledger.”"
                     suspect == "ELIAS WARD" && step == 2 -> "He insists the exchange was shut down. His answer is rehearsed. You need a physical link to the room before pressing harder."
+                    suspect == "AVA REED" && step == 6 -> "You stop treating Ava as a suspect and offer to keep her name out of the first public report. She studies the recorder. “The person outside Mara's building wore a city contractor badge. I saw the same badge on a man who visited the archive the next morning. I can identify him if you keep my brother out of this.”"
+                    suspect == "ELIAS WARD" && step == 7 -> "You place his handwritten shift notes beside the official log. Elias sees the two times do not match. “I copied the real alarm time before they changed the system. The order came from a contractor called Northline. The paper copy is in locker fourteen. Don't put my name on the request.”"
                     else -> "You lay out the restored message fragments. Elias looks away. “That entrance should have been bricked up years ago. Someone had the plans changed.”"
                 }
             )
-            if (step == 3 || step == 4 || step == 5) {
+            if (step == 3 || step == 4 || step == 5 || step == 6 || step == 7) {
                 Spacer(Modifier.height(10.dp))
                 EvidencePanel("CASE CONSEQUENCE",
-                    if (step == 4) "The service-ramp passenger is now part of the timeline" else if (step == 5) "A contractor supply ledger is implicated" else if (suspect == "AVA REED") "Ava has given you a name to investigate" else "A key audit has surfaced",
-                    if (step == 4) "The 00:26 ticket and this interview establish an unlogged passenger. A new route to the person who moved Mara is now open." else if (step == 5) "The solvent trace narrows the cleanup operation to a contractor with authorised access to R-09. The sealed supply ledger can identify the order." else if (suspect == "AVA REED") "Ava's cooperation opens a lead toward the archive's after-hours access list. Her statement is now part of the case record." else "Elias's admission points to an unauthorised key checkout. The next step is to identify who signed for S-4.")
+                    if (step == 4) "The service-ramp passenger is now part of the timeline" else if (step == 5) "A contractor supply ledger is implicated" else if (step == 6) "A protected witness has offered an identification" else if (step == 7) "A paper record survives the official system" else if (suspect == "AVA REED") "Ava has given you a name to investigate" else "A key audit has surfaced",
+                    if (step == 4) "The 00:26 ticket and this interview establish an unlogged passenger. A new route to the person who moved Mara is now open." else if (step == 5) "The solvent trace narrows the cleanup operation to a contractor with authorised access to R-09. The sealed supply ledger can identify the order." else if (step == 6) "Ava will identify the contractor only if you honour the protection you offered. Her statement can unlock a witness-led route in a later chapter." else if (step == 7) "The locker fourteen paper log can be requested without using the altered digital system. This creates a separate evidence route into the freight terminal." else if (suspect == "AVA REED") "Ava's cooperation opens a lead toward the archive's after-hours access list. Her statement is now part of the case record." else "Elias's admission points to an unauthorised key checkout. The next step is to identify who signed for S-4.")
             }
         }
     }
