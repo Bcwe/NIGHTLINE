@@ -240,6 +240,8 @@ private fun PeopleScreen(suspect: String, setSuspect: (String) -> Unit, step: In
         Label("INTERVIEW ROOM  /  CASE 001", Gold)
         Spacer(Modifier.height(8.dp))
         Text("Suspect interviews", color = Paper, fontSize = 28.sp)
+        Spacer(Modifier.height(12.dp))
+        PortraitCard(suspect, if (suspect == "AVA REED") "MARA’S ROOMMATE • AGE 24" else "NIGHT SECURITY • AGE 51", if (suspect == "AVA REED") "AR" else "EW", if (suspect == "AVA REED") Color(0xFF634A48) else Color(0xFF42545D))
         Spacer(Modifier.height(16.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("AVA REED", "ELIAS WARD").forEach { name ->
@@ -362,4 +364,51 @@ private fun ChoiceCard(number: String, title: String, detail: String, onClick: (
 @Composable
 private fun Label(value: String, color: Color) {
     Text(value, color = color, fontSize = 9.sp, letterSpacing = 1.05.sp, fontWeight = FontWeight.SemiBold)
+}
+
+
+@Composable
+private fun CrimeSceneScreen(step: Int, clueFound: Boolean, setStep: (Int) -> Unit, preserve: () -> Unit, evidence: () -> Unit) {
+    Page {
+        Label("FIELD INVESTIGATION / EAST QUAY", Gold)
+        Spacer(Modifier.height(8.dp))
+        Text("The service room", color = Paper, fontSize = 29.sp)
+        Label("SCENE 04 • 01:47 AM • RAIN / POWER FLUCTUATING", Muted)
+        Spacer(Modifier.height(16.dp))
+        Box(Modifier.fillMaxWidth().height(145.dp).background(Brush.linearGradient(listOf(Color(0xFF344A58), Ink, Color(0xFF26333D))), RoundedCornerShape(14.dp)), Alignment.Center) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Label("BODY-CAM RECORDING / ACTIVE", Teal)
+                Text(listOf("01 : 47", "01 : 52", "01 : 58", "02 : 03")[step.coerceIn(0,3)], color = Gold, fontSize = 39.sp, letterSpacing = 4.sp)
+                Label("EAST QUAY / SUBLEVEL 4", Paper)
+            }
+        }
+        Spacer(Modifier.height(16.dp))
+        val descriptions = listOf(
+            "The stairwell door hangs open. Rainwater has been tracked across the concrete, but the corridor beyond is dry. A chair faces the wall.",
+            "A ceiling tube flickers. The chair is bolted to the floor. Scratches around one bolt suggest it was moved recently, then forced back.",
+            "Fresh paint covers older lettering. The air smells faintly of ozone. Your recorder picks up a soft mechanical pulse.",
+            "The room is empty. Someone cleaned around one rectangle of floor and missed the dust line beneath the door."
+        )
+        EvidencePanel("BODY-CAM / FRAME " + (step + 1), listOf("The open stairwell","The chair","The painted wall","The clean patch")[step.coerceIn(0,3)], descriptions[step.coerceIn(0,3)])
+        Spacer(Modifier.height(14.dp))
+        if (step < 3) PrimaryAction("CONTINUE SEARCH", "Advance the scene reconstruction") { setStep(step + 1) }
+        else if (!clueFound) PrimaryAction("COLLECT FLOOR RESIDUE", "Bag the trace and log its position", preserve)
+        else EvidencePanel("E-005 / PRESERVED", "Industrial floor residue", "A solvent trace suggests the room was cleaned in a hurry.")
+        Spacer(Modifier.height(12.dp))
+        SecondaryAction("RETURN TO EVIDENCE BOARD", evidence)
+    }
+}
+
+@Composable
+private fun PortraitCard(name: String, role: String, initials: String, tint: Color) {
+    Box(Modifier.fillMaxWidth().height(150.dp).background(Brush.verticalGradient(listOf(tint, Panel, Ink)), RoundedCornerShape(14.dp)), Alignment.Center) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(Modifier.size(62.dp).background(Color(0xFFB7A18B), CircleShape), Alignment.Center) {
+                Text(initials, color = Ink, fontSize = 23.sp, fontWeight = FontWeight.Light)
+            }
+            Spacer(Modifier.height(8.dp))
+            Text(name, color = Paper, fontSize = 16.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Bold)
+            Label(role, Gold)
+        }
+    }
 }
